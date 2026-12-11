@@ -597,7 +597,7 @@ function CalorieCalculator({
                   <Button
                     size="sm"
                     onClick={() => logToWeeklyTracker(analysis)}
-                    className="w-full bg-orange-600 hover:bg-orange-700 text-white"
+                    className="w-full bg-orange-700 hover:bg-orange-800 text-white"
                   >
                     <Plus className="w-3 h-3 mr-1" />
                     Log to Weekly Tracker

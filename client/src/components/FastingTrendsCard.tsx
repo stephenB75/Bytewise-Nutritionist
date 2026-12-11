@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Area, Bar, BarChart, CartesianGrid, ComposedChart, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ArrowDown, ArrowRight, ArrowUp, TrendingUp } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { getLocalDateKey } from '@/utils/dateUtils';
@@ -31,6 +31,9 @@ type DayPoint = {
   /** Time of day as hours (0–24) for the day's longest fast; null on days without one. */
   startClock: number | null;
   endClock: number | null;
+  mainOutcome: FastingOutcome | null;
+  /** Hours fasted by the day's longest fast, or its goal when no end was recorded. */
+  mainSpanHours: number;
 };
 
 const HOUR_MS = 1000 * 60 * 60;
@@ -151,37 +154,36 @@ function formatHourTick(hours: number): string {
 }
 
 /**
- * Times of day unwrapped onto one continuous axis that starts in the longest stretch of the
- * clock with no data, so an overnight fast reads upward from start to end instead of wrapping
- * from the top of the chart to the bottom at midnight.
+ * Hour of day where the timeline axis begins, chosen so every fast draws as one unbroken bar
+ * (overnight fasts don't split at midnight) on the shortest possible axis.
  */
-function clockUnwrapper(values: number[]): (v: number) => number {
-  if (!values.length) return (v) => v;
-  const sorted = [...values].sort((a, b) => a - b);
-  let gapStart = sorted[sorted.length - 1];
-  let gapSize = sorted[0] + 24 - gapStart;
-  for (let i = 1; i < sorted.length; i++) {
-    if (sorted[i] - sorted[i - 1] > gapSize) {
-      gapSize = sorted[i] - sorted[i - 1];
-      gapStart = sorted[i - 1];
+function timelineAnchor(spans: { start: number; hours: number }[]): number {
+  if (!spans.length) return 0;
+  let best = 0;
+  let bestWidth = Infinity;
+  for (let anchor = 0; anchor < 24; anchor++) {
+    const froms = spans.map(({ start }) => anchor + (((start - anchor) % 24) + 24) % 24);
+    const width = Math.max(...froms.map((from, i) => from + spans[i].hours)) - Math.min(...froms);
+    if (width < bestWidth) {
+      bestWidth = width;
+      best = anchor;
     }
   }
-  const anchor = Math.floor(gapStart + gapSize / 2) % 24;
-  return (v) => anchor + (((v - anchor) % 24) + 24) % 24;
+  return best;
 }
 
-function clockTicks(plotted: number[]): { domain: [number, number]; ticks: number[] } {
-  if (!plotted.length) return { domain: [0, 24], ticks: [0, 6, 12, 18, 24] };
-  const min = Math.min(...plotted);
-  const max = Math.max(...plotted);
-  const span = max - min;
-  const step = span <= 4 ? 1 : span <= 10 ? 2 : 3;
-  const lo = Math.floor((min - 1) / step) * step;
-  let hi = Math.ceil((max + 1) / step) * step;
-  if (hi - lo < step * 2) hi = lo + step * 2;
-  const ticks: number[] = [];
-  for (let t = lo; t <= hi; t += step) ticks.push(t);
-  return { domain: [lo, hi], ticks };
+function timelineAxis(lo: number, hi: number): { domain: [number, number]; labels: number[]; grid: number[] } {
+  const span = hi - lo;
+  const labelStep = span <= 8 ? 2 : span <= 14 ? 3 : 6;
+  const gridStep = labelStep === 6 ? 3 : labelStep;
+  const start = Math.floor(lo / gridStep) * gridStep;
+  let end = Math.ceil(hi / gridStep) * gridStep;
+  if (end - start < labelStep * 2) end = start + labelStep * 2;
+  const grid: number[] = [];
+  for (let t = start; t <= end; t += gridStep) grid.push(t);
+  // Edge labels can't be centred on their gridline and collide with the next label on phones.
+  const labels = grid.filter((t) => t % labelStep === 0 && t !== start && t !== end);
+  return { domain: [start, end], labels, grid };
 }
 
 function longestSession(sessions: FastingTrendSession[]): FastingTrendSession | null {
@@ -232,6 +234,10 @@ function buildDays(sessions: FastingTrendSession[], range: number): DayPoint[] {
       endClock: main && fastingOutcome(main) !== 'not-ended'
         ? round2(clockHours(main.endTime || main.completedAt))
         : null,
+      mainOutcome: main ? fastingOutcome(main) : null,
+      mainSpanHours: main
+        ? (fastingOutcome(main) === 'not-ended' ? fastingTargetHours(main) : hoursFasted(main))
+        : 0,
     });
   }
   return days;
@@ -259,9 +265,6 @@ function TrendArrow({ change }: { change: number | null }) {
 
 const COMPLETED_COLOR = '#16a34a';
 const EARLY_COLOR = '#f97316';
-const START_COLOR = '#7c3aed';
-const END_COLOR = '#0f766e';
-
 function formatHours(hours: number): string {
   if (hours <= 0) return '0h';
   const h = Math.floor(hours);
@@ -280,19 +283,28 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
     const ends = days.flatMap((d) => (d.endClock == null ? [] : [d.endClock]));
     const avgStart = averageClock(starts);
     const avgEnd = averageClock(ends);
-    const unwrap = clockUnwrapper([...starts, ...ends]);
+    const spans = days.flatMap((d) =>
+      d.startClock == null || d.mainSpanHours <= 0 ? [] : [{ start: d.startClock, hours: Math.min(d.mainSpanHours, 24) }],
+    );
+    const anchor = timelineAnchor(spans);
+    const unwrap = (v: number) => anchor + (((v - anchor) % 24) + 24) % 24;
     const timePoints = days.map((d) => {
-      const startPlot = d.startClock == null ? null : unwrap(d.startClock);
-      let endPlot = d.endClock == null ? null : unwrap(d.endClock);
-      if (startPlot != null && endPlot != null && endPlot < startPlot) endPlot += 24;
+      const from = d.startClock == null ? null : unwrap(d.startClock);
       return {
+        key: d.key,
         label: d.label,
-        startPlot,
-        endPlot,
-        window: startPlot != null && endPlot != null ? [startPlot, endPlot] : null,
+        outcome: d.mainOutcome,
+        from,
+        to: from == null ? null : from + Math.min(d.mainSpanHours, 24),
+        startClock: d.startClock,
+        endClock: d.endClock,
+        hours: d.mainSpanHours,
       };
     });
-    const timeAxis = clockTicks(timePoints.flatMap((p) => [p.startPlot, p.endPlot].filter((v): v is number => v != null)));
+    const plotted = timePoints.flatMap((p) => (p.from == null || p.to == null ? [] : [p.from, p.to]));
+    const timeAxis = plotted.length
+      ? timelineAxis(Math.min(...plotted), Math.max(...plotted))
+      : timelineAxis(anchor, anchor + 24);
     const activeDays = days.filter(d => d.sessions > 0);
     const outcomeCounts = days.reduce(
       (acc, d) => ({
@@ -468,66 +480,85 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
             ))}
           </div>
 
-          <div className="mt-4 flex items-center justify-between gap-2 mb-1">
-            <p className="text-sm font-semibold text-gray-900">Start and end times</p>
+          <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+            <p className="text-sm font-semibold text-gray-900">When you fasted</p>
             <div className="flex items-center gap-3 text-[11px] text-gray-700" aria-hidden>
               <span className="inline-flex items-center gap-1">
-                <span className="h-0.5 w-3 rounded" style={{ background: START_COLOR }} />
-                Started
+                <span className="h-2.5 w-4 rounded-full" style={{ background: COMPLETED_COLOR }} />
+                Completed
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-0.5 w-3 rounded" style={{ background: END_COLOR }} />
-                Ended
+                <span className="h-2.5 w-4 rounded-full" style={{ background: EARLY_COLOR }} />
+                Ended early
               </span>
               <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-3 rounded-sm" style={{ background: START_COLOR, opacity: 0.15 }} />
-                Fasting
+                <span className="h-2.5 w-4 rounded-full border border-dashed border-gray-500 bg-gray-100" />
+                No end
               </span>
             </div>
           </div>
-          <div className="h-80" data-testid="chart-fasting-times">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={timePoints} margin={{ top: 12, right: 16, bottom: 8, left: 0 }}>
-                <CartesianGrid vertical={false} stroke="#e5e7eb" strokeDasharray="3 3" />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fontSize: 10, fill: '#374151' }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                  padding={{ left: 28, right: 28 }}
-                  interval={range === 7 ? 0 : 4}
-                />
-                <YAxis
-                  domain={timeAxis.domain}
-                  ticks={timeAxis.ticks}
-                  allowDataOverflow
-                  tickFormatter={formatHourTick}
-                  tick={{ fontSize: 10, fill: '#374151' }}
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={10}
-                  padding={{ top: 24, bottom: 24 }}
-                  width={56}
-                />
-                <Tooltip
-                  cursor={{ stroke: 'rgba(251, 191, 36, 0.6)' }}
-                  formatter={(value: number, name: string) => [formatClock(value), name]}
-                  labelFormatter={(label: string) => label}
-                />
-                <Area dataKey="window" name="Fasting window" fill={START_COLOR} fillOpacity={0.08} stroke="none" tooltipType="none" connectNulls={false} isAnimationActive={false} />
-                <Line type="linear" dataKey="startPlot" name="Started" stroke={START_COLOR} strokeWidth={2} dot={{ r: 3.5, fill: START_COLOR }} connectNulls>
-                  {range === 7 && (
-                    <LabelList dataKey="startPlot" position="bottom" offset={8} formatter={(v: number) => formatClock(v, true)} style={{ fontSize: 9, fill: START_COLOR, fontWeight: 600, stroke: '#fffbeb', strokeWidth: 3, paintOrder: 'stroke' }} />
-                  )}
-                </Line>
-                <Line type="linear" dataKey="endPlot" name="Ended" stroke={END_COLOR} strokeWidth={2} dot={{ r: 3.5, fill: END_COLOR }} connectNulls>
-                  {range === 7 && (
-                    <LabelList dataKey="endPlot" position="top" offset={8} formatter={(v: number) => formatClock(v, true)} style={{ fontSize: 9, fill: END_COLOR, fontWeight: 600, stroke: '#fffbeb', strokeWidth: 3, paintOrder: 'stroke' }} />
-                  )}
-                </Line>
-              </ComposedChart>
-            </ResponsiveContainer>
+          <div className="rounded-lg bg-white/70 p-2" data-testid="chart-fasting-times">
+            {(() => {
+              const [lo, hi] = timeAxis.domain;
+              const pct = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
+              const rows = range === 7 ? timePoints : timePoints.filter((p) => p.from != null);
+              const barColor = (outcome: FastingOutcome | null) =>
+                outcome === 'completed' ? COMPLETED_COLOR : outcome === 'ended-early' ? EARLY_COLOR : undefined;
+              return (
+                <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_5.5rem] items-center gap-x-2 gap-y-1.5">
+                  <span />
+                  <div className="relative h-4" aria-hidden>
+                    {timeAxis.labels.map((t) => (
+                      <span
+                        key={t}
+                        className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-[10px] font-medium text-gray-700"
+                        style={{ left: pct(t) }}
+                      >
+                        {formatHourTick(t)}
+                      </span>
+                    ))}
+                  </div>
+                  <span className="text-right text-[10px] font-medium text-gray-700">Start – End</span>
+                  {rows.map((p) => (
+                    <div key={p.key} className="contents" data-testid="fasting-time-row">
+                      <span className="text-[11px] font-semibold text-gray-800">{p.label}</span>
+                      <div className="relative h-6">
+                        {timeAxis.grid.map((t) => (
+                          <span
+                            key={t}
+                            className={`absolute inset-y-0 w-px ${((t % 24) + 24) % 24 === 0 ? 'bg-gray-400' : 'bg-gray-200'}`}
+                            style={{ left: pct(t) }}
+                          />
+                        ))}
+                        {p.from != null && p.to != null && (
+                          <span
+                            className={`absolute top-1 bottom-1 rounded-full ${p.outcome === 'not-ended' ? 'border border-dashed border-gray-500 bg-gray-100' : ''}`}
+                            style={{
+                              left: pct(p.from),
+                              width: `max(6px, ${((p.to - p.from) / (hi - lo)) * 100}%)`,
+                              background: barColor(p.outcome),
+                            }}
+                            title={`${p.label}: ${formatClock(p.startClock)} – ${p.outcome === 'not-ended' ? 'no end recorded' : formatClock(p.endClock)}`}
+                          />
+                        )}
+                      </div>
+                      {p.from != null ? (
+                        <div className="text-right leading-tight">
+                          <div className="text-[11px] font-semibold tabular-nums text-gray-900 whitespace-nowrap">
+                            {formatClock(p.startClock, true)} – {p.outcome === 'not-ended' ? '?' : formatClock(p.endClock, true)}
+                          </div>
+                          <div className="text-[10px] text-gray-700">
+                            {p.outcome === 'not-ended' ? 'No end' : formatHours(p.hours)}
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-right text-[11px] text-gray-500">No fast</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
           </div>
           <div className="grid grid-cols-2 gap-2 mt-2" data-testid="fasting-average-times">
             <div className="rounded-lg bg-violet-100 p-2 text-center text-violet-900">

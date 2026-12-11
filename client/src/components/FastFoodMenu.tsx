@@ -24,9 +24,10 @@ import {
   type UsFoodRegion,
 } from '@/data/fastFoodMenu';
 import { UpfMarker } from '@/components/FoodQualityTags';
+import { SuggestPlaceDialog, useApprovedPlaces } from '@/components/SuggestPlaceDialog';
 import { assessFoodQuality, type FoodQuality } from '@shared/foodQuality';
 import { estimateMenuMicros } from '@shared/menuMicronutrients';
-import { Check, ChevronLeft, ChevronRight, Loader2, MapPin, Search, Store, X } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Loader2, MapPin, MapPinPlus, Search, Store, X } from 'lucide-react';
 
 /** Culture / style chips — order is browse priority in the Places row. */
 const PLACE_CUISINE_ORDER: FoodCuisine[] = [
@@ -46,6 +47,8 @@ const PLACE_CUISINE_ORDER: FoodCuisine[] = [
 ];
 
 const ADDED_CONFIRMATION_MS = 2500;
+// The bg-/text- utilities opt the pill out of the global dark-text overrides in index.css.
+const ACTIVE_PILL_CLASS = 'fastfood-style-pill--active bg-[#1f4aa6] text-white';
 
 const qualityCache = new Map<string, FoodQuality>();
 function itemQuality(item: FastFoodItem): FoodQuality {
@@ -171,6 +174,8 @@ export function FastFoodMenu() {
   const [locationStatus, setLocationStatus] = useState<'idle' | 'asking' | 'ready' | 'denied'>('idle');
   const [showAllPlaces, setShowAllPlaces] = useState(false);
   const [placeCuisine, setPlaceCuisine] = useState<FoodCuisine | 'all'>('all');
+  const [suggestOpen, setSuggestOpen] = useState(false);
+  const approvedPlaces = useApprovedPlaces();
   const menuSectionRef = useRef<HTMLDivElement>(null);
   const styleScroll = useHorizontalScrollState();
   const prevActivePlaceRef = useRef<string | null>(null);
@@ -408,7 +413,7 @@ export function FastFoodMenu() {
                 setRestaurant('all');
               }}
               className={`fastfood-style-pill shrink-0 ${
-                placeCuisine === 'all' ? 'fastfood-style-pill--active' : ''
+                placeCuisine === 'all' ? ACTIVE_PILL_CLASS : ''
               }`}
               style={{ borderRadius: 999 }}
               data-testid="fastfood-cuisine-all"
@@ -427,7 +432,7 @@ export function FastFoodMenu() {
                     setQuery('');
                     setShowAllPlaces(false);
                   }}
-                  className={`fastfood-style-pill shrink-0 ${active ? 'fastfood-style-pill--active' : ''}`}
+                  className={`fastfood-style-pill shrink-0 ${active ? ACTIVE_PILL_CLASS : ''}`}
                   style={{ borderRadius: 999 }}
                   data-testid={`fastfood-cuisine-${cuisine.id}`}
                 >
@@ -519,7 +524,45 @@ export function FastFoodMenu() {
               : `${CUISINE_LABELS[placeCuisine]} places in the catalog — tap one for its menu.`}
           </p>
         )}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg bg-[#1f4aa6]/5 px-3 py-2">
+          <p className="text-[12px] text-gray-800">
+            {query.trim().length >= 3 && !placeSuggestions.length && !results.length
+              ? `Can't find "${query.trim()}"?`
+              : 'Missing a spot near you?'}
+          </p>
+          <button
+            type="button"
+            onClick={() => setSuggestOpen(true)}
+            className="fastfood-place-chip inline-flex min-h-[28px] items-center gap-1 bg-[transparent] px-0 text-xs font-semibold text-[#1f4aa6]"
+            data-testid="fastfood-suggest-place"
+          >
+            <MapPinPlus className="h-3.5 w-3.5" aria-hidden />
+            Suggest a place
+          </button>
+        </div>
+        {(approvedPlaces.data?.length ?? 0) > 0 && (
+          <details className="mt-2 rounded-lg border border-gray-200 bg-white/80 px-3 py-2" data-testid="fastfood-community-places">
+            <summary className="cursor-pointer text-[12px] font-semibold text-gray-900">
+              Added by the community · {approvedPlaces.data!.length}
+            </summary>
+            <ul className="mt-2 max-h-48 space-y-1.5 overflow-y-auto pr-1">
+              {approvedPlaces.data!.map((place) => (
+                <li key={place.id} className="text-[12px] leading-snug text-gray-800">
+                  <span className="font-semibold text-gray-950">{place.name}</span>
+                  <span className="text-gray-700"> · {place.city}, {place.state}{place.cuisine ? ` · ${place.cuisine}` : ''}</span>
+                  {place.popularItems && <span className="block text-[11px] text-gray-700">Known for: {place.popularItems}</span>}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-[10px] text-gray-600">Menu nutrition for these places is on the way. Use the calculator to log what you ate.</p>
+          </details>
+        )}
       </div>
+      <SuggestPlaceDialog
+        open={suggestOpen}
+        onOpenChange={setSuggestOpen}
+        initialName={query.trim().length >= 3 && !placeSuggestions.length ? query : ''}
+      />
 
       {showItemResults && (
         <div
@@ -671,7 +714,12 @@ export function FastFoodMenu() {
         </div>
       )}
       <p className="text-[10px] text-gray-600 mt-3">
-        Calories from each chain's published nutrition. Logged items appear on Journal under Logged Today.
+        {showItemResults && results.some((item) => item.keywords?.includes('estimated'))
+          ? activePlace
+            ? `${activePlace} doesn't publish nutrition, so these calories are estimates from similar dishes.`
+            : 'Chain calories are from published nutrition; local places are estimates from similar dishes.'
+          : "Calories from each chain's published nutrition."}{' '}
+        Logged items appear on Journal under Logged Today.
       </p>
     </Card>
   );

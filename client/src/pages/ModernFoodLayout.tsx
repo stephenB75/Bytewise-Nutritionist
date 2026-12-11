@@ -79,6 +79,9 @@ import { AppleFitnessCard } from '@/components/AppleFitnessCard';
 import { ExerciseMinutesCard } from '@/components/ExerciseMinutesCard';
 import { AppleHealthIntegration } from '@/components/AppleHealthIntegration';
 import { NotificationPreferences } from '@/components/NotificationPreferences';
+import { PlaceSuggestionsAdmin } from '@/components/PlaceSuggestionsAdmin';
+import { FoodQualityTags } from '@/components/FoodQualityTags';
+import { assessFoodQuality } from '@shared/foodQuality';
 import { FriendsPanel } from '@/components/FriendsPanel';
 import { FRIENDS_QUERY_KEY, useFriendUpdates } from '@/hooks/useFriendUpdates';
 import { refreshPushIfPermitted, registerForPush } from '@/services/pushNotifications';
@@ -272,7 +275,7 @@ const HeroSection = React.memo(function HeroSection({
             <Button
               onClick={onButtonClick}
               size="lg"
-              className="group relative overflow-hidden rounded-full bg-gradient-to-r from-orange-600 to-red-600 px-8 py-3 text-base font-bold shadow-2xl transition-all duration-200 ease-out hover:from-orange-700 hover:to-red-700 hover:scale-105 sm:px-16 sm:py-6 sm:text-xl md:text-2xl"
+              className="group relative overflow-hidden rounded-full bg-gradient-to-r from-orange-700 to-red-700 px-8 py-3 text-base font-bold shadow-2xl transition-all duration-200 ease-out hover:from-orange-800 hover:to-red-800 hover:scale-105 sm:px-16 sm:py-6 sm:text-xl md:text-2xl"
               style={{ color: '#ffffff !important' }}
             >
               <span className="relative z-10 flex items-center gap-2 sm:gap-3" style={{ color: '#ffffff !important' }}>
@@ -1899,7 +1902,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
           </div>
           <Button 
             onClick={() => handleTabChange('nutrition')}
-            className="w-full mt-3 bg-orange-600 hover:bg-orange-700 text-white font-bold h-12 rounded-xl btn-hero-enhanced"
+            className="w-full mt-3 bg-orange-700 hover:bg-orange-800 text-white font-bold h-12 rounded-xl btn-hero-enhanced"
           >
             <Plus className="w-4 h-4 mr-2" />
             Log Food with Calculator
@@ -2426,7 +2429,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
               )}
               <Button 
                 type="submit"
-                className="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold h-12 rounded-xl btn-hero-enhanced"
+                className="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold h-12 rounded-xl btn-hero-enhanced"
                 disabled={isLoading}
               >
                 {isLoading ? 'Loading...' : 
@@ -2568,13 +2571,14 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
             <h4 className="text-gray-900 font-semibold truncate">{meal.name}</h4>
             <p className="text-gray-700 text-sm capitalize">{[when, meal.mealType].filter(Boolean).join(' • ')}</p>
             <div className="flex space-x-4 mt-1">
-              <span className="text-xs text-green-600">P: {Number(meal.totalProtein || meal.protein || 0).toFixed(1)}g</span>
-              <span className="text-xs text-yellow-600">C: {Number(meal.totalCarbs || meal.carbs || 0).toFixed(1)}g</span>
-              <span className="text-xs text-purple-600">F: {Number(meal.totalFat || meal.fat || 0).toFixed(1)}g</span>
+              <span className="text-xs text-green-800">P: {Number(meal.totalProtein || meal.protein || 0).toFixed(1)}g</span>
+              <span className="text-xs text-amber-800">C: {Number(meal.totalCarbs || meal.carbs || 0).toFixed(1)}g</span>
+              <span className="text-xs text-purple-800">F: {Number(meal.totalFat || meal.fat || 0).toFixed(1)}g</span>
             </div>
+            <FoodQualityTags quality={assessFoodQuality({ name: meal.name || '' })} className="mt-1.5" />
           </div>
           <div className="text-right shrink-0">
-            <p className="text-orange-600 font-bold text-lg">{Math.round(Number(meal.totalCalories || meal.calories || 0))} cal</p>
+            <p className="text-orange-700 font-bold text-lg">{Math.round(Number(meal.totalCalories || meal.calories || 0))} cal</p>
             {mode === 'search' ? (
               <Button
                 size="sm"
@@ -2698,7 +2702,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
         />
         {/* Daily Header */}
         <div className="flex space-x-4 mb-6">
-          <div className="bg-orange-500 text-white font-semibold px-6 py-3 rounded-xl shadow-lg border border-orange-400/50 flex items-center" data-testid="text-current-date">
+          <div className="bg-orange-700 text-white font-semibold px-6 py-3 rounded-xl shadow-lg border border-orange-400/50 flex items-center" data-testid="text-current-date">
             <Calendar className="w-4 h-4 mr-2" />
             {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
           </div>
@@ -2724,7 +2728,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
                 <p className="text-sm text-gray-700 mb-4">Use the nutrition calculator to start tracking your meals</p>
                 <Button
                   onClick={() => handleTabChange('nutrition')}
-                  className="bg-orange-600 hover:bg-orange-700 text-white"
+                  className="bg-orange-700 hover:bg-orange-800 text-white"
                 >
                   Log Food
                 </Button>
@@ -2799,6 +2803,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
         ) : user ? (
           <div className="w-full space-y-6">
           <NotificationPreferences />
+          <PlaceSuggestionsAdmin />
           <Accordion 
             type="single" 
             collapsible 
@@ -2920,7 +2925,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
                       Jump to a tool, or start the guided tour. It highlights calories, water, barcode scan, the calculator, fast food, fasting, and your journal.
                     </p>
                     <Button
-                      className="w-full bg-amber-600 text-white hover:bg-amber-700"
+                      className="w-full bg-amber-700 text-white hover:bg-amber-800"
                       onClick={() => startTour()}
                       data-testid="tour-launch-button"
                     >

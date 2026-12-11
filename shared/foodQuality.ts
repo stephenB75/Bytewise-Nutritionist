@@ -4,6 +4,8 @@
  * then the ingredient list, then the food's name.
  */
 
+import { findDishRecipes, type DishRecipe } from './dishRecipes';
+
 export type NovaGroup = 1 | 2 | 3 | 4;
 export type QualityBasis = 'label' | 'ingredients' | 'estimate';
 export type GmoStatus = 'organic' | 'non-gmo' | 'bioengineered' | 'may-contain';
@@ -24,6 +26,8 @@ export interface FoodQuality {
   gmoBasis: QualityBasis | null;
   gmoSources: string[];
   concerns: FoodConcern[];
+  /** The typical recipe an estimate was based on, when the food is a recognised dish. */
+  recipe?: { dishes: string[]; ingredients: string; partial?: boolean };
 }
 
 export interface FoodQualityInput {
@@ -258,6 +262,52 @@ function assessFromIngredients(text: string, quality: FoodQuality) {
   }
 }
 
+/**
+ * A recognised dish with no label: judge its typical recipe. Industrial additives make it NOVA 4;
+ * otherwise its most processed component (cheese, bread, ketchup…) sets the group.
+ */
+function assessFromRecipe(recipes: DishRecipe[], quality: FoodQuality) {
+  const text = recipes.map((recipe) => recipe.ingredients).join(', ').toLowerCase();
+  const markers = Array.from(new Set(
+    UPF_MARKERS.map((pattern) => text.match(pattern)?.[0].trim()).filter((found): found is string => !!found),
+  ));
+  if (markers.length) {
+    quality.nova = 4;
+    quality.novaMarkers = markers.slice(0, 6);
+  } else {
+    const components = text.split(/,(?![^()]*\))/).map((item) => item.trim()).filter(Boolean);
+    const groups = components.map((component) => {
+      const hit = NAME_NOVA.find(([nova, pattern]) => nova >= 3 && pattern.test(component));
+      return { found: hit ? component.match(hit[1])![0] : component, nova: hit ? hit[0] : 1 };
+    });
+    const highest = Math.max(1, ...groups.map((group) => group.nova)) as NovaGroup;
+    quality.nova = highest;
+    quality.novaMarkers = highest === 4
+      ? Array.from(new Set(groups.filter((group) => group.nova === 4).map((group) => group.found))).slice(0, 6)
+      : [];
+  }
+  quality.novaBasis = 'estimate';
+
+  const conventional = withoutOrganicItems(text);
+  const sources = GMO_SOURCES.filter(([pattern]) => pattern.test(conventional)).map(([, label]) => label);
+  if (sources.length) {
+    quality.gmo = 'may-contain';
+    quality.gmoBasis = 'estimate';
+    quality.gmoSources = sources;
+  }
+
+  for (const def of CONCERNS) {
+    if (def.pattern?.test(text)) quality.concerns.push(concernFrom(def, 'estimate'));
+  }
+  for (const [id, pattern] of NAME_CONCERNS) {
+    const def = CONCERNS.find((concern) => concern.id === id);
+    if (def && pattern.test(text) && !quality.concerns.some((concern) => concern.id === id)) {
+      quality.concerns.push(concernFrom(def, 'estimate'));
+    }
+  }
+  quality.recipe = { dishes: recipes.map((recipe) => recipe.dish), ingredients: text };
+}
+
 function assessFromName(name: string, quality: FoodQuality) {
   if (quality.nova === null) {
     // Restaurant fries cut in-house skip the dextrose and coatings of frozen fries
@@ -347,6 +397,18 @@ export function assessFoodQuality(input: FoodQualityInput): FoodQuality {
     if (fromLabel || fromText) quality.concerns.push(concernFrom(def, fromLabel ? 'label' : 'ingredients'));
   }
 
+  const recipes = quality.nova === null && ingredients.length < 3 ? findDishRecipes(name) : [];
+  if (recipes.length) {
+    assessFromRecipe(recipes, quality);
+    // The name can still reveal a more processed version ("boxed mac and cheese", "Big Mac").
+    const fromName = emptyQuality();
+    assessFromName(name, fromName);
+    if (fromName.nova !== null && fromName.nova > (quality.nova ?? 0)) {
+      quality.nova = fromName.nova;
+      quality.novaMarkers = fromName.novaMarkers;
+    }
+  }
+
   assessFromName(name, quality);
   return quality;
 }
@@ -384,12 +446,22 @@ export function mergeFoodQuality(qualities: Array<FoodQuality | null | undefined
       }
     }
 
+    if (quality.recipe) {
+      merged.recipe = merged.recipe
+        ? {
+            dishes: Array.from(new Set([...merged.recipe.dishes, ...quality.recipe.dishes])),
+            ingredients: `${merged.recipe.ingredients}, ${quality.recipe.ingredients}`,
+          }
+        : { ...quality.recipe, dishes: [...quality.recipe.dishes] };
+    }
+
     for (const concern of quality.concerns) {
       const existing = merged.concerns.findIndex((item) => item.id === concern.id);
       if (existing === -1) merged.concerns.push(concern);
       else if (BASIS_RANK[concern.basis] > BASIS_RANK[merged.concerns[existing].basis]) merged.concerns[existing] = concern;
     }
   }
+  if (merged.recipe && list.some((quality) => !quality.recipe && hasFoodQualityFlags(quality))) merged.recipe.partial = true;
   return merged;
 }
 

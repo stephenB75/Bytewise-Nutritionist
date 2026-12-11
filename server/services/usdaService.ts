@@ -12,7 +12,7 @@ import { findBestFoodKey, getPortionWeight, isExplicitWeightMeasurement, parseMe
 import { findCandyNutrition, calculateCandyNutrition } from '../data/candyNutritionDatabase.js';
 import { findEnhancedFood, findEnhancedFoodCovering, type EnhancedFoodEntry } from '../data/enhancedFoodDatabase.js';
 import { getUsdaApiKey } from '../env';
-import { FAST_FOOD_ITEMS, type FastFoodItem } from '@shared/fastFoodMenu';
+import { FAST_FOOD_ITEMS, restaurantsNamedIn, type FastFoodItem } from '@shared/fastFoodMenu';
 import { estimateMenuMicros, estimateMicrosForCalories } from '@shared/menuMicronutrients';
 import { estimateFoodWithAI } from '../foodAiEstimate';
 import { extractUsdaNutrients } from '../data/extractUsdaNutrients';
@@ -76,16 +76,17 @@ function findFastFoodItem(query: string, measurement = ''): FastFoodItem | null 
   const queryWords = normalizeWords(query);
   const queryText = ` ${queryWords.join(' ')} `;
   const hasAll = (words: string[]) => words.every(word => queryWords.some(q => menuWordsMatch(q, word)));
+  const namedPlaces = new Set(restaurantsNamedIn(query));
 
   let best: { item: FastFoodItem; score: number } | null = null;
   for (const item of FAST_FOOD_ITEMS) {
     const nameWords = menuNameWords(item.name);
     const keywordWords = (item.keywords || []).flatMap((keyword) => normalizeWords(keyword));
     const restaurantWords = normalizeWords(item.restaurant);
-    const restaurantNamed = restaurantWords.length > 0 && (
+    const restaurantNamed = namedPlaces.has(item.restaurant) || (restaurantWords.length > 0 && (
       queryText.includes(` ${restaurantWords.join(' ')} `)
       || restaurantWords.every((word) => queryWords.some((q) => stem(q) === stem(word)))
-    );
+    ));
     const requiredWords = nameWords.filter(word => !OPTIONAL_MENU_WORDS.has(word));
     const contentWords = requiredWords.length ? requiredWords : nameWords;
     const nameHit = hasAll(contentWords);
@@ -122,7 +123,8 @@ function findFastFoodItem(query: string, measurement = ''): FastFoodItem | null 
   }
   if (!best) return null;
   // Without the restaurant, a name shared by several chains is ambiguous.
-  const restaurantNamed = normalizeWords(query).join(' ').includes(normalizeWords(best.item.restaurant).join(' '));
+  const restaurantNamed = namedPlaces.has(best.item.restaurant)
+    || normalizeWords(query).join(' ').includes(normalizeWords(best.item.restaurant).join(' '));
   if (!restaurantNamed) {
     const bestName = menuNameWords(best.item.name).join(' ');
     const chains = new Set(
@@ -825,8 +827,8 @@ export class USDAService {
     }
     
     try {
-      // Check for zero-calorie beverages FIRST before any other processing
-      if (this.isZeroCalorieBeverage(ingredientName)) {
+      // A zero-calorie drink alone short-circuits; "hot dog and diet coke" is a plate and is summed below.
+      if (this.isZeroCalorieBeverage(ingredientName) && splitPlate(ingredientName, text => this.isKnownDish(text)).length < 2) {
 
         const servingInfo = USDAService.getStandardLiquidServing(ingredientName.toLowerCase());
         
@@ -887,7 +889,8 @@ export class USDAService {
       const menuItem = findFastFoodItem(ingredientName, measurement);
       if (menuItem) {
         const queryKey = ingredientName.toLowerCase().trim();
-        const restaurantNamed = normalizeWords(ingredientName).join(' ').includes(normalizeWords(menuItem.restaurant).join(' '));
+        const restaurantNamed = restaurantsNamedIn(ingredientName).includes(menuItem.restaurant)
+          || normalizeWords(ingredientName).join(' ').includes(normalizeWords(menuItem.restaurant).join(' '));
         const everydayKey = USDAService.FALLBACK_NUTRITION[queryKey]
           ? queryKey
           : findBestFoodKey(queryKey, Object.keys(USDAService.FALLBACK_NUTRITION));
@@ -1234,6 +1237,7 @@ export class USDAService {
     'cantaloupe': { calories: 34, protein: 0.8, carbs: 8, fat: 0.2 },
     'watermelon': { calories: 30, protein: 0.6, carbs: 8, fat: 0.2 },
     'honeydew': { calories: 36, protein: 0.5, carbs: 9, fat: 0.1 },
+    'water chestnuts': { calories: 50, protein: 0.9, carbs: 12.3, fat: 0.1 },
     
     // Proteins  
     'chicken': { calories: 165, protein: 31, carbs: 0, fat: 3.6 },
@@ -3065,15 +3069,18 @@ export class USDAService {
     if (caloriedBeverages.some(beverage => zeroCalorian.includes(beverage))) {
       return false;
     }
-    
-    return zeroCalorieBeverages.some(beverage => 
-      zeroCalorian.includes(beverage) || 
-      (beverage === 'water' && zeroCalorian.includes('water') && 
-       !zeroCalorian.includes('coconut') && 
-       !zeroCalorian.includes('vitamin') &&
-       !zeroCalorian.includes('flavored') &&
-       !zeroCalorian.includes('enhanced'))
-    );
+
+    // The drink has to be the whole entry, so "watermelon" or "water chestnuts" aren't treated as water.
+    let rest = ` ${zeroCalorian.replace(/[^a-z0-9]+/g, ' ').trim()} `;
+    let found = false;
+    for (const beverage of [...zeroCalorieBeverages].sort((a, b) => b.length - a.length)) {
+      if (rest.includes(` ${beverage} `)) {
+        found = true;
+        rest = rest.split(` ${beverage} `).join(' ');
+      }
+    }
+    const filler = /\b(a|an|the|of|glass|glasses|bottle|bottles|can|cans|cup|cups|mug|large|small|medium|cold|iced|ice|hot|plain|unsweetened|with|lemon|lime|\d+|oz|ounces?|ml|liters?|l)\b/g;
+    return found && !rest.replace(filler, ' ').trim();
   }
 
   /**

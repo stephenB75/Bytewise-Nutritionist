@@ -16,6 +16,7 @@ import { registerFriendsRoutes } from "./friendsRoutes";
 import { registerPackagedFoodRoutes } from "./packagedFoodRoutes";
 import { registerNutritionInsightsRoutes } from "./nutritionInsights";
 import { registerPushRoutes } from "./pushNotifications";
+import { registerPlaceSuggestionRoutes } from "./placeSuggestionRoutes";
 import { registerProfilePhotoRoutes } from "./profilePhotoRoutes";
 import { MAX_WATER_GLASSES, sanitizeWaterContainers } from "./supabaseData";
 import { readFileSync } from "fs";
@@ -2414,6 +2415,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   registerPackagedFoodRoutes(app);
   registerNutritionInsightsRoutes(app);
   registerPushRoutes(app);
+  registerPlaceSuggestionRoutes(app);
 
   app.post('/api/fasting/start', isAuthenticated, async (req: any, res: Response) => {
     const userId = req.user?.id;
@@ -2520,8 +2522,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
-      const activeSession = await storage.getUserActiveFastingSession(userId);
-      res.json(activeSession);
+      // A fast whose goal passed while no device was open ends at its goal, as the timer would have.
+      const now = Date.now();
+      const sessions = await storage.getUserFastingSessions(userId);
+      const active = sessions.filter((session) => session.status === 'active');
+      let running: (typeof active)[number] | null = null;
+      for (const session of active) {
+        const start = new Date(session.startTime).getTime();
+        const goalAt = start + (Number(session.targetDuration) || 0);
+        if (Number.isFinite(start) && Number(session.targetDuration) > 0 && goalAt <= now) {
+          await storage.completeFastingSession(session.id, new Date(goalAt));
+        } else if (!running || start > new Date(running.startTime).getTime()) {
+          running = session;
+        }
+      }
+      res.json(running);
     } catch (error: any) {
       res.status(500).json({ message: "Failed to get active fasting session" });
     }

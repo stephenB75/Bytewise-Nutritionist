@@ -30,6 +30,8 @@ import { ORLANDO_LOCALS_FAST_FOOD_ITEMS } from './fastFoodMenuOrlandoLocals';
 import { AMERICAN_ICONS_FAST_FOOD_ITEMS } from './fastFoodMenuAmericanIcons';
 import { ORLANDO_EATS_FAST_FOOD_ITEMS } from './fastFoodMenuOrlandoEats';
 import { ORLANDO_FAVORITES_FAST_FOOD_ITEMS } from './fastFoodMenuOrlandoFavorites';
+import { LATEST_FAST_FOOD_ITEMS } from './fastFoodMenuLatest';
+import { RISING_FAST_FOOD_ITEMS } from './fastFoodMenuRising';
 import {
   ASIAN_RESTAURANTS,
   BAKERY_RESTAURANTS,
@@ -202,90 +204,89 @@ export const FAST_FOOD_CATEGORIES: { id: FastFoodCategory; label: string }[] = [
 const CORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   // Breakfast
   { id: 'mcd-egg-mcmuffin', name: 'Egg McMuffin', restaurant: "McDonald's", category: 'breakfast', serving: '1 sandwich', calories: 310, protein: 17, carbs: 30, fat: 13, sodium: 770 },
-  { id: 'mcd-sausage-mcmuffin-egg', name: 'Sausage McMuffin with Egg', restaurant: "McDonald's", category: 'breakfast', serving: '1 sandwich', calories: 480, protein: 20, carbs: 30, fat: 31, sodium: 820 },
-  { id: 'mcd-hotcakes', name: 'Hotcakes with Butter & Syrup', restaurant: "McDonald's", category: 'breakfast', serving: '3 hotcakes', calories: 580, protein: 9, carbs: 101, fat: 15, sodium: 550, keywords: ['pancakes'] },
+  { id: 'mcd-sausage-mcmuffin-egg', name: 'Sausage McMuffin with Egg', restaurant: "McDonald's", category: 'breakfast', serving: '1 sandwich', calories: 480, protein: 20, carbs: 30, fat: 31, sodium: 830 },
+  { id: 'mcd-hotcakes', name: 'Hotcakes with Butter & Syrup', restaurant: "McDonald's", category: 'breakfast', serving: '3 hotcakes', calories: 580, protein: 9, carbs: 101, fat: 15, sodium: 530, keywords: ['pancakes'] },
   { id: 'mcd-sausage-burrito', name: 'Sausage Burrito', restaurant: "McDonald's", category: 'breakfast', serving: '1 burrito', calories: 310, protein: 13, carbs: 25, fat: 17, sodium: 800 },
   { id: 'cfa-chicken-biscuit', name: 'Chicken Biscuit', restaurant: 'Chick-fil-A', category: 'breakfast', serving: '1 biscuit', calories: 460, protein: 19, carbs: 45, fat: 23, sodium: 1510 },
   { id: 'cfa-egg-white-grill', name: 'Egg White Grill', restaurant: 'Chick-fil-A', category: 'breakfast', serving: '1 sandwich', calories: 300, protein: 27, carbs: 30, fat: 8, sodium: 990 },
-  { id: 'bk-croissanwich-sec', name: "Sausage, Egg & Cheese Croissan'wich", restaurant: 'Burger King', category: 'breakfast', serving: '1 sandwich', calories: 500, protein: 18, carbs: 27, fat: 36, sodium: 1080 },
-  { id: 'wendys-breakfast-baconator', name: 'Breakfast Baconator', restaurant: "Wendy's", category: 'breakfast', serving: '1 sandwich', calories: 730, protein: 34, carbs: 30, fat: 50, sodium: 1480 },
-  { id: 'sbux-bacon-gouda', name: 'Bacon, Gouda & Egg Sandwich', restaurant: 'Starbucks', category: 'breakfast', serving: '1 sandwich', calories: 360, protein: 19, carbs: 34, fat: 18, sodium: 770 },
+  { id: 'bk-croissanwich-sec', name: "Sausage, Egg & Cheese Croissan'wich", restaurant: 'Burger King', category: 'breakfast', serving: '1 sandwich', calories: 500, protein: 19, carbs: 28, fat: 34, sodium: 1040 },
+  { id: 'wendys-breakfast-baconator', name: 'Breakfast Baconator', restaurant: "Wendy's", category: 'breakfast', serving: '1 sandwich', calories: 680, protein: 34, carbs: 36, fat: 45, sodium: 1580 },
+  { id: 'sbux-bacon-gouda', name: 'Bacon, Gouda & Egg Sandwich', restaurant: 'Starbucks', category: 'breakfast', serving: '1 sandwich', calories: 360, protein: 18, carbs: 35, fat: 18, sodium: 710 },
   { id: 'sbux-spinach-feta-wrap', name: 'Spinach, Feta & Egg White Wrap', restaurant: 'Starbucks', category: 'breakfast', serving: '1 wrap', calories: 290, protein: 20, carbs: 34, fat: 8, sodium: 840 },
-  { id: 'sbux-egg-bites-bacon', name: 'Bacon & Gruyère Egg Bites', restaurant: 'Starbucks', category: 'breakfast', serving: '2 bites', calories: 300, protein: 19, carbs: 9, fat: 20, sodium: 600 },
+  { id: 'sbux-egg-bites-bacon', name: 'Bacon & Gruyère Egg Bites', restaurant: 'Starbucks', category: 'breakfast', serving: '2 bites', calories: 300, protein: 19, carbs: 9, fat: 20, sodium: 680 },
   { id: 'dunkin-sec-croissant', name: 'Sausage, Egg & Cheese on Croissant', restaurant: "Dunkin'", category: 'breakfast', serving: '1 sandwich', calories: 700, protein: 23, carbs: 38, fat: 51, sodium: 1270 },
-  { id: 'dunkin-wake-up-wrap', name: 'Bacon, Egg & Cheese Wake-Up Wrap', restaurant: "Dunkin'", category: 'breakfast', serving: '1 wrap', calories: 210, protein: 10, carbs: 14, fat: 13, sodium: 540 },
-  { id: 'tb-breakfast-crunchwrap', name: 'Breakfast Crunchwrap (Sausage)', restaurant: 'Taco Bell', category: 'breakfast', serving: '1 crunchwrap', calories: 680, protein: 21, carbs: 51, fat: 44, sodium: 1260 },
+  { id: 'dunkin-wake-up-wrap', name: 'Bacon, Egg & Cheese Wake-Up Wrap', restaurant: "Dunkin'", category: 'breakfast', serving: '1 wrap', calories: 220, protein: 10, carbs: 15, fat: 13, sodium: 590 },
+  { id: 'tb-breakfast-crunchwrap', name: 'Breakfast Crunchwrap (Sausage)', restaurant: 'Taco Bell', category: 'breakfast', serving: '1 crunchwrap', calories: 740, protein: 21, carbs: 55, fat: 49, sodium: 1270 },
 
   // Sandwiches & burgers
   { id: 'mcd-big-mac', name: 'Big Mac', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 580, protein: 25, carbs: 45, fat: 34, sodium: 1060, keywords: ['burger'] },
   { id: 'mcd-qpc', name: 'Quarter Pounder with Cheese', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 520, protein: 30, carbs: 42, fat: 26, sodium: 1140, keywords: ['burger', 'cheeseburger'] },
-  { id: 'mcd-cheeseburger', name: 'Cheeseburger', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 300, protein: 15, carbs: 32, fat: 13, sodium: 720, keywords: ['burger'] },
-  { id: 'mcd-mcchicken', name: 'McChicken', restaurant: "McDonald's", category: 'sandwiches', serving: '1 sandwich', calories: 400, protein: 14, carbs: 39, fat: 21, sodium: 560, keywords: ['chicken sandwich'] },
-  { id: 'mcd-mccrispy', name: 'McCrispy Chicken Sandwich', restaurant: "McDonald's", category: 'sandwiches', serving: '1 sandwich', calories: 470, protein: 26, carbs: 45, fat: 20, sodium: 1040, keywords: ['chicken sandwich'] },
-  { id: 'mcd-filet-o-fish', name: 'Filet-O-Fish', restaurant: "McDonald's", category: 'sandwiches', serving: '1 sandwich', calories: 390, protein: 16, carbs: 38, fat: 19, sodium: 560, keywords: ['fish sandwich'] },
-  { id: 'cfa-chicken-sandwich', name: 'Chick-fil-A Chicken Sandwich', restaurant: 'Chick-fil-A', category: 'sandwiches', serving: '1 sandwich', calories: 420, protein: 29, carbs: 41, fat: 18, sodium: 1460, keywords: ['chicken sandwich'] },
-  { id: 'cfa-spicy-chicken-sandwich', name: 'Spicy Chicken Sandwich', restaurant: 'Chick-fil-A', category: 'sandwiches', serving: '1 sandwich', calories: 450, protein: 28, carbs: 42, fat: 19, sodium: 1620, keywords: ['chicken sandwich'] },
-  { id: 'cfa-grilled-chicken-sandwich', name: 'Grilled Chicken Sandwich', restaurant: 'Chick-fil-A', category: 'sandwiches', serving: '1 sandwich', calories: 390, protein: 28, carbs: 44, fat: 12, sodium: 770, keywords: ['chicken sandwich'] },
-  { id: 'bk-whopper', name: 'Whopper', restaurant: 'Burger King', category: 'sandwiches', serving: '1 burger', calories: 660, protein: 28, carbs: 49, fat: 40, sodium: 980, keywords: ['burger'] },
-  { id: 'bk-whopper-jr', name: 'Whopper Jr.', restaurant: 'Burger King', category: 'sandwiches', serving: '1 burger', calories: 330, protein: 16, carbs: 29, fat: 17, sodium: 560, keywords: ['burger'] },
-  { id: 'bk-original-chicken', name: 'Original Chicken Sandwich', restaurant: 'Burger King', category: 'sandwiches', serving: '1 sandwich', calories: 670, protein: 23, carbs: 55, fat: 40, sodium: 1170, keywords: ['chicken sandwich'] },
-  { id: 'wendys-daves-single', name: "Dave's Single", restaurant: "Wendy's", category: 'sandwiches', serving: '1 burger', calories: 590, protein: 29, carbs: 39, fat: 37, sodium: 1180, keywords: ['burger', 'cheeseburger'] },
-  { id: 'wendys-baconator', name: 'Baconator', restaurant: "Wendy's", category: 'sandwiches', serving: '1 burger', calories: 950, protein: 57, carbs: 38, fat: 64, sodium: 1830, keywords: ['burger', 'bacon'] },
-  { id: 'wendys-jr-bacon-cheeseburger', name: 'Jr. Bacon Cheeseburger', restaurant: "Wendy's", category: 'sandwiches', serving: '1 burger', calories: 370, protein: 19, carbs: 25, fat: 21, sodium: 710, keywords: ['burger'] },
-  { id: 'wendys-spicy-chicken', name: 'Spicy Chicken Sandwich', restaurant: "Wendy's", category: 'sandwiches', serving: '1 sandwich', calories: 500, protein: 29, carbs: 50, fat: 20, sodium: 1160, keywords: ['chicken sandwich'] },
+  { id: 'mcd-cheeseburger', name: 'Cheeseburger', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 300, protein: 15, carbs: 31, fat: 13, sodium: 720, keywords: ['burger'] },
+  { id: 'mcd-mcchicken', name: 'McChicken', restaurant: "McDonald's", category: 'sandwiches', serving: '1 sandwich', calories: 390, protein: 14, carbs: 38, fat: 21, sodium: 560, keywords: ['chicken sandwich'] },
+  { id: 'mcd-mccrispy', name: 'McCrispy Chicken Sandwich', restaurant: "McDonald's", category: 'sandwiches', serving: '1 sandwich', calories: 470, protein: 26, carbs: 46, fat: 20, sodium: 1140, keywords: ['chicken sandwich'] },
+  { id: 'mcd-filet-o-fish', name: 'Filet-O-Fish', restaurant: "McDonald's", category: 'sandwiches', serving: '1 sandwich', calories: 380, protein: 16, carbs: 38, fat: 19, sodium: 580, keywords: ['fish sandwich'] },
+  { id: 'cfa-chicken-sandwich', name: 'Chick-fil-A Chicken Sandwich', restaurant: 'Chick-fil-A', category: 'sandwiches', serving: '1 sandwich', calories: 420, protein: 29, carbs: 41, fat: 16, sodium: 1470, keywords: ['chicken sandwich'] },
+  { id: 'cfa-spicy-chicken-sandwich', name: 'Spicy Chicken Sandwich', restaurant: 'Chick-fil-A', category: 'sandwiches', serving: '1 sandwich', calories: 450, protein: 28, carbs: 44, fat: 18, sodium: 1740, keywords: ['chicken sandwich'] },
+  { id: 'cfa-grilled-chicken-sandwich', name: 'Grilled Chicken Sandwich', restaurant: 'Chick-fil-A', category: 'sandwiches', serving: '1 sandwich', calories: 390, protein: 28, carbs: 45, fat: 11, sodium: 765, keywords: ['chicken sandwich'] },
+  { id: 'bk-whopper', name: 'Whopper', restaurant: 'Burger King', category: 'sandwiches', serving: '1 burger', calories: 710, protein: 34, carbs: 57, fat: 42, sodium: 1250, keywords: ['burger'] },
+  { id: 'bk-whopper-jr', name: 'Whopper Jr.', restaurant: 'Burger King', category: 'sandwiches', serving: '1 burger', calories: 340, protein: 15, carbs: 30, fat: 19, sodium: 630, keywords: ['burger'] },
+  { id: 'bk-original-chicken', name: 'Original Chicken Sandwich', restaurant: 'Burger King', category: 'sandwiches', serving: '1 sandwich', calories: 680, protein: 23, carbs: 63, fat: 39, sodium: 1380, keywords: ['chicken sandwich'] },
+  { id: 'wendys-daves-single', name: "Dave's Single", restaurant: "Wendy's", category: 'sandwiches', serving: '1 burger', calories: 560, protein: 31, carbs: 37, fat: 34, sodium: 1170, keywords: ['burger', 'cheeseburger'] },
+  { id: 'wendys-baconator', name: 'Baconator', restaurant: "Wendy's", category: 'sandwiches', serving: '1 burger', calories: 890, protein: 59, carbs: 36, fat: 58, sodium: 1580, keywords: ['burger', 'bacon'] },
+  { id: 'wendys-jr-bacon-cheeseburger', name: 'Jr. Bacon Cheeseburger', restaurant: "Wendy's", category: 'sandwiches', serving: '1 burger', calories: 350, protein: 18, carbs: 24, fat: 21, sodium: 650, keywords: ['burger'] },
+  { id: 'wendys-spicy-chicken', name: 'Spicy Chicken Sandwich', restaurant: "Wendy's", category: 'sandwiches', serving: '1 sandwich', calories: 560, protein: 28, carbs: 55, fat: 26, sodium: 1500, keywords: ['chicken sandwich'] },
   { id: 'popeyes-chicken-sandwich', name: 'Classic Chicken Sandwich', restaurant: 'Popeyes', category: 'sandwiches', serving: '1 sandwich', calories: 700, protein: 28, carbs: 50, fat: 42, sodium: 1440, keywords: ['chicken sandwich'] },
-  { id: 'subway-turkey-6', name: 'Turkey Breast Sub (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 270, protein: 18, carbs: 40, fat: 4, sodium: 740, keywords: ['sub', 'hoagie'] },
-  { id: 'subway-italian-bmt-6', name: 'Italian B.M.T. (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 400, protein: 19, carbs: 42, fat: 17, sodium: 1230, keywords: ['sub', 'bmt'] },
-  { id: 'subway-meatball-6', name: 'Meatball Marinara (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 470, protein: 21, carbs: 57, fat: 18, sodium: 1100, keywords: ['sub'] },
-  { id: 'subway-spicy-italian-6', name: 'Spicy Italian (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 470, protein: 19, carbs: 43, fat: 25, sodium: 1380, keywords: ['sub'] },
-  { id: 'subway-tuna-6', name: 'Tuna Sub (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 470, protein: 19, carbs: 40, fat: 25, sodium: 610, keywords: ['sub'] },
-  { id: 'subway-steak-cheese-6', name: 'Steak & Cheese (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 380, protein: 26, carbs: 44, fat: 12, sodium: 1100, keywords: ['sub', 'philly'] },
-  { id: 'subway-teriyaki-6', name: 'Sweet Onion Chicken Teriyaki (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 350, protein: 25, carbs: 50, fat: 5, sodium: 820, keywords: ['sub'] },
+  { id: 'subway-turkey-6', name: 'Oven-Roasted Turkey (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 470, protein: 25, carbs: 42, fat: 22, sodium: 1120, keywords: ['sub', 'hoagie', 'turkey breast'] },
+  { id: 'subway-italian-bmt-6', name: 'Italian B.M.T. (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 590, protein: 26, carbs: 44, fat: 35, sodium: 1470, keywords: ['sub', 'bmt'] },
+  { id: 'subway-meatball-6', name: 'Meatball Marinara (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 550, protein: 26, carbs: 52, fat: 27, sodium: 1330, keywords: ['sub'] },
+  { id: 'subway-spicy-italian-6', name: 'Spicy Italian (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 660, protein: 26, carbs: 44, fat: 43, sodium: 1660, keywords: ['sub'] },
+  { id: 'subway-tuna-6', name: 'Tuna Sub (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 560, protein: 27, carbs: 42, fat: 32, sodium: 920, keywords: ['sub'] },
+  { id: 'subway-steak-cheese-6', name: 'Steak Philly (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 510, protein: 28, carbs: 43, fat: 25, sodium: 1320, keywords: ['sub', 'philly', 'steak and cheese'] },
+  { id: 'subway-teriyaki-6', name: 'Sweet Onion Chicken Teriyaki (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 430, protein: 29, carbs: 55, fat: 11, sodium: 1250, keywords: ['sub'] },
 
   // Lunch
-  { id: 'mcd-nuggets-10', name: 'Chicken McNuggets (10 pc)', restaurant: "McDonald's", category: 'lunch', serving: '10 pieces', calories: 410, protein: 23, carbs: 25, fat: 24, sodium: 840, keywords: ['nuggets'] },
+  { id: 'mcd-nuggets-10', name: 'Chicken McNuggets (10 pc)', restaurant: "McDonald's", category: 'lunch', serving: '10 pieces', calories: 410, protein: 23, carbs: 26, fat: 24, sodium: 850, keywords: ['nuggets'] },
   { id: 'cfa-nuggets-8', name: 'Chick-fil-A Nuggets (8 ct)', restaurant: 'Chick-fil-A', category: 'lunch', serving: '8 nuggets', calories: 250, protein: 27, carbs: 11, fat: 11, sodium: 1210, keywords: ['nuggets'] },
   { id: 'cfa-grilled-nuggets-8', name: 'Grilled Nuggets (8 ct)', restaurant: 'Chick-fil-A', category: 'lunch', serving: '8 nuggets', calories: 130, protein: 25, carbs: 1, fat: 3, sodium: 440, keywords: ['nuggets'] },
-  { id: 'popeyes-tenders-3', name: 'Chicken Tenders (3 pc)', restaurant: 'Popeyes', category: 'lunch', serving: '3 tenders', calories: 440, protein: 36, carbs: 26, fat: 21, sodium: 1520, keywords: ['strips'] },
+  { id: 'popeyes-tenders-3', name: 'Chicken Tenders (3 pc)', restaurant: 'Popeyes', category: 'lunch', serving: '3 tenders', calories: 390, protein: 35, carbs: 25, fat: 19, sodium: 1700, keywords: ['strips'] },
   { id: 'tb-crunchwrap', name: 'Crunchwrap Supreme', restaurant: 'Taco Bell', category: 'lunch', serving: '1 crunchwrap', calories: 530, protein: 15, carbs: 74, fat: 20, sodium: 1210 },
-  { id: 'tb-chicken-quesadilla', name: 'Chicken Quesadilla', restaurant: 'Taco Bell', category: 'lunch', serving: '1 quesadilla', calories: 510, protein: 26, carbs: 37, fat: 27, sodium: 1250 },
-  { id: 'tb-crunchy-taco', name: 'Crunchy Taco', restaurant: 'Taco Bell', category: 'lunch', serving: '1 taco', calories: 170, protein: 8, carbs: 13, fat: 10, sodium: 310 },
-  { id: 'tb-cheesy-gordita', name: 'Cheesy Gordita Crunch', restaurant: 'Taco Bell', category: 'lunch', serving: '1 gordita', calories: 500, protein: 20, carbs: 41, fat: 28, sodium: 850, keywords: ['taco'] },
-  { id: 'tb-bean-burrito', name: 'Bean Burrito', restaurant: 'Taco Bell', category: 'lunch', serving: '1 burrito', calories: 350, protein: 13, carbs: 54, fat: 9, sodium: 1050 },
-  { id: 'tb-power-bowl', name: 'Cantina Chicken Bowl', restaurant: 'Taco Bell', category: 'lunch', serving: '1 bowl', calories: 490, protein: 25, carbs: 42, fat: 25, sodium: 1260 },
+  { id: 'tb-chicken-quesadilla', name: 'Chicken Quesadilla', restaurant: 'Taco Bell', category: 'lunch', serving: '1 quesadilla', calories: 490, protein: 26, carbs: 44, fat: 23, sodium: 1240 },
+  { id: 'tb-crunchy-taco', name: 'Crunchy Taco', restaurant: 'Taco Bell', category: 'lunch', serving: '1 taco', calories: 170, protein: 7, carbs: 13, fat: 9, sodium: 310 },
+  { id: 'tb-cheesy-gordita', name: 'Cheesy Gordita Crunch', restaurant: 'Taco Bell', category: 'lunch', serving: '1 gordita', calories: 480, protein: 20, carbs: 44, fat: 26, sodium: 830, keywords: ['taco'] },
+  { id: 'tb-bean-burrito', name: 'Bean Burrito', restaurant: 'Taco Bell', category: 'lunch', serving: '1 burrito', calories: 360, protein: 13, carbs: 54, fat: 10, sodium: 1080 },
+  { id: 'tb-power-bowl', name: 'Cantina Chicken Bowl', restaurant: 'Taco Bell', category: 'lunch', serving: '1 bowl', calories: 580, protein: 26, carbs: 55, fat: 29, sodium: 1320 },
   { id: 'chipotle-chicken-burrito', name: 'Chicken Burrito (rice, black beans, salsa, cheese)', restaurant: 'Chipotle', category: 'lunch', serving: '1 burrito', calories: 975, protein: 58, carbs: 117, fat: 30, sodium: 2210 },
-  { id: 'chipotle-chicken-bowl', name: 'Chicken Burrito Bowl (rice, black beans, salsa, cheese)', restaurant: 'Chipotle', category: 'lunch', serving: '1 bowl', calories: 655, protein: 50, carbs: 67, fat: 21, sodium: 1610 },
+  { id: 'chipotle-chicken-bowl', name: 'Chicken Burrito Bowl (rice, black beans, salsa, cheese)', restaurant: 'Chipotle', category: 'lunch', serving: '1 bowl', calories: 660, protein: 50, carbs: 68, fat: 20.5, sodium: 1610 },
   { id: 'panera-broccoli-cheddar', name: 'Broccoli Cheddar Soup (bowl)', restaurant: 'Panera Bread', category: 'lunch', serving: '1 bowl', calories: 360, protein: 14, carbs: 30, fat: 21, sodium: 1330, keywords: ['soup'] },
-  { id: 'wendys-chili-small', name: 'Chili (small)', restaurant: "Wendy's", category: 'lunch', serving: 'small cup', calories: 250, protein: 17, carbs: 23, fat: 9, sodium: 880 },
+  { id: 'wendys-chili-small', name: 'Chili (small)', restaurant: "Wendy's", category: 'lunch', serving: 'small cup', calories: 280, protein: 19, carbs: 24, fat: 12, sodium: 1050 },
 
   // Dinner
-  { id: 'panda-orange-chicken', name: 'Orange Chicken', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 490, protein: 25, carbs: 51, fat: 23, sodium: 820 },
+  { id: 'panda-orange-chicken', name: 'Orange Chicken', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 510, protein: 26, carbs: 53, fat: 24, sodium: 850 },
   { id: 'panda-broccoli-beef', name: 'Broccoli Beef', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 150, protein: 9, carbs: 13, fat: 7, sodium: 520 },
-  { id: 'panda-kung-pao', name: 'Kung Pao Chicken', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 290, protein: 16, carbs: 14, fat: 19, sodium: 970 },
+  { id: 'panda-kung-pao', name: 'Kung Pao Chicken', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 320, protein: 17, carbs: 15, fat: 19, sodium: 970 },
   { id: 'panda-teriyaki', name: 'Grilled Teriyaki Chicken', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 300, protein: 36, carbs: 8, fat: 13, sodium: 530 },
   { id: 'panda-chow-mein', name: 'Chow Mein', restaurant: 'Panda Express', category: 'dinner', serving: '1 side', calories: 510, protein: 13, carbs: 80, fat: 20, sodium: 860, keywords: ['noodles'] },
   { id: 'panda-fried-rice', name: 'Fried Rice', restaurant: 'Panda Express', category: 'dinner', serving: '1 side', calories: 520, protein: 11, carbs: 85, fat: 16, sodium: 850 },
   { id: 'kfc-original-breast', name: 'Original Recipe Chicken Breast', restaurant: 'KFC', category: 'dinner', serving: '1 piece', calories: 390, protein: 39, carbs: 11, fat: 21, sodium: 1190, keywords: ['fried chicken'] },
-  { id: 'kfc-famous-bowl', name: 'Famous Bowl', restaurant: 'KFC', category: 'dinner', serving: '1 bowl', calories: 720, protein: 26, carbs: 79, fat: 34, sodium: 2350 },
+  { id: 'kfc-famous-bowl', name: 'Famous Bowl', restaurant: 'KFC', category: 'dinner', serving: '1 bowl', calories: 590, protein: 31, carbs: 67, fat: 22, sodium: 2160 },
   { id: 'dominos-pepperoni-slice', name: 'Pepperoni Pizza (large, hand tossed)', restaurant: "Domino's", category: 'dinner', serving: '1 slice', calories: 300, protein: 12, carbs: 34, fat: 13, sodium: 680, keywords: ['pizza'] },
   { id: 'dominos-cheese-slice', name: 'Cheese Pizza (large, hand tossed)', restaurant: "Domino's", category: 'dinner', serving: '1 slice', calories: 280, protein: 11, carbs: 34, fat: 11, sodium: 560, keywords: ['pizza'] },
-  { id: 'tb-nachos-bellgrande', name: 'Nachos BellGrande', restaurant: 'Taco Bell', category: 'dinner', serving: '1 order', calories: 740, protein: 16, carbs: 82, fat: 38, sodium: 1050, keywords: ['nachos'] },
+  { id: 'tb-nachos-bellgrande', name: 'Nachos BellGrande', restaurant: 'Taco Bell', category: 'dinner', serving: '1 order', calories: 730, protein: 17, carbs: 81, fat: 38, sodium: 1180, keywords: ['nachos'] },
 
   // Snacks & sides
   { id: 'mcd-fries-medium', name: 'World Famous Fries (medium)', restaurant: "McDonald's", category: 'snacks', serving: 'medium', calories: 320, protein: 5, carbs: 43, fat: 15, sodium: 260, keywords: ['french fries'] },
-  { id: 'mcd-hash-brown', name: 'Hash Brown', restaurant: "McDonald's", category: 'snacks', serving: '1 hash brown', calories: 140, protein: 1, carbs: 16, fat: 8, sodium: 310 },
-  { id: 'mcd-apple-pie', name: 'Baked Apple Pie', restaurant: "McDonald's", category: 'snacks', serving: '1 pie', calories: 230, protein: 2, carbs: 33, fat: 11, sodium: 150, keywords: ['dessert'] },
-  { id: 'mcd-mcflurry-oreo', name: 'McFlurry with Oreo (regular)', restaurant: "McDonald's", category: 'snacks', serving: 'regular', calories: 510, protein: 12, carbs: 80, fat: 16, sodium: 280, keywords: ['dessert', 'ice cream'] },
+  { id: 'mcd-hash-brown', name: 'Hash Brown', restaurant: "McDonald's", category: 'snacks', serving: '1 hash brown', calories: 140, protein: 2, carbs: 18, fat: 8, sodium: 310 },
+  { id: 'mcd-apple-pie', name: 'Baked Apple Pie', restaurant: "McDonald's", category: 'snacks', serving: '1 pie', calories: 230, protein: 2, carbs: 33, fat: 11, sodium: 100, keywords: ['dessert'] },
+  { id: 'mcd-mcflurry-oreo', name: 'McFlurry with Oreo (regular)', restaurant: "McDonald's", category: 'snacks', serving: 'regular', calories: 410, protein: 10, carbs: 64, fat: 13, sodium: 210, keywords: ['dessert', 'ice cream'] },
   { id: 'cfa-waffle-fries-medium', name: 'Waffle Potato Fries (medium)', restaurant: 'Chick-fil-A', category: 'snacks', serving: 'medium', calories: 420, protein: 5, carbs: 45, fat: 24, sodium: 240, keywords: ['french fries'] },
-  { id: 'bk-chicken-fries-9', name: 'Chicken Fries (9 pc)', restaurant: 'Burger King', category: 'snacks', serving: '9 pieces', calories: 280, protein: 13, carbs: 20, fat: 16, sodium: 870 },
-  { id: 'wendys-frosty-small', name: 'Chocolate Frosty (small)', restaurant: "Wendy's", category: 'snacks', serving: 'small', calories: 350, protein: 9, carbs: 58, fat: 9, sodium: 190, keywords: ['dessert', 'shake'] },
+  { id: 'wendys-frosty-small', name: 'Classic Chocolate Frosty (small)', restaurant: "Wendy's", category: 'snacks', serving: 'small', calories: 310, protein: 9, carbs: 49, fat: 9, sodium: 180, keywords: ['dessert', 'shake'] },
   { id: 'wendys-baked-potato', name: 'Plain Baked Potato', restaurant: "Wendy's", category: 'snacks', serving: '1 potato', calories: 270, protein: 7, carbs: 61, fat: 0, sodium: 40 },
-  { id: 'tb-cinnamon-twists', name: 'Cinnamon Twists', restaurant: 'Taco Bell', category: 'snacks', serving: '1 order', calories: 170, protein: 1, carbs: 26, fat: 7, sodium: 210, keywords: ['dessert'] },
+  { id: 'tb-cinnamon-twists', name: 'Cinnamon Twists', restaurant: 'Taco Bell', category: 'snacks', serving: '1 order', calories: 170, protein: 2, carbs: 27, fat: 6, sodium: 150, keywords: ['dessert'] },
   { id: 'chipotle-chips-guac', name: 'Chips & Guacamole', restaurant: 'Chipotle', category: 'snacks', serving: '1 order', calories: 770, protein: 9, carbs: 81, fat: 47, sodium: 760 },
   { id: 'dunkin-glazed-donut', name: 'Glazed Donut', restaurant: "Dunkin'", category: 'snacks', serving: '1 donut', calories: 240, protein: 4, carbs: 33, fat: 11, sodium: 270, keywords: ['doughnut'] },
-  { id: 'sbux-butter-croissant', name: 'Butter Croissant', restaurant: 'Starbucks', category: 'snacks', serving: '1 croissant', calories: 260, protein: 5, carbs: 28, fat: 14, sodium: 320 },
-  { id: 'sbux-blueberry-muffin', name: 'Blueberry Muffin', restaurant: 'Starbucks', category: 'snacks', serving: '1 muffin', calories: 360, protein: 5, carbs: 52, fat: 15, sodium: 270 },
-  { id: 'sbux-cake-pop', name: 'Birthday Cake Pop', restaurant: 'Starbucks', category: 'snacks', serving: '1 pop', calories: 160, protein: 2, carbs: 23, fat: 7, sodium: 80, keywords: ['dessert'] },
+  { id: 'sbux-butter-croissant', name: 'Butter Croissant', restaurant: 'Starbucks', category: 'snacks', serving: '1 croissant', calories: 250, protein: 5, carbs: 26, fat: 14, sodium: 300 },
+  { id: 'sbux-blueberry-muffin', name: 'Blueberry Streusel Muffin', restaurant: 'Starbucks', category: 'snacks', serving: '1 muffin', calories: 370, protein: 5, carbs: 47, fat: 18, sodium: 330 },
+  { id: 'sbux-cake-pop', name: 'Birthday Cake Pop', restaurant: 'Starbucks', category: 'snacks', serving: '1 pop', calories: 160, protein: 2, carbs: 21, fat: 8, sodium: 95, keywords: ['dessert'] },
 
   // More breakfast
   { id: 'whataburger-honey-butter-biscuit', name: 'Honey Butter Chicken Biscuit', restaurant: 'Whataburger', category: 'breakfast', serving: '1 biscuit', calories: 580, protein: 19, carbs: 50, fat: 34, sodium: 1190 },
@@ -319,10 +320,10 @@ const CORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   { id: 'jitb-tacos-2', name: 'Tacos (2)', restaurant: 'Jack in the Box', category: 'lunch', serving: '2 tacos', calories: 360, protein: 12, carbs: 34, fat: 20, sodium: 580 },
   { id: 'chipotle-steak-bowl', name: 'Steak Burrito Bowl (rice, black beans, salsa, cheese)', restaurant: 'Chipotle', category: 'lunch', serving: '1 bowl', calories: 625, protein: 39, carbs: 68, fat: 20, sodium: 1630 },
   { id: 'sweetgreen-harvest-bowl', name: 'Harvest Bowl', restaurant: 'Sweetgreen', category: 'lunch', serving: '1 bowl', calories: 705, protein: 37, carbs: 60, fat: 36, sodium: 1045, keywords: ['salad'] },
-  { id: 'cfa-mac-cheese-medium', name: 'Mac & Cheese (medium)', restaurant: 'Chick-fil-A', category: 'lunch', serving: 'medium', calories: 450, protein: 20, carbs: 29, fat: 28, sodium: 1170 },
+  { id: 'cfa-mac-cheese-medium', name: 'Mac & Cheese (medium)', restaurant: 'Chick-fil-A', category: 'lunch', serving: 'medium', calories: 450, protein: 20, carbs: 28, fat: 29, sodium: 1190 },
 
   // More dinner
-  { id: 'panda-beijing-beef', name: 'Beijing Beef', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 480, protein: 14, carbs: 46, fat: 27, sodium: 660 },
+  { id: 'panda-beijing-beef', name: 'Beijing Beef', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 470, protein: 13, carbs: 46, fat: 26, sodium: 660 },
   { id: 'panda-honey-walnut-shrimp', name: 'Honey Walnut Shrimp', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 430, protein: 13, carbs: 35, fat: 28, sodium: 440 },
   { id: 'pizzahut-pepperoni-personal-pan', name: 'Pepperoni Personal Pan Pizza', restaurant: 'Pizza Hut', category: 'dinner', serving: '1 personal pizza', calories: 620, protein: 25, carbs: 69, fat: 27, sodium: 1300, keywords: ['pizza'] },
   { id: 'papa-johns-pepperoni-slice', name: 'Pepperoni Pizza (large, original crust)', restaurant: "Papa John's", category: 'dinner', serving: '1 slice', calories: 330, protein: 13, carbs: 37, fat: 14, sodium: 810, keywords: ['pizza'] },
@@ -342,21 +343,21 @@ const CORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   // Signature items that round out each chain
   // McDonald's
   { id: 'mcd-double-qpc', name: 'Double Quarter Pounder with Cheese', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 740, protein: 48, carbs: 43, fat: 42, sodium: 1360, keywords: ['burger'] },
-  { id: 'mcd-double-cheeseburger', name: 'Double Cheeseburger', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 450, protein: 25, carbs: 34, fat: 24, sodium: 1110, keywords: ['burger'] },
-  { id: 'mcd-hamburger', name: 'Hamburger', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 250, protein: 12, carbs: 31, fat: 9, sodium: 510, keywords: ['burger'] },
-  { id: 'mcd-spicy-mccrispy', name: 'Spicy McCrispy', restaurant: "McDonald's", category: 'sandwiches', serving: '1 sandwich', calories: 530, protein: 27, carbs: 48, fat: 26, sodium: 1230, keywords: ['chicken sandwich'] },
+  { id: 'mcd-double-cheeseburger', name: 'Double Cheeseburger', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 440, protein: 25, carbs: 34, fat: 24, sodium: 1120, keywords: ['burger'] },
+  { id: 'mcd-hamburger', name: 'Hamburger', restaurant: "McDonald's", category: 'sandwiches', serving: '1 burger', calories: 250, protein: 12, carbs: 30, fat: 9, sodium: 510, keywords: ['burger'] },
+  { id: 'mcd-spicy-mccrispy', name: 'Spicy McCrispy', restaurant: "McDonald's", category: 'sandwiches', serving: '1 sandwich', calories: 530, protein: 27, carbs: 48, fat: 26, sodium: 1320, keywords: ['chicken sandwich'] },
   { id: 'mcd-nuggets-6', name: 'Chicken McNuggets (6 pc)', restaurant: "McDonald's", category: 'lunch', serving: '6 pieces', calories: 250, protein: 14, carbs: 15, fat: 15, sodium: 500, keywords: ['nuggets'] },
-  { id: 'mcd-bec-biscuit', name: 'Bacon, Egg & Cheese Biscuit', restaurant: "McDonald's", category: 'breakfast', serving: '1 biscuit', calories: 460, protein: 17, carbs: 38, fat: 26, sodium: 1320 },
-  { id: 'mcd-sausage-biscuit', name: 'Sausage Biscuit', restaurant: "McDonald's", category: 'breakfast', serving: '1 biscuit', calories: 460, protein: 12, carbs: 38, fat: 30, sodium: 1140 },
+  { id: 'mcd-bec-biscuit', name: 'Bacon, Egg & Cheese Biscuit', restaurant: "McDonald's", category: 'breakfast', serving: '1 biscuit', calories: 460, protein: 17, carbs: 39, fat: 26, sodium: 1330 },
+  { id: 'mcd-sausage-biscuit', name: 'Sausage Biscuit', restaurant: "McDonald's", category: 'breakfast', serving: '1 biscuit', calories: 460, protein: 12, carbs: 37, fat: 30, sodium: 1090 },
   { id: 'mcd-big-breakfast-hotcakes', name: 'Big Breakfast with Hotcakes', restaurant: "McDonald's", category: 'breakfast', serving: '1 platter', calories: 1340, protein: 36, carbs: 158, fat: 63, sodium: 2070, keywords: ['pancakes'] },
-  { id: 'mcd-oatmeal', name: 'Fruit & Maple Oatmeal', restaurant: "McDonald's", category: 'breakfast', serving: '1 bowl', calories: 320, protein: 6, carbs: 64, fat: 5, sodium: 150 },
+  { id: 'mcd-oatmeal', name: 'Fruit & Maple Oatmeal', restaurant: "McDonald's", category: 'breakfast', serving: '1 bowl', calories: 320, protein: 6, carbs: 64, fat: 4.5, sodium: 150 },
   { id: 'mcd-fries-large', name: 'World Famous Fries (large)', restaurant: "McDonald's", category: 'snacks', serving: 'large', calories: 480, protein: 7, carbs: 65, fat: 23, sodium: 400, keywords: ['french fries'] },
   { id: 'mcd-vanilla-cone', name: 'Vanilla Cone', restaurant: "McDonald's", category: 'snacks', serving: '1 cone', calories: 200, protein: 5, carbs: 33, fat: 5, sodium: 80, keywords: ['dessert', 'ice cream'] },
-  { id: 'mcd-chocolate-shake', name: 'Chocolate Shake (medium)', restaurant: "McDonald's", category: 'snacks', serving: 'medium', calories: 630, protein: 14, carbs: 105, fat: 17, sodium: 350, keywords: ['dessert', 'milkshake'] },
+  { id: 'mcd-chocolate-shake', name: 'Chocolate Shake (medium)', restaurant: "McDonald's", category: 'snacks', serving: 'medium', calories: 650, protein: 15, carbs: 107, fat: 17, sodium: 310, keywords: ['dessert', 'milkshake'] },
 
   // Chick-fil-A
-  { id: 'cfa-deluxe-sandwich', name: 'Deluxe Chicken Sandwich', restaurant: 'Chick-fil-A', category: 'sandwiches', serving: '1 sandwich', calories: 490, protein: 29, carbs: 43, fat: 22, sodium: 1570, keywords: ['chicken sandwich'] },
-  { id: 'cfa-strips-3', name: 'Chick-n-Strips (3 ct)', restaurant: 'Chick-fil-A', category: 'lunch', serving: '3 strips', calories: 310, protein: 29, carbs: 14, fat: 15, sodium: 1000, keywords: ['tenders'] },
+  { id: 'cfa-deluxe-sandwich', name: 'Deluxe Chicken Sandwich', restaurant: 'Chick-fil-A', category: 'sandwiches', serving: '1 sandwich', calories: 490, protein: 32, carbs: 43, fat: 21, sodium: 1710, keywords: ['chicken sandwich'] },
+  { id: 'cfa-strips-3', name: 'Chick-n-Strips (3 ct)', restaurant: 'Chick-fil-A', category: 'lunch', serving: '3 strips', calories: 310, protein: 29, carbs: 16, fat: 14, sodium: 870, keywords: ['tenders'] },
   { id: 'cfa-cobb-salad', name: 'Cobb Salad (no dressing)', restaurant: 'Chick-fil-A', category: 'lunch', serving: '1 salad', calories: 530, protein: 40, carbs: 27, fat: 28, sodium: 1340, keywords: ['salad'] },
   { id: 'cfa-chick-n-minis-4', name: 'Chick-n-Minis (4 ct)', restaurant: 'Chick-fil-A', category: 'breakfast', serving: '4 minis', calories: 360, protein: 19, carbs: 41, fat: 13, sodium: 1060 },
   { id: 'cfa-hash-brown-scramble-burrito', name: 'Hash Brown Scramble Burrito', restaurant: 'Chick-fil-A', category: 'breakfast', serving: '1 burrito', calories: 700, protein: 34, carbs: 50, fat: 40, sodium: 1750 },
@@ -364,35 +365,34 @@ const CORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   { id: 'cfa-icedream-cone', name: 'Icedream Cone', restaurant: 'Chick-fil-A', category: 'snacks', serving: '1 cone', calories: 180, protein: 5, carbs: 31, fat: 4, sodium: 90, keywords: ['dessert', 'ice cream'] },
 
   // Taco Bell
-  { id: 'tb-doritos-locos', name: 'Nacho Cheese Doritos Locos Taco', restaurant: 'Taco Bell', category: 'lunch', serving: '1 taco', calories: 170, protein: 8, carbs: 13, fat: 9, sodium: 360 },
-  { id: 'tb-soft-taco', name: 'Soft Taco', restaurant: 'Taco Bell', category: 'lunch', serving: '1 taco', calories: 180, protein: 9, carbs: 18, fat: 9, sodium: 500 },
-  { id: 'tb-chalupa-supreme', name: 'Chalupa Supreme (beef)', restaurant: 'Taco Bell', category: 'lunch', serving: '1 chalupa', calories: 360, protein: 13, carbs: 31, fat: 20, sodium: 580 },
-  { id: 'tb-burrito-supreme', name: 'Burrito Supreme (beef)', restaurant: 'Taco Bell', category: 'lunch', serving: '1 burrito', calories: 390, protein: 16, carbs: 51, fat: 14, sodium: 1110 },
-  { id: 'tb-beefy-5-layer', name: 'Beefy 5-Layer Burrito', restaurant: 'Taco Bell', category: 'lunch', serving: '1 burrito', calories: 490, protein: 18, carbs: 63, fat: 18, sodium: 1210 },
-  { id: 'tb-cheesy-bean-rice', name: 'Cheesy Bean and Rice Burrito', restaurant: 'Taco Bell', category: 'lunch', serving: '1 burrito', calories: 420, protein: 9, carbs: 56, fat: 17, sodium: 900 },
-  { id: 'tb-mexican-pizza', name: 'Mexican Pizza', restaurant: 'Taco Bell', category: 'dinner', serving: '1 pizza', calories: 540, protein: 20, carbs: 46, fat: 31, sodium: 910 },
-  { id: 'tb-nacho-fries', name: 'Nacho Fries (regular)', restaurant: 'Taco Bell', category: 'snacks', serving: 'regular', calories: 320, protein: 3, carbs: 35, fat: 19, sodium: 560, keywords: ['french fries'] },
-  { id: 'tb-chips-cheese', name: 'Chips and Nacho Cheese Sauce', restaurant: 'Taco Bell', category: 'snacks', serving: '1 order', calories: 220, protein: 3, carbs: 25, fat: 12, sodium: 280 },
+  { id: 'tb-doritos-locos', name: 'Nacho Cheese Doritos Locos Taco', restaurant: 'Taco Bell', category: 'lunch', serving: '1 taco', calories: 170, protein: 7, carbs: 13, fat: 10, sodium: 370 },
+  { id: 'tb-soft-taco', name: 'Soft Taco', restaurant: 'Taco Bell', category: 'lunch', serving: '1 taco', calories: 180, protein: 9, carbs: 18, fat: 8, sodium: 500 },
+  { id: 'tb-chalupa-supreme', name: 'Chalupa Supreme (beef)', restaurant: 'Taco Bell', category: 'lunch', serving: '1 chalupa', calories: 350, protein: 12, carbs: 32, fat: 20, sodium: 570 },
+  { id: 'tb-burrito-supreme', name: 'Burrito Supreme (beef)', restaurant: 'Taco Bell', category: 'lunch', serving: '1 burrito', calories: 390, protein: 16, carbs: 52, fat: 14, sodium: 1160 },
+  { id: 'tb-beefy-5-layer', name: 'Beefy 5-Layer Burrito', restaurant: 'Taco Bell', category: 'lunch', serving: '1 burrito', calories: 490, protein: 17, carbs: 65, fat: 18, sodium: 1290 },
+  { id: 'tb-cheesy-bean-rice', name: 'Cheesy Bean and Rice Burrito', restaurant: 'Taco Bell', category: 'lunch', serving: '1 burrito', calories: 400, protein: 9, carbs: 56, fat: 16, sodium: 950 },
+  { id: 'tb-mexican-pizza', name: 'Mexican Pizza', restaurant: 'Taco Bell', category: 'dinner', serving: '1 pizza', calories: 530, protein: 19, carbs: 51, fat: 27, sodium: 1000 },
+  { id: 'tb-nacho-fries', name: 'Nacho Fries (regular)', restaurant: 'Taco Bell', category: 'snacks', serving: 'regular', calories: 350, protein: 4, carbs: 36, fat: 21, sodium: 790, keywords: ['french fries'] },
+  { id: 'tb-chips-cheese', name: 'Chips and Nacho Cheese Sauce', restaurant: 'Taco Bell', category: 'snacks', serving: '1 order', calories: 220, protein: 3, carbs: 24, fat: 13, sodium: 280 },
 
   // Wendy's
-  { id: 'wendys-daves-double', name: "Dave's Double", restaurant: "Wendy's", category: 'sandwiches', serving: '1 burger', calories: 850, protein: 48, carbs: 40, fat: 55, sodium: 1560, keywords: ['burger'] },
-  { id: 'wendys-nuggets-10', name: 'Chicken Nuggets (10 pc)', restaurant: "Wendy's", category: 'lunch', serving: '10 pieces', calories: 450, protein: 22, carbs: 26, fat: 29, sodium: 890, keywords: ['nuggets'] },
-  { id: 'wendys-honey-butter-biscuit', name: 'Honey Butter Chicken Biscuit', restaurant: "Wendy's", category: 'breakfast', serving: '1 biscuit', calories: 490, protein: 16, carbs: 42, fat: 28, sodium: 1200 },
+  { id: 'wendys-daves-double', name: "Dave's Double", restaurant: "Wendy's", category: 'sandwiches', serving: '1 burger', calories: 810, protein: 50, carbs: 37, fat: 52, sodium: 1410, keywords: ['burger'] },
+  { id: 'wendys-nuggets-10', name: 'Chicken Nuggets (10 pc)', restaurant: "Wendy's", category: 'lunch', serving: '10 pieces', calories: 430, protein: 23, carbs: 22, fat: 27, sodium: 900, keywords: ['nuggets'] },
+  { id: 'wendys-honey-butter-biscuit', name: 'Honey Butter Chicken Biscuit', restaurant: "Wendy's", category: 'breakfast', serving: '1 biscuit', calories: 490, protein: 14, carbs: 48, fat: 27, sodium: 1040 },
   { id: 'wendys-fries-medium', name: 'Natural-Cut Fries (medium)', restaurant: "Wendy's", category: 'snacks', serving: 'medium', calories: 350, protein: 5, carbs: 47, fat: 16, sodium: 330, keywords: ['french fries'] },
 
   // Burger King
-  { id: 'bk-double-whopper', name: 'Double Whopper', restaurant: 'Burger King', category: 'sandwiches', serving: '1 burger', calories: 900, protein: 48, carbs: 49, fat: 58, sodium: 1050, keywords: ['burger'] },
-  { id: 'bk-impossible-whopper', name: 'Impossible Whopper', restaurant: 'Burger King', category: 'sandwiches', serving: '1 burger', calories: 630, protein: 25, carbs: 58, fat: 34, sodium: 1080, keywords: ['burger', 'plant based', 'vegetarian'] },
-  { id: 'bk-nuggets-8', name: 'Chicken Nuggets (8 pc)', restaurant: 'Burger King', category: 'lunch', serving: '8 pieces', calories: 380, protein: 18, carbs: 23, fat: 24, sodium: 690, keywords: ['nuggets'] },
-  { id: 'bk-fries-medium', name: 'French Fries (medium)', restaurant: 'Burger King', category: 'snacks', serving: 'medium', calories: 380, protein: 5, carbs: 53, fat: 17, sodium: 570, keywords: ['fries'] },
+  { id: 'bk-double-whopper', name: 'Double Whopper', restaurant: 'Burger King', category: 'sandwiches', serving: '1 burger', calories: 980, protein: 56, carbs: 57, fat: 62, sodium: 1320, keywords: ['burger'] },
+  { id: 'bk-impossible-whopper', name: 'Impossible Whopper', restaurant: 'Burger King', category: 'sandwiches', serving: '1 burger', calories: 670, protein: 32, carbs: 64, fat: 35, sodium: 1490, keywords: ['burger', 'plant based', 'vegetarian'] },
+  { id: 'bk-fries-medium', name: 'French Fries (medium)', restaurant: 'Burger King', category: 'snacks', serving: 'medium', calories: 370, protein: 5, carbs: 53, fat: 17, sodium: 570, keywords: ['fries'] },
   { id: 'bk-onion-rings-medium', name: 'Onion Rings (medium)', restaurant: 'Burger King', category: 'snacks', serving: 'medium', calories: 410, protein: 5, carbs: 50, fat: 21, sodium: 740 },
 
   // Subway
-  { id: 'subway-black-forest-ham-6', name: 'Black Forest Ham (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 270, protein: 18, carbs: 41, fat: 4, sodium: 800, keywords: ['sub'] },
-  { id: 'subway-rotisserie-chicken-6', name: 'Rotisserie-Style Chicken (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 300, protein: 25, carbs: 40, fat: 6, sodium: 560, keywords: ['sub'] },
-  { id: 'subway-cold-cut-combo-6', name: 'Cold Cut Combo (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 370, protein: 17, carbs: 40, fat: 15, sodium: 1110, keywords: ['sub'] },
-  { id: 'subway-chicken-bacon-ranch-6', name: 'Chicken & Bacon Ranch (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 530, protein: 35, carbs: 43, fat: 26, sodium: 1240, keywords: ['sub'] },
-  { id: 'subway-veggie-delite-6', name: 'Veggie Delite (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 230, protein: 9, carbs: 39, fat: 3, sodium: 280, keywords: ['sub', 'vegetarian'] },
+  { id: 'subway-black-forest-ham-6', name: 'Black Forest Ham (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 480, protein: 25, carbs: 44, fat: 22, sodium: 1160, keywords: ['sub'] },
+  { id: 'subway-rotisserie-chicken-6', name: 'Rotisserie-Style Chicken Fresh Fit (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 310, protein: 24, carbs: 40, fat: 6, sodium: 750, keywords: ['sub'] },
+  { id: 'subway-cold-cut-combo-6', name: 'Cold Cut Combo (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 520, protein: 24, carbs: 43, fat: 28, sodium: 1290, keywords: ['sub'] },
+  { id: 'subway-chicken-bacon-ranch-6', name: 'Chicken & Bacon Ranch (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 580, protein: 35, carbs: 44, fat: 29, sodium: 1230, keywords: ['sub'] },
+  { id: 'subway-veggie-delite-6', name: 'Veggie Delite (6")', restaurant: 'Subway', category: 'sandwiches', serving: '6-inch sub', calories: 310, protein: 16, carbs: 40, fat: 10, sodium: 580, keywords: ['sub', 'vegetarian'] },
 
   // Chipotle
   { id: 'chipotle-steak-burrito', name: 'Steak Burrito (rice, black beans, salsa, cheese)', restaurant: 'Chipotle', category: 'dinner', serving: '1 burrito', calories: 945, protein: 47, carbs: 118, fat: 29, sodium: 2230 },
@@ -401,34 +401,34 @@ const CORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   { id: 'chipotle-chicken-salad', name: 'Chicken Salad (fajita veggies, salsa, cheese)', restaurant: 'Chipotle', category: 'lunch', serving: '1 salad', calories: 340, protein: 39, carbs: 8, fat: 16, sodium: 1210, keywords: ['salad', 'low carb'] },
 
   // Starbucks
-  { id: 'sbux-turkey-bacon-egg-white', name: 'Turkey Bacon, Cheddar & Egg White Sandwich', restaurant: 'Starbucks', category: 'breakfast', serving: '1 sandwich', calories: 230, protein: 17, carbs: 28, fat: 5, sodium: 560 },
-  { id: 'sbux-classic-oatmeal', name: 'Rolled & Steel-Cut Oatmeal', restaurant: 'Starbucks', category: 'breakfast', serving: '1 bowl', calories: 160, protein: 5, carbs: 28, fat: 3, sodium: 125 },
+  { id: 'sbux-turkey-bacon-egg-white', name: 'Turkey Bacon, Cheddar & Egg White Sandwich', restaurant: 'Starbucks', category: 'breakfast', serving: '1 sandwich', calories: 260, protein: 17, carbs: 30, fat: 9, sodium: 600 },
+  { id: 'sbux-classic-oatmeal', name: 'Rolled & Steel-Cut Oatmeal', restaurant: 'Starbucks', category: 'breakfast', serving: '1 bowl', calories: 160, protein: 5, carbs: 28, fat: 2.5, sodium: 125 },
   { id: 'sbux-eggs-cheese-protein-box', name: 'Eggs & Cheddar Protein Box', restaurant: 'Starbucks', category: 'lunch', serving: '1 box', calories: 470, protein: 23, carbs: 41, fat: 24, sodium: 490 },
-  { id: 'sbux-chocolate-croissant', name: 'Chocolate Croissant', restaurant: 'Starbucks', category: 'snacks', serving: '1 croissant', calories: 300, protein: 5, carbs: 32, fat: 17, sodium: 230 },
-  { id: 'sbux-banana-nut-bread', name: 'Banana Walnut & Pecan Loaf', restaurant: 'Starbucks', category: 'snacks', serving: '1 slice', calories: 420, protein: 6, carbs: 52, fat: 20, sodium: 320, keywords: ['banana bread'] },
+  { id: 'sbux-chocolate-croissant', name: 'Chocolate Croissant', restaurant: 'Starbucks', category: 'snacks', serving: '1 croissant', calories: 300, protein: 5, carbs: 34, fat: 18, sodium: 300 },
+  { id: 'sbux-banana-nut-bread', name: 'Banana Walnut & Pecan Loaf', restaurant: 'Starbucks', category: 'snacks', serving: '1 slice', calories: 380, protein: 6, carbs: 46, fat: 20, sodium: 300, keywords: ['banana bread'] },
 
   // Dunkin'
   { id: 'dunkin-bagel-cream-cheese', name: 'Everything Bagel with Cream Cheese', restaurant: "Dunkin'", category: 'breakfast', serving: '1 bagel', calories: 500, protein: 14, carbs: 69, fat: 17, sodium: 890 },
-  { id: 'dunkin-avocado-toast', name: 'Avocado Toast', restaurant: "Dunkin'", category: 'breakfast', serving: '1 order', calories: 240, protein: 6, carbs: 32, fat: 11, sodium: 590 },
-  { id: 'dunkin-hash-browns', name: 'Hash Browns (6 pc)', restaurant: "Dunkin'", category: 'snacks', serving: '6 pieces', calories: 130, protein: 1, carbs: 15, fat: 7, sodium: 330 },
+  { id: 'dunkin-avocado-toast', name: 'Avocado Toast', restaurant: "Dunkin'", category: 'breakfast', serving: '1 order', calories: 240, protein: 6, carbs: 34, fat: 11, sodium: 530 },
+  { id: 'dunkin-hash-browns', name: 'Hash Browns (6 pc)', restaurant: "Dunkin'", category: 'snacks', serving: '6 pieces', calories: 110, protein: 1, carbs: 13, fat: 6, sodium: 360 },
   { id: 'dunkin-boston-kreme', name: 'Boston Kreme Donut', restaurant: "Dunkin'", category: 'snacks', serving: '1 donut', calories: 300, protein: 4, carbs: 38, fat: 15, sodium: 330, keywords: ['doughnut'] },
   { id: 'dunkin-munchkins-glazed-5', name: 'Glazed Munchkins (5)', restaurant: "Dunkin'", category: 'snacks', serving: '5 pieces', calories: 250, protein: 3, carbs: 33, fat: 12, sodium: 230, keywords: ['donut holes'] },
 
   // Popeyes
   { id: 'popeyes-spicy-chicken-sandwich', name: 'Spicy Chicken Sandwich', restaurant: 'Popeyes', category: 'sandwiches', serving: '1 sandwich', calories: 700, protein: 28, carbs: 50, fat: 42, sodium: 1470, keywords: ['chicken sandwich'] },
-  { id: 'popeyes-spicy-breast', name: 'Spicy Chicken Breast', restaurant: 'Popeyes', category: 'dinner', serving: '1 piece', calories: 420, protein: 35, carbs: 16, fat: 24, sodium: 1160, keywords: ['fried chicken'] },
-  { id: 'popeyes-red-beans-rice', name: 'Red Beans & Rice (regular)', restaurant: 'Popeyes', category: 'dinner', serving: 'regular', calories: 250, protein: 8, carbs: 27, fat: 13, sodium: 610 },
-  { id: 'popeyes-cajun-fries', name: 'Cajun Fries (regular)', restaurant: 'Popeyes', category: 'snacks', serving: 'regular', calories: 260, protein: 3, carbs: 30, fat: 14, sodium: 590, keywords: ['french fries'] },
-  { id: 'popeyes-biscuit', name: 'Buttermilk Biscuit', restaurant: 'Popeyes', category: 'snacks', serving: '1 biscuit', calories: 210, protein: 3, carbs: 25, fat: 11, sodium: 500 },
+  { id: 'popeyes-spicy-breast', name: 'Spicy Chicken Breast', restaurant: 'Popeyes', category: 'dinner', serving: '1 piece', calories: 620, protein: 52, carbs: 17, fat: 30, sodium: 1780, keywords: ['fried chicken'] },
+  { id: 'popeyes-red-beans-rice', name: 'Red Beans & Rice (regular)', restaurant: 'Popeyes', category: 'dinner', serving: 'regular', calories: 260, protein: 7, carbs: 29, fat: 16, sodium: 580 },
+  { id: 'popeyes-cajun-fries', name: 'Cajun Fries (regular)', restaurant: 'Popeyes', category: 'snacks', serving: 'regular', calories: 270, protein: 3, carbs: 31, fat: 15, sodium: 620, keywords: ['french fries'] },
+  { id: 'popeyes-biscuit', name: 'Buttermilk Biscuit', restaurant: 'Popeyes', category: 'snacks', serving: '1 biscuit', calories: 230, protein: 3, carbs: 24, fat: 14, sodium: 520 },
 
   // KFC
   { id: 'kfc-extra-crispy-breast', name: 'Extra Crispy Chicken Breast', restaurant: 'KFC', category: 'dinner', serving: '1 piece', calories: 530, protein: 35, carbs: 18, fat: 35, sodium: 1150, keywords: ['fried chicken'] },
   { id: 'kfc-pot-pie', name: 'Chicken Pot Pie', restaurant: 'KFC', category: 'dinner', serving: '1 pie', calories: 720, protein: 26, carbs: 60, fat: 41, sodium: 1750 },
   { id: 'kfc-chicken-sandwich', name: 'Classic Chicken Sandwich', restaurant: 'KFC', category: 'sandwiches', serving: '1 sandwich', calories: 650, protein: 34, carbs: 49, fat: 35, sodium: 1260, keywords: ['chicken sandwich'] },
-  { id: 'kfc-mashed-potatoes', name: 'Mashed Potatoes & Gravy (individual)', restaurant: 'KFC', category: 'snacks', serving: 'individual', calories: 130, protein: 2, carbs: 18, fat: 5, sodium: 530 },
-  { id: 'kfc-mac-cheese', name: 'Mac & Cheese (individual)', restaurant: 'KFC', category: 'snacks', serving: 'individual', calories: 140, protein: 5, carbs: 14, fat: 7, sodium: 580 },
-  { id: 'kfc-coleslaw', name: 'Coleslaw (individual)', restaurant: 'KFC', category: 'snacks', serving: 'individual', calories: 170, protein: 1, carbs: 22, fat: 9, sodium: 190 },
-  { id: 'kfc-biscuit', name: 'Biscuit', restaurant: 'KFC', category: 'snacks', serving: '1 biscuit', calories: 180, protein: 4, carbs: 22, fat: 8, sodium: 530 },
+  { id: 'kfc-mashed-potatoes', name: 'Mashed Potatoes & Gravy (individual)', restaurant: 'KFC', category: 'snacks', serving: 'individual', calories: 130, protein: 3, carbs: 20, fat: 4.5, sodium: 520 },
+  { id: 'kfc-mac-cheese', name: 'Mac & Cheese (individual)', restaurant: 'KFC', category: 'snacks', serving: 'individual', calories: 140, protein: 5, carbs: 17, fat: 6, sodium: 590 },
+  { id: 'kfc-coleslaw', name: 'Coleslaw (individual)', restaurant: 'KFC', category: 'snacks', serving: 'individual', calories: 170, protein: 1, carbs: 14, fat: 12, sodium: 180 },
+  { id: 'kfc-biscuit', name: 'Biscuit', restaurant: 'KFC', category: 'snacks', serving: '1 biscuit', calories: 180, protein: 4, carbs: 22, fat: 8, sodium: 520 },
 
   // Panda Express
   { id: 'panda-mushroom-chicken', name: 'Mushroom Chicken', restaurant: 'Panda Express', category: 'dinner', serving: '1 entrée', calories: 220, protein: 13, carbs: 10, fat: 14, sodium: 760 },
@@ -505,7 +505,7 @@ const CORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   { id: 'sweetgreen-kale-caesar', name: 'Kale Caesar', restaurant: 'Sweetgreen', category: 'lunch', serving: '1 bowl', calories: 430, protein: 30, carbs: 21, fat: 26, sodium: 920, keywords: ['salad'] },
 ];
 
-export const FAST_FOOD_ITEMS: FastFoodItem[] = [...CORE_FAST_FOOD_ITEMS, ...MORE_FAST_FOOD_ITEMS, ...FULL_FAST_FOOD_ITEMS, ...ASIAN_FAST_FOOD_ITEMS, ...CAFE_FAST_FOOD_ITEMS, ...MORE_PLACES_FAST_FOOD_ITEMS, ...CARIBBEAN_FAST_FOOD_ITEMS, ...FLORIDA_FAST_FOOD_ITEMS, ...SOUTHEAST_FAST_FOOD_ITEMS, ...CULTURAL_FAST_FOOD_ITEMS, ...DESSERT_FAST_FOOD_ITEMS, ...CASUAL_MORE_FAST_FOOD_ITEMS, ...STEAKHOUSE_FAST_FOOD_ITEMS, ...BRUNCH_TAPAS_FAST_FOOD_ITEMS, ...BAGEL_FAST_FOOD_ITEMS, ...FLORIDA_LOCALS_FAST_FOOD_ITEMS, ...MORE_LOCALS_FAST_FOOD_ITEMS, ...CASUAL_LOCALS_FAST_FOOD_ITEMS, ...CHAINS_MORE_FAST_FOOD_ITEMS, ...SPANISH_FAST_FOOD_ITEMS, ...FRANCHISE_FAST_FOOD_ITEMS, ...NATIONWIDE_FAST_FOOD_ITEMS, ...KNOWN_CHAINS_FAST_FOOD_ITEMS, ...REGIONAL_FAVORITES_FAST_FOOD_ITEMS, ...ORLANDO_LOCALS_FAST_FOOD_ITEMS, ...AMERICAN_ICONS_FAST_FOOD_ITEMS, ...ORLANDO_EATS_FAST_FOOD_ITEMS, ...ORLANDO_FAVORITES_FAST_FOOD_ITEMS];
+export const FAST_FOOD_ITEMS: FastFoodItem[] = [...CORE_FAST_FOOD_ITEMS, ...MORE_FAST_FOOD_ITEMS, ...FULL_FAST_FOOD_ITEMS, ...ASIAN_FAST_FOOD_ITEMS, ...CAFE_FAST_FOOD_ITEMS, ...MORE_PLACES_FAST_FOOD_ITEMS, ...CARIBBEAN_FAST_FOOD_ITEMS, ...FLORIDA_FAST_FOOD_ITEMS, ...SOUTHEAST_FAST_FOOD_ITEMS, ...CULTURAL_FAST_FOOD_ITEMS, ...DESSERT_FAST_FOOD_ITEMS, ...CASUAL_MORE_FAST_FOOD_ITEMS, ...STEAKHOUSE_FAST_FOOD_ITEMS, ...BRUNCH_TAPAS_FAST_FOOD_ITEMS, ...BAGEL_FAST_FOOD_ITEMS, ...FLORIDA_LOCALS_FAST_FOOD_ITEMS, ...MORE_LOCALS_FAST_FOOD_ITEMS, ...CASUAL_LOCALS_FAST_FOOD_ITEMS, ...CHAINS_MORE_FAST_FOOD_ITEMS, ...SPANISH_FAST_FOOD_ITEMS, ...FRANCHISE_FAST_FOOD_ITEMS, ...NATIONWIDE_FAST_FOOD_ITEMS, ...KNOWN_CHAINS_FAST_FOOD_ITEMS, ...REGIONAL_FAVORITES_FAST_FOOD_ITEMS, ...ORLANDO_LOCALS_FAST_FOOD_ITEMS, ...AMERICAN_ICONS_FAST_FOOD_ITEMS, ...ORLANDO_EATS_FAST_FOOD_ITEMS, ...ORLANDO_FAVORITES_FAST_FOOD_ITEMS, ...LATEST_FAST_FOOD_ITEMS, ...RISING_FAST_FOOD_ITEMS];
 
 export const FAST_FOOD_RESTAURANTS: string[] = Array.from(new Set(FAST_FOOD_ITEMS.map((item) => item.restaurant))).sort(
   (a, b) => a.localeCompare(b)
@@ -762,6 +762,13 @@ const SEARCH_ALIASES: Record<string, string> = {
   willieboys: 'willieboys bbq',
   jeffsbagelrun: 'jeffs bagel run',
   jadore: 'jadore the french bakery',
+  nekter: 'nekter juice bar',
+  jeremiahs: 'jeremiahs italian ice',
+  crispandgreen: 'crisp green',
+  truefood: 'true food kitchen',
+  baddaddys: 'bad daddys burger bar',
+  grimaldis: 'grimaldis pizzeria',
+  saltydonut: 'the salty donut',
 };
 
 function expandSearchQuery(query: string): string {
@@ -789,6 +796,39 @@ function nameHasWord(parts: { words: string[] }, word: string): boolean {
 }
 
 /** Restaurants whose name is the whole query (or an alias for it). */
+let namedPlaceIndex: Map<string, string> | null = null;
+// One-word place names that are also everyday words ("kaya toast", "pressed juice").
+const AMBIGUOUS_PLACE_WORDS = new Set(['kaya', 'dig', 'husk', 'pressed', 'sprinkles', 'swig', 'prato', 'norms', 'lineage', 'hawkers', 'eureka']);
+
+/** Catalog places named word-for-word somewhere in free text ("oxtail from legends", "five guys burger"). */
+export function restaurantsNamedIn(text: string): string[] {
+  if (!namedPlaceIndex) {
+    namedPlaceIndex = new Map();
+    const byNorm = new Map(FAST_FOOD_RESTAURANTS.map((name) => [normalize(name), name]));
+    for (const name of FAST_FOOD_RESTAURANTS) {
+      if (!AMBIGUOUS_PLACE_WORDS.has(compact(name))) namedPlaceIndex.set(compact(name), name);
+    }
+    for (const [alias, canonical] of Object.entries(SEARCH_ALIASES)) {
+      const name = byNorm.get(normalize(canonical));
+      // Search aliases include food phrases ("cinnamon roll" for Cinnabon); only nicknames that keep the name count here.
+      const leadWord = name ? compact(normalize(name).split(' ').find((word) => word !== 'the') || '') : '';
+      if (name && leadWord.length >= 3 && alias.includes(leadWord) && !namedPlaceIndex.has(alias)) {
+        namedPlaceIndex.set(alias, name);
+      }
+    }
+  }
+  const words = normalize(text).split(' ').filter(Boolean);
+  const found = new Set<string>();
+  for (let start = 0; start < words.length; start++) {
+    for (let length = 1; length <= 6 && start + length <= words.length; length++) {
+      const span = words.slice(start, start + length).join('');
+      const name = span.length >= 3 ? namedPlaceIndex.get(span) : undefined;
+      if (name) found.add(name);
+    }
+  }
+  return Array.from(found);
+}
+
 export function matchFastFoodRestaurants(query: string): string[] {
   const trimmed = query.trim();
   if (!trimmed) return [];

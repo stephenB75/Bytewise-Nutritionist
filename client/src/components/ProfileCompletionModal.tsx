@@ -199,7 +199,7 @@ export function ProfileCompletionModal({ isOpen, onComplete, onDismiss }: Profil
           <Button 
             type="submit" 
             disabled={isSubmitting}
-            className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-3 mt-6"
+            className="w-full bg-orange-700 hover:bg-orange-800 text-white font-medium py-3 mt-6"
             data-testid="button-complete-profile"
           >
             {isSubmitting ? (

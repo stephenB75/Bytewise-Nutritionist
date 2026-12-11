@@ -431,9 +431,19 @@ const FastingTracker = React.memo(function FastingTracker() {
 
             if (Number.isFinite(startTime)) {
               const goalReachedAt = new Date(startTime + session.targetDuration);
-              recordLocalFast(session, goalReachedAt);
+              const planName = FASTING_PLANS.find((p) => p.id === session.planId)?.name;
+              recordLocalFast({ ...session, planName }, goalReachedAt);
               refreshLocalHistory();
               if (session.id) endFastOnServer(session.id, goalReachedAt);
+              toast({
+                title: 'Fast completed while you were away',
+                description: `Your ${planName || ''} fast ended on schedule at ${goalReachedAt.toLocaleString([], {
+                  weekday: 'short',
+                  hour: 'numeric',
+                  minute: '2-digit',
+                })} and was saved to your history.`.replace(/\s+/g, ' '),
+                duration: 6000,
+              });
             }
           }
         }
@@ -954,7 +964,7 @@ const FastingTracker = React.memo(function FastingTracker() {
                       onClick={pauseFasting}
                       variant="outline"
                       size="lg"
-                      className="gap-2 w-full sm:w-auto min-w-[120px] bg-emerald-500 hover:bg-emerald-600 text-white border-none"
+                      className="gap-2 w-full sm:w-auto min-w-[120px] bg-emerald-700 hover:bg-emerald-800 text-white border-none"
                       data-testid="button-pause-fasting"
                     >
                       {isActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}

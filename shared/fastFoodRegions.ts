@@ -787,6 +787,14 @@ export const REGIONAL_RESTAURANTS: Record<string, UsFoodRegion[]> = {
   'Veracruz All Natural': ['texas'],
   "Joe T. Garcia's": ['texas'],
   "The Original Ninfa's on Navigation": ['texas'],
+  'Chicken Guy!': ['florida', 'southeast'],
+  "Jeremiah's Italian Ice": ['florida', 'southeast', 'texas'],
+  "Bad Daddy's Burger Bar": ['southeast'],
+  Pinchers: ['florida'],
+  "Señor Frog's": ['florida', 'southeast'],
+  'The Salty Donut': ['florida', 'southeast', 'texas'],
+  'Sixty Vines': ['florida', 'texas'],
+  'Clean Eatz': ['southeast', 'florida'],
 };
 
 export function regionFromCoords(lat: number, lng: number): UsFoodRegion | null {
@@ -1036,6 +1044,7 @@ export const MEXICAN_RESTAURANTS = [
   'Gringos Locos',
   "Rocco's Tacos & Tequila Bar",
   'Don Julio Mexican Kitchen & Tequila Bar',
+  "Señor Frog's",
 ] as const;
 
 export const ITALIAN_RESTAURANTS = [
@@ -1120,6 +1129,9 @@ export const ITALIAN_RESTAURANTS = [
   'Golden Boy Pizza',
   'Pizzeria Bianco',
   'Antica Pizzeria and Market',
+  'North Italia',
+  "Grimaldi's Pizzeria",
+  'Sixty Vines',
 ] as const;
 
 export const CHICKEN_RESTAURANTS = [
@@ -1174,6 +1186,7 @@ export const CHICKEN_RESTAURANTS = [
   "Roscoe's House of Chicken 'N Waffles",
   'Screen Door',
   'Pine State Biscuits',
+  'Chicken Guy!',
 ] as const;
 
 export const BURGER_RESTAURANTS = [
@@ -1318,6 +1331,8 @@ export const BURGER_RESTAURANTS = [
   "Ford's Garage",
   'Chroma Modern Bar + Kitchen',
   "Johnny's Fillin' Station",
+  "Bad Daddy's Burger Bar",
+  'Sugar Factory',
 ] as const;
 
 export const BBQ_RESTAURANTS = [
@@ -1489,6 +1504,7 @@ export const SEAFOOD_RESTAURANTS = [
   "Duke's Waikiki",
   'Reel Fish Coastal Kitchen + Bar',
   "Flanigan's Seafood Bar & Grill",
+  'Pinchers',
 ] as const;
 
 export const CAFE_RESTAURANTS = [
@@ -1801,6 +1817,7 @@ export const BAKERY_RESTAURANTS = [
   "Jeff's Bagel Run",
   "J'adore the French Bakery",
   'Croissant Gourmet',
+  'The Salty Donut',
 ] as const;
 
 /** Prefer these in the compact popular row when we know the user's region. */

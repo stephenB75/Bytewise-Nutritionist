@@ -25,7 +25,7 @@ export function SaveAccountPrompt({ isOpen, onCreateAccount, onKeepLocal }: Save
           </p>
           <div className="space-y-2">
             <Button
-              className="w-full bg-amber-600 hover:bg-amber-700 text-white h-11"
+              className="w-full bg-amber-700 hover:bg-amber-800 text-white h-11"
               onClick={onCreateAccount}
             >
               Create Account

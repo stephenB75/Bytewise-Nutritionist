@@ -441,7 +441,7 @@ export const WaterCard = React.memo(function WaterCard({
                   aria-label={`${option.label}, ${option.oz} ounces`}
                 >
                   <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-                    count > 0 ? 'bg-cyan-600 text-white' : 'bg-cyan-100 text-cyan-800'
+                    count > 0 ? 'bg-cyan-700 text-white' : 'bg-cyan-100 text-cyan-800'
                   }`}>
                     <option.Icon className={option.iconClass} />
                   </span>

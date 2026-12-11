@@ -123,7 +123,7 @@ export function RecipeManager() {
         <Button
           size="sm"
           onClick={() => setShowForm((open) => !open)}
-          className="bg-amber-600 hover:bg-amber-700 text-white"
+          className="bg-amber-700 hover:bg-amber-800 text-white"
         >
           <Plus className="w-4 h-4 mr-1" />
           {showForm ? 'Cancel' : 'New Recipe'}
@@ -197,7 +197,7 @@ export function RecipeManager() {
           <Button
             onClick={() => createRecipe.mutate()}
             disabled={!form.name.trim() || createRecipe.isPending}
-            className="w-full bg-amber-600 hover:bg-amber-700 text-white"
+            className="w-full bg-amber-700 hover:bg-amber-800 text-white"
             data-testid="button-save-recipe"
           >
             Save Recipe
@@ -232,7 +232,7 @@ export function RecipeManager() {
                     size="sm"
                     onClick={() => logRecipe.mutate(recipe.id)}
                     disabled={logRecipe.isPending}
-                    className="bg-orange-500 hover:bg-orange-600 text-white"
+                    className="bg-orange-700 hover:bg-orange-800 text-white"
                   >
                     <Utensils className="w-3 h-3 mr-1" />
                     Log

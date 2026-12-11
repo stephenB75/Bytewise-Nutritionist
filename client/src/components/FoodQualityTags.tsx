@@ -35,6 +35,16 @@ const BASIS_NOTE: Record<QualityBasis, string> = {
   estimate: 'estimated from the name — check the package to be sure',
 };
 
+function basisNote(basis: QualityBasis, quality: FoodQuality): string {
+  if (basis === 'estimate' && quality.recipe?.partial) {
+    return 'estimated from the item names and typical recipes; restaurants vary';
+  }
+  if (basis === 'estimate' && quality.recipe) {
+    return `estimated from a typical ${quality.recipe.dishes.join(' + ').toLowerCase()} recipe; restaurants vary`;
+  }
+  return BASIS_NOTE[basis];
+}
+
 const chip = 'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4';
 /** Estimates get a dashed outline so they read as less certain than label data. */
 const outline = (basis: QualityBasis | null) => (basis === 'estimate' ? 'border border-dashed border-current' : 'ring-1');
@@ -111,13 +121,13 @@ export function FoodQualityTags({
           <p>
             <span className="font-semibold">NOVA {nova} of 4.</span> {NOVA_DETAIL[nova]}{' '}
             {quality.novaMarkers.length > 0 && nova === 4 && <>Found: {quality.novaMarkers.join(', ')}. </>}
-            <span className="text-gray-600">({BASIS_NOTE[novaBasis]})</span>
+            <span className="text-gray-600">({basisNote(novaBasis, quality)})</span>
           </p>
         )}
         {gmo && gmoBasis && (
           <p>
             <span className="font-semibold">{GMO_CHIP[gmo].label}.</span> {gmoDetail(quality)}{' '}
-            <span className="text-gray-600">({BASIS_NOTE[gmoBasis]})</span>
+            <span className="text-gray-600">({basisNote(gmoBasis, quality)})</span>
           </p>
         )}
         {concerns.length > 0 && (
@@ -125,10 +135,16 @@ export function FoodQualityTags({
             {concerns.map((concern) => (
               <li key={concern.id}>
                 <span className="font-semibold">{concern.label}:</span> {concern.detail}{' '}
-                <span className="text-gray-600">({BASIS_NOTE[concern.basis]})</span>
+                <span className="text-gray-600">({basisNote(concern.basis, quality)})</span>
               </li>
             ))}
           </ul>
+        )}
+        {!ingredients && quality.recipe && (
+          <div data-testid="food-quality-recipe">
+            <p className="font-semibold">Recognised: {quality.recipe.dishes.join(' + ')}</p>
+            <p className="mt-0.5 text-gray-700">Typical ingredients: {quality.recipe.ingredients}</p>
+          </div>
         )}
         {ingredients && (
           <details>
