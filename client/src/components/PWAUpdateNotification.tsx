@@ -112,7 +112,7 @@ export function PWAUpdateNotification() {
             <div className="flex gap-2">
               <Button
                 onClick={handleUpdate}
-                className="bg-amber-400 hover:bg-amber-300 text-gray-900 font-medium"
+                className="on-color bg-amber-700 hover:bg-amber-800 font-medium"
                 size="sm"
               >
                 Update Now

@@ -182,7 +182,7 @@ export function SuggestPlaceDialog({
             <button
               type="submit"
               disabled={!canSubmit || submit.isPending}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-[#1f4aa6] text-sm font-semibold text-white hover:bg-[#0f2f75] disabled:opacity-60"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 on-color rounded-md bg-[#1f4aa6] text-sm font-semibold text-white hover:bg-[#0f2f75] disabled:opacity-60"
               data-testid="suggest-place-submit"
             >
               {submit.isPending && <Loader2 className="h-4 w-4 animate-spin" />}

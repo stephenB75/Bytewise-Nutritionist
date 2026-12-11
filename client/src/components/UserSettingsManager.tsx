@@ -505,7 +505,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                   <Button
                     type="button"
                     size="sm"
-                    className="on-color bg-orange-600 hover:bg-orange-700 disabled:opacity-75"
+                    className="on-color bg-orange-700 hover:bg-orange-800 disabled:opacity-75"
                     onClick={() => photoInputRef.current?.click()}
                     disabled={profilePhoto.upload.isPending}
                     data-testid="button-upload-profile-photo"
@@ -808,7 +808,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       size="sm"
                       onClick={handlePasswordChange}
                       disabled={changingPassword}
-                      className="bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-white shadow-lg"
+                      className="on-color bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-800 hover:to-orange-800 shadow-lg"
                     >
                       {changingPassword ? (
                         <>Changing Password...</>
@@ -855,7 +855,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                           size="sm"
                           onClick={() => batchDeleteMutation.mutate(selectedPhotos)}
                           disabled={batchDeleteMutation.isPending}
-                          className="bg-red-500 hover:bg-red-600"
+                          className="on-color bg-red-600 hover:bg-red-700"
                           data-testid="button-batch-delete"
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
@@ -1006,7 +1006,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       size="sm"
                       onClick={handleSave}
                       disabled={isSaving}
-                      className="bg-gradient-to-r from-green-400 to-emerald-400 hover:from-green-500 hover:to-emerald-500 text-white shadow-lg"
+                      className="on-color bg-gradient-to-r from-green-700 to-emerald-700 hover:from-green-800 hover:to-emerald-800 shadow-lg"
                     >
                       {isSaving ? (
                         <>Saving...</>

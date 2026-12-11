@@ -112,7 +112,7 @@ export function PWAInstallPrompt() {
               <Button
                 onClick={handleInstallClick}
                 size="sm"
-                className="flex-1 text-white"
+                className="on-color flex-1"
               >
                 <Download className="w-4 h-4 mr-1" />
                 Install

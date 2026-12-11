@@ -101,7 +101,7 @@ export function PlaceSuggestionsAdmin() {
                         type="button"
                         disabled={busy}
                         onClick={() => review.mutate({ id: place.id, status: 'approved' })}
-                        className="inline-flex h-9 items-center gap-1 rounded-md bg-green-700 px-3 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60"
+                        className="inline-flex h-9 items-center gap-1 on-color rounded-md bg-green-700 px-3 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60"
                         data-testid="admin-approve-place"
                       >
                         <Check className="h-4 w-4" aria-hidden /> Approve

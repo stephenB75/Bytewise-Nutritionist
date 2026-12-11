@@ -366,7 +366,7 @@ export function ExerciseMinutesCard({ onConnect }: { onConnect?: () => void }) {
           <Button
             type="button"
             size="sm"
-            className="on-color bg-lime-600 hover:bg-lime-700 disabled:opacity-75"
+            className="on-color bg-lime-700 hover:bg-lime-800 disabled:opacity-75"
             onClick={handleAllow}
             disabled={allowing}
             data-testid="button-allow-exercise-card"
@@ -384,7 +384,7 @@ export function ExerciseMinutesCard({ onConnect }: { onConnect?: () => void }) {
               <Button
                 type="button"
                 size="sm"
-                className="on-color bg-lime-600 hover:bg-lime-700 disabled:opacity-75"
+                className="on-color bg-lime-700 hover:bg-lime-800 disabled:opacity-75"
                 onClick={handleAllow}
                 disabled={allowing}
                 data-testid="button-allow-exercise-card"

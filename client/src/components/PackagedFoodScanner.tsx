@@ -11,7 +11,7 @@ import { logMeal } from '@/lib/mealsApi';
 import { authFetch, queryClient } from '@/lib/queryClient';
 import { getLocalDateKey } from '@/utils/dateUtils';
 import { mealTypeForNow, type MealType } from '@/components/UserFoodSuggestions';
-import { FoodQualityTags, UpfMarker } from '@/components/FoodQualityTags';
+import { CancerMarker, FoodQualityTags, UpfMarker } from '@/components/FoodQualityTags';
 import type { FoodQuality } from '@shared/foodQuality';
 import { Keyboard, Loader2, Minus, Package, Plus, ScanBarcode, Search, X } from 'lucide-react';
 
@@ -425,7 +425,7 @@ function ProductPanel({ food, onClose }: { food: PackagedFood; onClose: () => vo
                 aria-checked={mealType === type}
                 onClick={() => setMealType(type)}
                 className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium capitalize ring-1 transition-colors ${
-                  mealType === type ? 'on-color bg-orange-600 ring-orange-600' : 'bg-white text-gray-800 ring-gray-300 hover:bg-orange-50'
+                  mealType === type ? 'on-color bg-orange-700 ring-orange-700' : 'bg-white text-gray-800 ring-gray-300 hover:bg-orange-50'
                 }`}
               >
                 {type}
@@ -598,6 +598,7 @@ export function PackagedFoodScanner() {
                     <div className="flex items-center gap-1.5">
                       <p className="truncate text-sm font-medium text-gray-950">{food.name}</p>
                       <UpfMarker quality={food.quality} />
+                      <CancerMarker quality={food.quality} />
                     </div>
                     <p className="truncate text-xs text-gray-600">
                       {[food.brand, servingCalories(food)].filter(Boolean).join(' · ')}

@@ -1,7 +1,9 @@
-import { AlertTriangle, ChevronDown, Dna, Factory, Leaf } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Dna, Factory, Leaf, Ribbon } from 'lucide-react';
 import {
   NOVA_LABELS,
   hasFoodQualityFlags,
+  type CancerEvidence,
+  type FoodConcern,
   type FoodQuality,
   type GmoStatus,
   type NovaGroup,
@@ -28,6 +30,31 @@ const GMO_CHIP: Record<GmoStatus, { label: string; style: string }> = {
   bioengineered: { label: 'Bioengineered (GMO)', style: 'bg-violet-100 text-violet-800 ring-violet-300' },
   'may-contain': { label: 'May contain GMOs', style: 'bg-violet-50 text-violet-800 ring-violet-200' },
 };
+
+const CANCER_EVIDENCE: Record<CancerEvidence, { label: string; style: string }> = {
+  known: { label: 'Known carcinogen', style: 'bg-rose-100 text-rose-900 ring-rose-400' },
+  probable: { label: 'Probable carcinogen', style: 'bg-rose-50 text-rose-900 ring-rose-300' },
+  possible: { label: 'Possible carcinogen', style: 'bg-pink-50 text-rose-800 ring-rose-200' },
+};
+
+function concernTitle(concern: FoodConcern): string {
+  if (!concern.cancer) return concern.detail;
+  return `${CANCER_EVIDENCE[concern.cancer.evidence].label} (${concern.cancer.source}). ${concern.detail}`;
+}
+
+function ConcernItem({ concern, quality }: { concern: FoodConcern; quality: FoodQuality }) {
+  return (
+    <li>
+      <span className="font-semibold">{concern.label}:</span>{' '}
+      {concern.cancer && (
+        <span className="font-semibold text-rose-800">
+          {CANCER_EVIDENCE[concern.cancer.evidence].label} ({concern.cancer.source}).{' '}
+        </span>
+      )}
+      {concern.detail} <span className="text-gray-600">({basisNote(concern.basis, quality)})</span>
+    </li>
+  );
+}
 
 const BASIS_NOTE: Record<QualityBasis, string> = {
   label: 'from the product’s label data',
@@ -78,6 +105,8 @@ export function FoodQualityTags({
 
   const { nova, novaBasis, gmo, gmoBasis, concerns } = quality;
   const shownConcerns = concerns.slice(0, 2);
+  const cancerLinked = concerns.filter((concern) => concern.cancer);
+  const otherConcerns = concerns.filter((concern) => !concern.cancer);
 
   return (
     <details className={`group ${className}`} data-testid="food-quality-tags">
@@ -97,10 +126,11 @@ export function FoodQualityTags({
         {shownConcerns.map((concern) => (
           <span
             key={concern.id}
-            className={`${chip} bg-orange-50 text-orange-800 ring-orange-300 ${outline(concern.basis)}`}
-            title={concern.detail}
+            className={`${chip} ${concern.cancer ? CANCER_EVIDENCE[concern.cancer.evidence].style : 'bg-orange-50 text-orange-800 ring-orange-300'} ${outline(concern.basis)}`}
+            title={concernTitle(concern)}
+            data-testid={concern.cancer ? 'cancer-link-chip' : undefined}
           >
-            <AlertTriangle className="h-3 w-3" />
+            {concern.cancer ? <Ribbon className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
             {concern.label}
           </span>
         ))}
@@ -130,13 +160,27 @@ export function FoodQualityTags({
             <span className="text-gray-600">({basisNote(gmoBasis, quality)})</span>
           </p>
         )}
-        {concerns.length > 0 && (
+        {cancerLinked.length > 0 && (
+          <div className="rounded-md bg-rose-50 p-2 ring-1 ring-rose-200" data-testid="cancer-links">
+            <p className="flex items-center gap-1 font-semibold text-rose-900">
+              <Ribbon className="h-3.5 w-3.5" />
+              Linked to cancer
+            </p>
+            <ul className="mt-1 space-y-1">
+              {cancerLinked.map((concern) => (
+                <ConcernItem key={concern.id} concern={concern} quality={quality} />
+              ))}
+            </ul>
+            <p className="mt-1.5 text-[11px] text-gray-600">
+              These ratings describe how strong the evidence is that something can cause cancer, not how much one serving
+              raises your risk. Risk builds with how much and how often you eat it.
+            </p>
+          </div>
+        )}
+        {otherConcerns.length > 0 && (
           <ul className="space-y-1">
-            {concerns.map((concern) => (
-              <li key={concern.id}>
-                <span className="font-semibold">{concern.label}:</span> {concern.detail}{' '}
-                <span className="text-gray-600">({basisNote(concern.basis, quality)})</span>
-              </li>
+            {otherConcerns.map((concern) => (
+              <ConcernItem key={concern.id} concern={concern} quality={quality} />
             ))}
           </ul>
         )}
@@ -154,6 +198,24 @@ export function FoodQualityTags({
         )}
       </div>
     </details>
+  );
+}
+
+/** A tiny marker for tight spaces like menu tiles: only known carcinogens (IARC Group 1) get one. */
+export function CancerMarker({ quality }: { quality: FoodQuality | null | undefined }) {
+  const known = quality?.concerns.filter((concern) => concern.cancer?.evidence === 'known') ?? [];
+  if (!known.length) return null;
+  const label = `Known carcinogen: ${known.map((concern) => concern.label.toLowerCase()).join(', ')}`;
+  return (
+    <span
+      className="inline-flex h-[14px] shrink-0 items-center rounded bg-rose-100 px-0.5 text-rose-900"
+      title={label}
+      aria-label={label}
+      role="img"
+      data-testid="cancer-marker"
+    >
+      <Ribbon className="h-2.5 w-2.5" />
+    </span>
   );
 }
 

@@ -230,7 +230,7 @@ export function ResetPassword() {
               <Button
                 type="submit"
                 disabled={loading || !sessionReady || !newPassword || !confirmPassword}
-                className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
+                className="on-color w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
               >
                 {loading ? (
                   <div className="flex items-center justify-center">

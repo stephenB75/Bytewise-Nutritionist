@@ -133,7 +133,7 @@ export function MealTimeline({
           </div>
           <Button
             onClick={() => onNavigate('calculator')}
-            className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white shadow-lg transition-all duration-200 transform hover:scale-105"
+            className="on-color bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg transition-all duration-200 transform hover:scale-105"
           >
             <Plus className="w-4 h-4 mr-2" />
             Add Meal

@@ -21,7 +21,7 @@ import { findPackagedFoodMatch, mentionsPackagedBrand } from './packagedFoodServ
 import { assessFoodQuality, mergeFoodQuality, type FoodQuality } from '@shared/foodQuality';
 
 function normalizeWords(text: string): string[] {
-  return text.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+  return text.toLowerCase().replace(/([a-z])\.(?=[a-z])/g, '$1').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
 }
 
 // Words that describe a dish's form or preparation rather than which food it is.
@@ -37,13 +37,46 @@ const GENERIC_MENU_WORDS = new Set([
   'dog', 'egg', 'bacon', 'cheese', 'crispy', 'spicy', 'classic', 'original', 'double', 'single', 'combo',
   'breast', 'thigh', 'wing', 'wings', 'tender', 'tenders', 'filet', 'fillet',
 ]);
-const stem = (word: string) => word.replace(/(es|s)$/, '');
+const stem = (word: string) => word.replace(/(s|x|z|ch|sh)es$/, '$1').replace(/([^s])s$/, '$1');
 const menuNameWords = (name: string) => normalizeWords(name.replace(/\([^)]*\)/g, ' '));
 const FILLER_WORDS = new Set(['a', 'an', 'the', 'and', 'with', 'of', 'from', 'at', 'my', 'some', 'order']);
 // People say "McNuggets" or "Wendy's nuggets", not "Chicken McNuggets".
 const OPTIONAL_MENU_WORDS = new Set(['chicken', 'classic', 'original', 'signature']);
 
+/**
+ * Trademark-style item words that name one chain on their own ("McGriddle", "Frosty", "Blizzard").
+ * Ordinary food words never go here, even when only one chain uses them.
+ */
+const SIGNATURE_MENU_WORDS: Record<string, string> = {
+  mcmuffin: "McDonald's", mcgriddle: "McDonald's", mcgriddles: "McDonald's", mcchicken: "McDonald's", mccrispy: "McDonald's",
+  mcnugget: "McDonald's", mcnuggets: "McDonald's", mcflurry: "McDonald's", mcdouble: "McDonald's", mcrib: "McDonald's",
+  mccafe: "McDonald's", pounder: "McDonald's", hotcakes: "McDonald's",
+  whopper: 'Burger King', croissanwich: 'Burger King',
+  baconator: "Wendy's", frosty: "Wendy's",
+  crunchwrap: 'Taco Bell', chalupa: 'Taco Bell', gordita: 'Taco Bell', bellgrande: 'Taco Bell', quesarito: 'Taco Bell',
+  cantina: 'Taco Bell', locos: 'Taco Bell',
+  icedream: 'Chick-fil-A',
+  bmt: 'Subway',
+  frappuccino: 'Starbucks',
+  munchkins: "Dunkin'", coolatta: "Dunkin'",
+  sofritas: 'Chipotle',
+  blizzard: 'Dairy Queen', dilly: 'Dairy Queen',
+  butterburger: "Culver's",
+  shackburger: 'Shake Shack', smokeshack: 'Shake Shack',
+  whatachickn: 'Whataburger',
+  caniac: "Raising Cane's",
+  fingerz: "Zaxby's", nibblerz: "Zaxby's", zalad: "Zaxby's",
+  timbits: 'Tim Hortons',
+  thickburger: "Hardee's", checkerburger: "Checkers & Rally's", charburger: 'The Habit Burger Grill',
+  tropichop: 'Pollo Tropical', chickenjoy: 'Jollibee', yumburger: 'Jollibee',
+  cheezybread: "Marco's Pizza", papadia: "Papa John's", extravaganzza: "Domino's",
+  bonbites: 'Cinnabon', pecanbon: 'Cinnabon', unwich: "Jimmy John's", riblets: "Applebee's", runza: 'Runza',
+};
+
 const MENU_WORD_SYNONYMS: Record<string, string[]> = {
+  pc: ['pc', 'pcs', 'piece', 'pieces', 'ct', 'count'],
+  piece: ['pc', 'pcs', 'piece', 'pieces', 'ct', 'count'],
+  ct: ['pc', 'pcs', 'piece', 'pieces', 'ct', 'count'],
   fries: ['fry', 'fries', 'french'],
   fry: ['fry', 'fries', 'french'],
   french: ['fry', 'fries', 'french'],
@@ -77,16 +110,27 @@ function findFastFoodItem(query: string, measurement = ''): FastFoodItem | null 
   const queryText = ` ${queryWords.join(' ')} `;
   const hasAll = (words: string[]) => words.every(word => queryWords.some(q => menuWordsMatch(q, word)));
   const namedPlaces = new Set(restaurantsNamedIn(query));
+  const signatureWords = new Map<string, string[]>();
+  for (const word of queryWords) {
+    const place = SIGNATURE_MENU_WORDS[word] || SIGNATURE_MENU_WORDS[stem(word)];
+    if (place) signatureWords.set(place, [...(signatureWords.get(place) || []), word]);
+  }
+  const amountWords = normalizeWords(measurement);
 
   let best: { item: FastFoodItem; score: number } | null = null;
   for (const item of FAST_FOOD_ITEMS) {
     const nameWords = menuNameWords(item.name);
     const keywordWords = (item.keywords || []).flatMap((keyword) => normalizeWords(keyword));
     const restaurantWords = normalizeWords(item.restaurant);
-    const restaurantNamed = namedPlaces.has(item.restaurant) || (restaurantWords.length > 0 && (
+    const explicitlyNamed = namedPlaces.has(item.restaurant) || (restaurantWords.length > 0 && (
       queryText.includes(` ${restaurantWords.join(' ')} `)
       || restaurantWords.every((word) => queryWords.some((q) => stem(q) === stem(word)))
     ));
+    // A signature word stands in for the chain only on items that use it ("mcgriddle" -> a McGriddles sandwich).
+    const signature = signatureWords.get(item.restaurant);
+    const signatureHit = !!signature && signature.some((word) => [...nameWords, ...keywordWords].some((name) => menuWordsMatch(word, name)));
+    const restaurantNamed = explicitlyNamed || signatureHit;
+    if (signature && !explicitlyNamed && !signatureHit) continue;
     const requiredWords = nameWords.filter(word => !OPTIONAL_MENU_WORDS.has(word));
     const contentWords = requiredWords.length ? requiredWords : nameWords;
     const nameHit = hasAll(contentWords);
@@ -109,7 +153,8 @@ function findFastFoodItem(query: string, measurement = ''): FastFoodItem | null 
     if (!restaurantNamed && queryFoodWords.length < contentWords.length) continue;
     // "(8 ct)"-style size notes are optional, but naming the size picks that item.
     const sizeWords = normalizeWords((item.name.match(/\(([^)]*)\)/) || [])[1] || '');
-    const sizeNamed = sizeWords.length > 0 && hasAll(sizeWords);
+    const sizeNamed = sizeWords.length > 0
+      && sizeWords.every(word => [...queryWords, ...amountWords].some(q => menuWordsMatch(q, word)));
     const explained = [...nameWords, ...restaurantWords, ...sizeWords, ...keywordWords].map(stem);
     const unexplained = queryWords.filter(
       word => !explained.some((e) => e === stem(word) || menuWordsMatch(word, e)) && !FILLER_WORDS.has(word) && !/^\d+$/.test(word),
@@ -118,12 +163,16 @@ function findFastFoodItem(query: string, measurement = ''): FastFoodItem | null 
     if (!restaurantNamed && unexplained > 1) continue;
     if (unexplained > 2) continue;
     const matchedItemWords = itemWords.filter(word => queryWords.some(q => menuWordsMatch(q, word))).length;
-    const score = matchedItemWords * 2 + (restaurantNamed ? 5 : 0) + (keywordHit ? 4 : 0) + (sizeNamed ? 3 : 0) - unexplained * 3;
+    // Extra words on the item ("Sausage, Egg & Cheese McGriddles") make it a less likely pick than the plain one.
+    const unmatchedItemWords = itemWords.filter(word => !FILLER_WORDS.has(word) && !queryWords.some(q => menuWordsMatch(q, word))).length;
+    const score = matchedItemWords * 2 + (nameHit ? 3 : 0) + (restaurantNamed ? 5 : 0) + (keywordHit ? 2 : 0)
+      + (sizeNamed ? 3 : 0) - unexplained * 3 - unmatchedItemWords;
     if (!best || score > best.score) best = { item, score };
   }
   if (!best) return null;
   // Without the restaurant, a name shared by several chains is ambiguous.
   const restaurantNamed = namedPlaces.has(best.item.restaurant)
+    || signatureWords.has(best.item.restaurant)
     || normalizeWords(query).join(' ').includes(normalizeWords(best.item.restaurant).join(' '));
   if (!restaurantNamed) {
     const bestName = menuNameWords(best.item.name).join(' ');
@@ -160,6 +209,55 @@ function itemCount(measurement: string): number {
   const number = text.match(/^(\d+(?:\.\d+)?)/);
   const count = number ? Number(number[1]) : 1;
   return count > 0 && count <= 20 ? count : 1;
+}
+
+const PIECE_COUNT = /\b(\d+)[- ]?(pc|pcs|piece|pieces|ct|count|wings?|nuggets?|mcnuggets|tenders?|strips?|fingers?|fingerz|munchkins|timbits)\b/;
+
+/**
+ * How many of a menu item: "10 piece" or "10 wings" against an item sold as "(6)" or "(10 pc)"
+ * is that many pieces, not that many boxes.
+ */
+function menuItemCount(item: FastFoodItem, query: string, measurement: string): number {
+  const size = Number(item.name.match(/\((\d+)(?:\s*(?:pc|pcs|ct|count|pieces?))?\)/i)?.[1]);
+  if (!(size > 1)) return itemCount(measurement);
+  const inAmount = measurement.toLowerCase().match(PIECE_COUNT);
+  if (inAmount) return Number(inAmount[1]) / size;
+  const inName = query.toLowerCase().match(PIECE_COUNT);
+  return inName ? (Number(inName[1]) / size) * itemCount(measurement) : itemCount(measurement);
+}
+
+/** The side a chain's "meal" or "combo" comes with (drinks vary too much to assume). */
+const COMBO_SIDES: Record<string, { side: string[]; breakfast?: string[] }> = {
+  "McDonald's": { side: ['mcd-fries-medium'], breakfast: ['mcd-hash-brown'] },
+  'Burger King': { side: ['bk-fries-medium'], breakfast: ['bk-hash-browns'] },
+  "Wendy's": { side: ['wendys-fries-medium'] },
+  'Chick-fil-A': { side: ['cfa-waffle-fries-medium'], breakfast: ['cfa-hash-browns'] },
+  Popeyes: { side: ['popeyes-cajun-fries', 'popeyes-biscuit'] },
+  KFC: { side: ['kfc-mashed-potatoes', 'kfc-biscuit'] },
+  Sonic: { side: ['sonic-fries'] },
+  'Jack in the Box': { side: ['jitb-curly-fries-medium'], breakfast: ['jitb-hash-browns'] },
+  Whataburger: { side: ['whataburger-fries-medium'] },
+  "Arby's": { side: ['arbys-curly-medium'] },
+  'Dairy Queen': { side: ['dq-fries-medium'] },
+  "Culver's": { side: ['culvers-crinkle-fries'] },
+  "Carl's Jr.": { side: ['carls-fries-medium'] },
+  "Hardee's": { side: ['hardees-fries'] },
+  Wingstop: { side: ['wingstop-fries'] },
+  "Zaxby's": { side: ['zaxbys-crinkle-fries'] },
+  "Checkers & Rally's": { side: ['checkers-fries-medium'] },
+  'White Castle': { side: ['white-castle-crinkle-fries'] },
+  Krystal: { side: ['krystal-fries'] },
+  "Church's Texas Chicken": { side: ['churchs-fries', 'churchs-honey-butter-biscuit'] },
+  Bojangles: { side: ['bojangles-seasoned-fries'] },
+};
+
+function comboSides(item: FastFoodItem, query: string): FastFoodItem[] {
+  if (!/\b(meal|combo)\b/i.test(query) || /\b(meal|combo|box|plate|platter|bucket|fries)\b/i.test(item.name)) return [];
+  if (item.category === 'snacks') return [];
+  const sides = COMBO_SIDES[item.restaurant];
+  if (!sides) return [];
+  const ids = item.category === 'breakfast' && sides.breakfast ? sides.breakfast : sides.side;
+  return ids.map((id) => FAST_FOOD_ITEMS.find((entry) => entry.id === id)).filter((entry): entry is FastFoodItem => !!entry);
 }
 
 /** True when the USDA description mentions the words that identify the food (e.g. "egusi" in "egusi soup"). */
@@ -880,7 +978,14 @@ export class USDAService {
         }
       }
 
-      const plateResult = await this.calculatePlate(ingredientName, measurement, options);
+      // A menu item whose name has "and" in it ("bacon, egg and cheese mcgriddle") is one item, not a plate.
+      const wholeMenuItem = findFastFoodItem(ingredientName, measurement);
+      const wholeItemWords = wholeMenuItem
+        ? [...menuNameWords(wholeMenuItem.name), ...normalizeWords(wholeMenuItem.restaurant), ...(wholeMenuItem.keywords || []).flatMap(normalizeWords)]
+        : [];
+      const namesWholeItem = !!wholeMenuItem && normalizeWords(ingredientName).every((word) => FILLER_WORDS.has(word)
+        || word === 'meal' || word === 'combo' || wholeItemWords.some((name) => menuWordsMatch(word, name)));
+      const plateResult = namesWholeItem ? null : await this.calculatePlate(ingredientName, measurement, options);
       if (plateResult) {
         this.setMemoryCache(cacheKey, plateResult);
         return plateResult;
@@ -897,7 +1002,10 @@ export class USDAService {
         const everydayWholeFood = everydayKey === queryKey
           || (everydayKey !== null && queryKey === everydayKey);
         if (!(everydayWholeFood && !restaurantNamed)) {
-          const menuResult = this.buildFastFoodResult(menuItem, measurement);
+          const sides = comboSides(menuItem, ingredientName);
+          const menuResult = sides.length
+            ? this.buildComboResult(menuItem, sides, measurement, ingredientName)
+            : this.buildFastFoodResult(menuItem, measurement, ingredientName);
           this.setMemoryCache(cacheKey, menuResult);
           return menuResult;
         }
@@ -3115,8 +3223,8 @@ export class USDAService {
     };
   }
 
-  private buildFastFoodResult(item: FastFoodItem, measurement: string) {
-    const count = itemCount(measurement);
+  private buildFastFoodResult(item: FastFoodItem, measurement: string, query = '') {
+    const count = Math.round(menuItemCount(item, query, measurement) * 100) / 100;
     const scale = (value: number) => Math.round(value * count * 10) / 10;
     const name = item.name.toLowerCase().startsWith(item.restaurant.toLowerCase())
       ? item.name
@@ -3143,6 +3251,21 @@ export class USDAService {
       enhancedDatabase: true,
       category: 'fast_food',
       source: 'menu' as const,
+      quality: assessFoodQuality({ name: item.name }),
+    };
+  }
+
+  /** A chain's "meal": the item plus the side it comes with, totalled like a plate. */
+  private buildComboResult(item: FastFoodItem, sides: FastFoodItem[], measurement: string, query: string) {
+    const count = itemCount(measurement);
+    const main = this.buildFastFoodResult(item, measurement, query);
+    const results = [main, ...sides.map((side) => this.buildFastFoodResult(side, String(count)))];
+    const names = [item, ...sides].map((entry) => entry.name);
+    return {
+      ...this.combinePlateResults(names, results, measurement || '1 meal'),
+      ingredient: `${main.ingredient} meal`.toUpperCase(),
+      note: `${item.restaurant} meal: ${names.join(' + ')}. Add your drink separately.`,
+      category: 'fast_food',
     };
   }
 
@@ -3266,6 +3389,11 @@ export class USDAService {
       return this.calculateIngredientCalories(part, this.platePartMeasurement(part, index, measurement, parts.length), options);
     }));
 
+    return this.combinePlateResults(parts.map(titleCase), results, measurement);
+  }
+
+  /** Totals several looked-up foods into one entry, keeping each as a listed component. */
+  private combinePlateResults(names: string[], results: IngredientCalorieResult[], measurement: string) {
     const totals: Record<string, number> = {};
     let totalGrams: number | null = 0;
     for (const result of results) {
@@ -3289,7 +3417,6 @@ export class USDAService {
       Object.entries({ protein: 0, carbs: 0, fat: 0, ...totals })
         .map(([key, value]) => [key, Math.round((value / divisor) * 10) / 10]),
     ) as { calories: number; protein: number; carbs: number; fat: number };
-    const names = parts.map(titleCase);
 
     return {
       ingredient: names.join(' + ').toUpperCase(),

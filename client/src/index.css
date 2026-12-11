@@ -42,8 +42,8 @@ button[data-testid^="nav-"]:hover,
 }
 
 /* Hover effects for yellow background compatibility */
-button:hover:not([data-testid*="nav-"]):not(.hero-component *):not(.btn-hero-enhanced),
-a:hover:not(.hero-component *) {
+button:hover:not([data-testid*="nav-"]):not(.hero-component *):not(.btn-hero-enhanced):not([class*="bg-"]),
+a:hover:not(.hero-component *):not([class*="bg-"]) {
   color: #374151; /* Dark gray instead of black */
 }
 
@@ -223,27 +223,27 @@ html {
 button.bg-gray-800:not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]),
 button.bg-gray-900:not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]),
 button.bg-black:not(.bg-black\/80):not(.bg-black\/50):not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]) {
-  background-color: #f59e0b; /* Amber-500 for good contrast */
+  background-color: #b45309; /* Amber-700 for good contrast */
   color: #ffffff;
 }
 
 button.bg-gray-800:hover:not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]),
 button.bg-gray-900:hover:not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]),
 button.bg-black:hover:not(.bg-black\/80):not(.bg-black\/50):not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]) {
-  background-color: #d97706; /* Amber-600 for hover state */
+  background-color: #92400e; /* Amber-800 for hover state */
   color: #ffffff;
 }
 
 /* Dark blue button suggestions - EXCLUDE navigation and badges */
 button.bg-blue-900:not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]),
 button.bg-blue-800:not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]) {
-  background-color: #3b82f6; /* Blue-500 instead of very dark blue */
+  background-color: #1d4ed8; /* Blue-700 instead of very dark blue */
   color: #ffffff;
 }
 
 button.bg-blue-900:hover:not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]),
 button.bg-blue-800:hover:not([data-testid*="nav-"]):not([class*="nav-"]):not(.badge):not([class*="badge"]) {
-  background-color: #2563eb; /* Blue-600 for hover - darker for better UX */
+  background-color: #1e40af; /* Blue-800 for hover - darker for better UX */
   color: #ffffff;
 }
 
@@ -360,24 +360,24 @@ button.text-orange-300,
 [data-testid*="button"] button,
 .text-orange-400:hover,
 .hover\:text-orange-300:hover {
-  color: #ea580c !important; /* Orange-600 for better visibility on yellow */
+  color: #c2410c !important; /* Orange-700 for better visibility on yellow */
 }
 
 /* Fix outline button text colors in dialogs and modals */
-button[class*="variant-outline"],
-.variant-outline,
-button.border,
-[data-radix-dialog-content] button:not([class*="bg-gradient"]):not([class*="bg-amber"]):not([class*="bg-orange"]) {
+button[class*="variant-outline"]:not(.on-color),
+.variant-outline:not(.on-color),
+button.border:not(.on-color),
+[data-radix-dialog-content] button:not([class*="bg-gradient"]):not([class*="bg-amber"]):not([class*="bg-orange"]):not(.on-color) {
   color: #374151 !important; /* Gray-700 for dark text */
   background-color: #ffffff !important; /* White background */
   border-color: #d1d5db !important; /* Light gray border */
 }
 
 /* Fix outline button hover states */
-button[class*="variant-outline"]:hover,
-.variant-outline:hover,
-button.border:hover,
-[data-radix-dialog-content] button:not([class*="bg-gradient"]):not([class*="bg-amber"]):not([class*="bg-orange"]):hover {
+button[class*="variant-outline"]:hover:not(.on-color),
+.variant-outline:hover:not(.on-color),
+button.border:hover:not(.on-color),
+[data-radix-dialog-content] button:not([class*="bg-gradient"]):not([class*="bg-amber"]):not([class*="bg-orange"]):not(.on-color):hover {
   color: #111827 !important; /* Darker gray on hover */
   background-color: #f9fafb !important; /* Very light gray background on hover */
 }
@@ -388,7 +388,7 @@ button[class*="variant-ghost"],
 .variant-ghost,
 button.bg-transparent,
 button[class*="ghost"] {
-  color: #ea580c !important; /* Orange-600 for visibility on yellow background */
+  color: #c2410c !important; /* Orange-700 for visibility on yellow background */
   background-color: transparent !important;
 }
 
@@ -397,7 +397,7 @@ button[class*="variant-ghost"]:hover,
 .variant-ghost:hover,
 button.bg-transparent:hover,
 button[class*="ghost"]:hover {
-  color: #dc2626 !important; /* Red-600 for hover state */
+  color: #b91c1c !important; /* Red-700 for hover state */
   background-color: rgba(234, 88, 12, 0.1) !important; /* Light orange background on hover */
 }
 
@@ -405,14 +405,14 @@ button[class*="ghost"]:hover {
 button[class*="bg-slate"]:not(.badge):not([class*="badge"]):not([data-testid*="nav-"]),
 button[class*="bg-gray-9"]:not(.badge):not([class*="badge"]):not([data-testid*="nav-"]),
 button[class*="bg-black"]:not(.badge):not([class*="badge"]):not([data-testid*="nav-"]) {
-  background-color: #f59e0b; /* Amber-500 */
+  background-color: #b45309; /* Amber-700 */
   color: #ffffff; /* White text for better contrast */
 }
 
 button[class*="bg-slate"]:hover:not(.badge):not([class*="badge"]):not([data-testid*="nav-"]),
 button[class*="bg-gray-9"]:hover:not(.badge):not([class*="badge"]):not([data-testid*="nav-"]),
 button[class*="bg-black"]:hover:not(.badge):not([class*="badge"]):not([data-testid*="nav-"]) {
-  background-color: #d97706; /* Amber-600 on hover */
+  background-color: #92400e; /* Amber-800 on hover */
   color: #ffffff; /* Keep white text */
 }
 
@@ -443,13 +443,13 @@ button[class*="bg-black"]:hover:not(.badge):not([class*="badge"]):not([data-test
 }
 
 /* Ensure dialog buttons maintain proper styling */
-[data-radix-dialog-content] button:not(.bg-gradient-to-r):not([class*="bg-amber"]):not([class*="bg-orange"]) {
+[data-radix-dialog-content] button:not(.bg-gradient-to-r):not([class*="bg-amber"]):not([class*="bg-orange"]):not(.on-color) {
   background-color: #f3f4f6 !important; /* Light gray for default buttons */
   color: #374151 !important;
   border: 1px solid #d1d5db !important;
 }
 
-[data-radix-dialog-content] button:not(.bg-gradient-to-r):not([class*="bg-amber"]):not([class*="bg-orange"]):hover {
+[data-radix-dialog-content] button:not(.bg-gradient-to-r):not([class*="bg-amber"]):not([class*="bg-orange"]):not(.on-color):hover {
   background-color: #e5e7eb !important; /* Darker gray on hover */
   color: #1f2937 !important;
 }
@@ -918,7 +918,7 @@ span.inline-flex.items-center.px-2\.5.py-1.rounded-full[class*="bg-transparent"]
 [data-testid*="fasting"] button.bg-gray-900:not([data-testid*="nav-"]):not([class*="nav-"]),
 button[class*="bg-gray-800"]:not([data-testid*="nav-"]):not([class*="nav-"]),
 button[class*="bg-gray-900"]:not([data-testid*="nav-"]):not([class*="nav-"]) {
-  background-color: #10b981 !important; /* Emerald-500 for fasting buttons */
+  background-color: #047857 !important; /* Emerald-700 for fasting buttons */
   color: #ffffff !important;
 }
 
@@ -926,7 +926,7 @@ button[class*="bg-gray-900"]:not([data-testid*="nav-"]):not([class*="nav-"]) {
 [data-testid*="fasting"] button.bg-gray-900:hover:not([data-testid*="nav-"]):not([class*="nav-"]),
 button[class*="bg-gray-800"]:hover:not([data-testid*="nav-"]):not([class*="nav-"]),
 button[class*="bg-gray-900"]:hover:not([data-testid*="nav-"]):not([class*="nav-"]) {
-  background-color: #059669 !important; /* Emerald-600 for hover */
+  background-color: #065f46 !important; /* Emerald-800 for hover */
   color: #ffffff !important;
 }
 
@@ -1368,7 +1368,9 @@ button[data-testid="button-notifications"] .text-white {
 /* White text for elements on a strong colour. The :is(#…) gives id-level specificity so it
    outranks the global rules that turn .text-white dark; no element needs that id. */
 .on-color:is(#on-color, .on-color),
-.on-color:is(#on-color, .on-color) * {
+.on-color:is(#on-color, .on-color) *,
+.on-color-active[data-state="active"]:is(#on-color, .on-color-active),
+.on-color-active[data-state="active"]:is(#on-color, .on-color-active) * {
   color: #ffffff !important;
 }
 

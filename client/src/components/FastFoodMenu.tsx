@@ -23,7 +23,7 @@ import {
   type FoodCuisine,
   type UsFoodRegion,
 } from '@/data/fastFoodMenu';
-import { UpfMarker } from '@/components/FoodQualityTags';
+import { CancerMarker, UpfMarker } from '@/components/FoodQualityTags';
 import { SuggestPlaceDialog, useApprovedPlaces } from '@/components/SuggestPlaceDialog';
 import { assessFoodQuality, type FoodQuality } from '@shared/foodQuality';
 import { estimateMenuMicros } from '@shared/menuMicronutrients';
@@ -48,7 +48,7 @@ const PLACE_CUISINE_ORDER: FoodCuisine[] = [
 
 const ADDED_CONFIRMATION_MS = 2500;
 // The bg-/text- utilities opt the pill out of the global dark-text overrides in index.css.
-const ACTIVE_PILL_CLASS = 'fastfood-style-pill--active bg-[#1f4aa6] text-white';
+const ACTIVE_PILL_CLASS = 'on-color fastfood-style-pill--active bg-[#1f4aa6] text-white';
 
 const qualityCache = new Map<string, FoodQuality>();
 function itemQuality(item: FastFoodItem): FoodQuality {
@@ -689,7 +689,10 @@ export function FastFoodMenu() {
                       {item.calories}
                       <span className="ml-0.5 text-[9px] font-semibold uppercase tracking-wide">cal</span>
                     </p>
-                    <UpfMarker quality={itemQuality(item)} />
+                    <span className="flex shrink-0 items-center gap-0.5">
+                      <CancerMarker quality={itemQuality(item)} />
+                      <UpfMarker quality={itemQuality(item)} />
+                    </span>
                   </div>
                   <p className="mt-0.5 truncate text-[9px] leading-tight text-gray-600">
                     {added ? (

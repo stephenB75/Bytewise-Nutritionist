@@ -127,7 +127,7 @@ export function AuthPopupNotification({ notification, onClose }: AuthPopupNotifi
                     notification.onAction!();
                     handleClose();
                   }}
-                  className="mt-2"
+                  className="on-color mt-2"
                   variant={notification.type === 'error' ? 'destructive' : 'default'}
                   data-testid="button-notification-action"
                 >

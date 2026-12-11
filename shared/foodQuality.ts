@@ -1,5 +1,6 @@
 /**
- * Food-quality flags: processing level (NOVA 1–4), GMO status and additives of concern.
+ * Food-quality flags: processing level (NOVA 1–4), GMO status, additives of concern and
+ * foods or ingredients with a recognised cancer link.
  * Label data (Open Food Facts NOVA group, additive and certification tags) is trusted first,
  * then the ingredient list, then the food's name.
  */
@@ -10,11 +11,23 @@ export type NovaGroup = 1 | 2 | 3 | 4;
 export type QualityBasis = 'label' | 'ingredients' | 'estimate';
 export type GmoStatus = 'organic' | 'non-gmo' | 'bioengineered' | 'may-contain';
 
+/**
+ * Strength of evidence that something can cause cancer, following IARC's groups:
+ * known (Group 1), probable (2A) and possible (2B, or a US/EU regulator's finding).
+ */
+export type CancerEvidence = 'known' | 'probable' | 'possible';
+
+export interface CancerLink {
+  evidence: CancerEvidence;
+  source: string;
+}
+
 export interface FoodConcern {
   id: string;
   label: string;
   detail: string;
   basis: QualityBasis;
+  cancer?: CancerLink;
 }
 
 export interface FoodQuality {
@@ -46,44 +59,189 @@ export const NOVA_LABELS: Record<NovaGroup, string> = {
 };
 
 const BASIS_RANK: Record<QualityBasis, number> = { estimate: 1, ingredients: 2, label: 3 };
+const CANCER_RANK: Record<CancerEvidence, number> = { possible: 1, probable: 2, known: 3 };
 
-type ConcernDef = { id: string; label: string; detail: string; eNumbers: string[]; pattern?: RegExp };
+type ConcernDef = {
+  id: string;
+  label: string;
+  detail: string;
+  eNumbers: string[];
+  /** Matched against ingredient lists and typical recipes. */
+  pattern?: RegExp;
+  /** Matched against the food's name and typical recipe. */
+  names?: RegExp;
+  /** Recipes use some of these as cooking ingredients (beer batter), so only the name counts. */
+  nameOnly?: boolean;
+  /** Must also appear in the same text, e.g. benzoate only forms benzene with vitamin C. */
+  requires?: RegExp;
+  /** Rules the concern out for the same text, e.g. plant-based versions of meats. */
+  unless?: RegExp;
+  /** Narrower concerns this one replaces when both match. */
+  supersedes?: string[];
+  cancer?: CancerLink;
+};
+
+const PLANT_BASED = /\b(veggie|vegan|vegetarian|plant[- ]based|impossible|beyond (meat|burger|sausage)|meatless|morningstar|gardein|tofurky|tempeh)\b/;
+const PROCESSED_MEAT = new RegExp(
+  `\\b(bacon|baconator|ham|hot ?dogs?|corn ?dogs?|coneys?|franks?(?!'s)|frankfurters?|wieners?|bratwursts?|brats|bologna|salami|pepperoni|pastrami|corned beef|prosciutto|pancetta|guanciale|mortadella|capicola|soppressata|chorizo|andouille|kielbasa|sausages?|breakfast links|deli (meat|turkey|ham)|lunch ?meat|luncheon meat|cold cuts|spam|jerky|biltong|salt pork|canadian bacon)\\b`,
+);
+const MEAT_SUBSTITUTE = '(?<!(veggie|vegan|vegetarian|plant[- ]based|impossible|beyond|meatless|black bean|bean|chicken|turkey|fish|salmon|tuna|crab|shrimp|tofu|mushroom|portobello|cauliflower|falafel) )';
+const RED_MEAT = new RegExp(
+  `\\b(beef(?! (fat|tallow|broth|stock|extract|flavou?r|gelatin|bouillon))|ground beef|${MEAT_SUBSTITUTE}(steaks?|burgers?|cheeseburgers?|hamburgers?|patty|patties|meatballs?|meatloaf|gyros?|kebabs?|shawarma)|ribeye|sirloin|brisket|t-bone|porterhouse|prime rib|short ribs?|spare ribs|baby back ribs|whopper|big mac|quarter pounder|baconator|pork(?! (rinds|gelatin))|carnitas|al pastor|lamb|mutton|goat(?! (cheese|milk))|oxtail|veal|barbacoa|carne asada|bulgogi|galbi|picadillo|ropa vieja)\\b`,
+);
+/** Dishes named after a drink ("whiskey-glazed salmon", "shrimp cocktail", "rum cake") rather than the drink itself. */
+const ALCOHOL_IN_FOOD = /\b(glazed?|brined|battered|braised|marinated|infused|sauce|chicken|salmon|shrimp|fish|seafood|burgers?|steak|pork|ribs|wings|tacos?|pizza|pasta|penne|rigatoni|bbq|cakes?|cupcakes?|donuts?|doughnuts?|pies?|brownies?|cookies?|ice cream|ice|gelato|sorbet|lemonade|coffee|latte|tea|oats|oatmeal|fruit cocktail|mocktails?|virgin|non-?alcoholic|alcohol[- ]free|zero[- ]proof)\b/;
+const ANY_MEAT = /\b(beef|steaks?|burgers?|whopper|brisket|ribs|pork|chicken|wings|turkey|lamb|goat|sausages?|hot ?dogs?|brats?|fish|salmon|meats?|ribeye|sirloin|patty|bacon|ham|oxtail)\b/;
 
 const CONCERNS: ConcernDef[] = [
   {
-    id: 'synthetic-dyes',
-    label: 'Synthetic dyes',
-    detail: 'Petroleum-based colors such as Red 40 and Yellow 5, linked to hyperactivity in some children. Red 3 is being phased out in the US.',
-    eNumbers: ['e102', 'e104', 'e110', 'e122', 'e124', 'e127', 'e129', 'e132', 'e133', 'e142', 'e143', 'e151', 'e155'],
-    pattern: /\b(red|yellow|blue|green)\s*(no\.?\s*)?\d{1,2}\b|fd&c|tartrazine|allura red|sunset yellow|erythrosine?|brilliant blue|indigo carmine|ponceau|carmoisine|quinoline yellow/,
+    id: 'processed-meat',
+    label: 'Processed meat',
+    detail: 'Meat that is cured, smoked, salted or fermented, such as bacon, ham, hot dogs, sausages and deli meats. Each 50 g eaten daily is linked to about an 18% higher risk of colorectal cancer.',
+    eNumbers: [],
+    pattern: PROCESSED_MEAT,
+    names: PROCESSED_MEAT,
+    unless: PLANT_BASED,
+    cancer: { evidence: 'known', source: 'IARC Group 1' },
   },
   {
-    id: 'titanium-dioxide',
-    label: 'Titanium dioxide',
-    detail: 'Whitening agent banned as a food additive in the EU since 2022 over concerns it may damage DNA.',
-    eNumbers: ['e171'],
-    pattern: /titanium dioxide/,
+    id: 'alcohol',
+    label: 'Alcohol',
+    detail: 'Causes at least seven cancers, including breast, colorectal, liver, mouth and throat. Risk starts at low intake and rises with each drink.',
+    eNumbers: [],
+    names: /\b((?<!(root|ginger|butter) )beers?(?![- ](batter|cheese|brats?))|lager|ipa|stout|wines?(?![- ](vinegar|sauce|braised|reduction|glaze))|prosecco|champagne(?! vinaigrette)|mimosas?|sangria|margaritas?(?! pizza)|mojitos?|martinis?|daiquiris?|pi[ñn]a coladas?|cocktails?|(?<!(alla|rigatoni|penne|pasta) )vodka(?! (sauce|pasta|penne|rigatoni))|whiske?y(?! (glaze|sauce))|bourbon(?! (chicken|bbq|sauce|glaze|brown|street|steak|salmon|pecan))|tequila(?! lime)|rum(?! (cake|raisin|balls?))|gin|sake|soju|hard seltzers?|hard cider|white claw|mai tais?|bloody marys?|old fashioned|cosmopolitan|liqueur|baileys|kahlua|spiked)\b/,
+    nameOnly: true,
+    unless: ALCOHOL_IN_FOOD,
+    cancer: { evidence: 'known', source: 'IARC Group 1' },
+  },
+  {
+    id: 'benzene',
+    label: 'Benzoate + vitamin C',
+    detail: 'Together they can form benzene, which causes leukemia, especially in drinks stored warm or in sunlight. US surveys find most drinks below the 5 ppb limit.',
+    eNumbers: [],
+    pattern: /(sodium|potassium) benzoate/,
+    requires: /ascorbic acid|vitamin c/,
+    supersedes: ['sodium-benzoate'],
+    cancer: { evidence: 'known', source: 'Benzene: IARC Group 1' },
+  },
+  {
+    id: 'red-meat',
+    label: 'Red meat',
+    detail: 'Beef, pork, lamb and goat, mainly linked to colorectal cancer. The World Cancer Research Fund suggests no more than about 350–500 g cooked a week.',
+    eNumbers: [],
+    pattern: RED_MEAT,
+    names: RED_MEAT,
+    unless: PLANT_BASED,
+    cancer: { evidence: 'probable', source: 'IARC Group 2A' },
   },
   {
     id: 'nitrites',
     label: 'Nitrites / nitrates',
-    detail: 'Curing salts in processed meats that can form nitrosamines. The WHO classes processed meat as a cause of colorectal cancer.',
+    detail: 'Curing salts in processed meats. In the gut they can form nitrosamines, which damage DNA. Celery powder in "uncured" meats is a natural source of the same nitrites.',
     eNumbers: ['e249', 'e250', 'e251', 'e252'],
-    pattern: /(sodium|potassium) nitr[ai]te|celery (juice )?powder/,
+    pattern: /(sodium|potassium) nitr[ai]te|celery (juice )?powder|cultured celery/,
+    names: PROCESSED_MEAT,
+    unless: PLANT_BASED,
+    cancer: { evidence: 'probable', source: 'IARC Group 2A' },
+  },
+  {
+    id: 'acrylamide',
+    label: 'Acrylamide',
+    detail: 'Forms when potatoes and other starchy foods are fried, roasted or toasted until brown; highest in fries and potato chips. Evidence comes mostly from animal studies.',
+    eNumbers: [],
+    names: /\b((?<!(chicken|asparagus|zucchini|pickle|green bean|avocado) )fries|frites|tater tots|hash ?browns?|(?<!chocolate )chips|crisps|pringles|potato wedges)\b/,
+    unless: /\b(no|without|hold the) (fries|chips)\b/,
+    cancer: { evidence: 'probable', source: 'IARC Group 2A' },
+  },
+  {
+    id: 'glycidyl-esters',
+    label: 'Refined palm oil',
+    detail: 'High-heat refining forms glycidyl esters, which the body breaks down to glycidol. EU limits since 2018 have cut levels sharply.',
+    eNumbers: [],
+    pattern: /\bpalm (kernel )?(oil|fat|olein|stearin)\b/,
+    cancer: { evidence: 'probable', source: 'Glycidol: IARC Group 2A' },
+  },
+  {
+    id: 'charred-meat',
+    label: 'Charred / smoked',
+    detail: 'Cooking meat or fish over flames, until charred or in smoke forms HCAs and PAHs, compounds that damage DNA. Trimming char and cooking at lower heat lowers them.',
+    eNumbers: [],
+    names: /\b(charred|char-?broiled|char-?grilled|flame[- ](grilled|broiled)|blackened|well[- ]done|burnt ends|smoked|smokehouse|mesquite[- ]grilled)\b/,
+    requires: ANY_MEAT,
+    cancer: { evidence: 'possible', source: 'HCAs and PAHs: NCI, IARC' },
+  },
+  {
+    id: 'carcinogenic-dyes',
+    label: 'Red 3 / Citrus Red 2',
+    detail: 'The FDA revoked Red 3 in 2025 after it caused thyroid tumors in rats. Citrus Red 2 is used only on some orange peels.',
+    eNumbers: ['e127'],
+    pattern: /\bred (no\.? ?)?3\b|erythrosine?|citrus red( no\.?)? ?2\b/,
+    cancer: { evidence: 'possible', source: 'FDA 2025; IARC Group 2B' },
+  },
+  {
+    id: 'synthetic-dyes',
+    label: 'Synthetic dyes',
+    detail: 'Petroleum-based colors such as Red 40 and Yellow 5, linked to hyperactivity in some children.',
+    eNumbers: ['e102', 'e104', 'e110', 'e122', 'e124', 'e129', 'e132', 'e133', 'e142', 'e143', 'e151', 'e155'],
+    pattern: /\b(red|yellow|blue|green)\s*(no\.?\s*)?\d{1,2}\b|fd&c|tartrazine|allura red|sunset yellow|brilliant blue|indigo carmine|ponceau|carmoisine|quinoline yellow/,
+    names: /\b(skittles|m&ms?|froot loops|fruity pebbles|lucky charms|gumm(y|ies)|sour patch|starburst|jolly ranchers?|gatorade|powerade|mountain dew|fanta|kool-?aid|jell-?o|sprinkles|red velvet|frosting|frosted|blue raspberry|slushies?|slurpee|icee|cotton candy|pop-?tarts?)\b/,
+  },
+  {
+    id: 'titanium-dioxide',
+    label: 'Titanium dioxide',
+    detail: 'Whitening agent banned as a food additive in the EU since 2022 because damage to DNA couldn’t be ruled out.',
+    eNumbers: ['e171'],
+    pattern: /titanium dioxide/,
+    cancer: { evidence: 'possible', source: 'IARC Group 2B; EFSA 2021' },
+  },
+  {
+    id: 'bha',
+    label: 'BHA',
+    detail: 'Synthetic preservative listed by the US National Toxicology Program as reasonably anticipated to be a human carcinogen.',
+    eNumbers: ['e320'],
+    pattern: /\bbha\b|butylated hydroxyanisole/,
+    cancer: { evidence: 'possible', source: 'IARC Group 2B; US NTP' },
   },
   {
     id: 'synthetic-antioxidants',
-    label: 'BHA / BHT / TBHQ',
-    detail: 'Synthetic preservatives. BHA is listed by the US National Toxicology Program as reasonably anticipated to be a human carcinogen.',
-    eNumbers: ['e319', 'e320', 'e321'],
-    pattern: /\bbh[at]\b|tbhq|butylated hydroxy|butylhydroquinone/,
+    label: 'BHT / TBHQ',
+    detail: 'Synthetic preservatives under review for effects on the immune system and hormones.',
+    eNumbers: ['e319', 'e321'],
+    pattern: /\bbht\b|tbhq|butylated hydroxytoluene|butylhydroquinone/,
   },
   {
     id: 'potassium-bromate',
     label: 'Potassium bromate',
-    detail: 'Flour improver banned in the EU, UK and Canada; a possible human carcinogen.',
+    detail: 'Flour improver banned in the EU, UK and Canada after it caused tumors in animals.',
     eNumbers: ['e924'],
     pattern: /potassium bromate|bromated (wheat )?flour/,
+    cancer: { evidence: 'possible', source: 'IARC Group 2B' },
+  },
+  {
+    id: 'aspartame',
+    label: 'Aspartame',
+    detail: 'The sweetener in most diet sodas. The WHO’s acceptable intake (40 mg per kg of body weight a day, about 9–14 cans) still stands.',
+    eNumbers: ['e951'],
+    pattern: /aspartame/,
+    names: /\b(diet (coke|pepsi|dr\.? ?pepper|mountain dew|cola|soda)|coke zero|pepsi zero|zero sugar (coke|cola|pepsi))\b/,
+    cancer: { evidence: 'possible', source: 'IARC Group 2B' },
+  },
+  {
+    id: 'caramel-color',
+    label: 'Caramel color',
+    detail: 'Ammonia-processed caramel color (E150c/d), common in colas, can contain 4-MEI.',
+    eNumbers: ['e150c', 'e150d'],
+    pattern: /caramel colou?r/,
+    names: /\b(cola|coke|pepsi|dr\.? ?pepper|root beer)\b/,
+    cancer: { evidence: 'possible', source: '4-MEI: IARC Group 2B' },
+  },
+  {
+    id: 'smoke-flavouring',
+    label: 'Smoke flavoring',
+    detail: 'The EU is phasing out most smoke flavorings from 2024 because damage to DNA couldn’t be ruled out.',
+    eNumbers: [],
+    pattern: /smoke flavou?r(ing)?s?|liquid smoke|smoked? flavou?r/,
+    cancer: { evidence: 'possible', source: 'EFSA 2023' },
   },
   {
     id: 'azodicarbonamide',
@@ -116,16 +274,10 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'artificial-sweeteners',
     label: 'Artificial sweeteners',
-    detail: 'The WHO advises against non-sugar sweeteners for weight control and classes aspartame as possibly carcinogenic.',
+    detail: 'The WHO advises against non-sugar sweeteners for weight control.',
     eNumbers: ['e950', 'e951', 'e954', 'e955', 'e961', 'e962'],
     pattern: /aspartame|sucralose|acesulfame|saccharin|neotame/,
-  },
-  {
-    id: 'caramel-color',
-    label: 'Caramel color',
-    detail: 'Ammonia-processed caramel color (E150c/d) can contain 4-MEI, a possible carcinogen.',
-    eNumbers: ['e150c', 'e150d'],
-    pattern: /caramel colou?r/,
+    names: /\b(diet|zero sugar|sugar[- ]free|coke zero|pepsi zero|splenda)\b/,
   },
   {
     id: 'parabens',
@@ -156,6 +308,19 @@ const CONCERNS: ConcernDef[] = [
     pattern: /polysorbate[- ]?80|carboxymethyl ?cellulose|cellulose gum/,
   },
 ];
+
+function concernMatches(def: ConcernDef, pattern: RegExp | undefined, text: string): boolean {
+  return !!pattern && pattern.test(text) && (!def.requires || def.requires.test(text)) && !def.unless?.test(text);
+}
+
+/** Drops concerns a stronger one replaces and puts the strongest cancer evidence first. */
+function finalizeConcerns(quality: FoodQuality) {
+  const ids = new Set(quality.concerns.map((concern) => concern.id));
+  const replaced = new Set(CONCERNS.filter((def) => ids.has(def.id)).flatMap((def) => def.supersedes || []));
+  quality.concerns = quality.concerns
+    .filter((concern) => !replaced.has(concern.id))
+    .sort((a, b) => (b.cancer ? CANCER_RANK[b.cancer.evidence] : 0) - (a.cancer ? CANCER_RANK[a.cancer.evidence] : 0));
+}
 
 /** Ingredients that only appear in industrial formulations (the NOVA 4 "markers"). */
 const UPF_MARKERS: RegExp[] = [
@@ -197,12 +362,6 @@ const DIET_DRINK = /\b(diet|zero sugar|sugar[- ]free|coke zero|pepsi zero|splend
 /** Sizes, cooking methods and filler that don't change what a whole food is. */
 const NEUTRAL_NAME_WORDS = /\b(with|and|n|or|of|a|an|the|on|in|side|sides|small|medium|large|regular|kids?|cups?|bowl|plate|serving|pieces?|pc|oz|lbs?|slices?|order|half|full|whole|fresh|plain|raw|grilled|baked|roasted|roast|steamed|boiled|poached|sauteed|sautéed|seared|broiled|scrambled|hard|soft|mashed|sliced|diced|chopped|center|cut|organic|wild|black|white|brown|red|green|yellow|sweet|jerk|mixed|seasonal|garden|house|grande|tall|venti|skim|nonfat|whole milk|unsweetened|iced|hot|mignon|breast|thigh|leg|fillet|filet|egg whites?)\b/g;
 
-const NAME_CONCERNS: Array<[string, RegExp]> = [
-  ['nitrites', /\b(bacon|ham|hot ?dogs?|coneys?|franks?|frankfurters?|wieners?|bologna|salami|pepperoni|pastrami|corned beef|deli meat|lunch ?meat|spam|smoked sausage|kielbasa|jerky)\b/],
-  ['artificial-sweeteners', DIET_DRINK],
-  ['synthetic-dyes', /\b(skittles|m&ms?|froot loops|fruity pebbles|lucky charms|gumm(y|ies)|sour patch|starburst|jolly ranchers?|gatorade|powerade|mountain dew|fanta|kool-?aid|jell-?o|sprinkles|red velvet|frosting|frosted|blue raspberry|slushies?|slurpee|icee|cotton candy|pop-?tarts?)\b/],
-  ['caramel-color', /\b(cola|coke|pepsi|dr\.? ?pepper|root beer)\b/],
-];
 
 const SUGARY_SODA = /\b(sodas?|cola|coke|pepsi|sprite|fanta|dr\.? ?pepper|mountain dew|root beer|slushies?|slurpee|icee)\b/;
 
@@ -222,7 +381,7 @@ function normalizeTags(tags: string[] | null | undefined): string[] {
 }
 
 function concernFrom(def: ConcernDef, basis: QualityBasis): FoodConcern {
-  return { id: def.id, label: def.label, detail: def.detail, basis };
+  return { id: def.id, label: def.label, detail: def.detail, basis, ...(def.cancer ? { cancer: { ...def.cancer } } : {}) };
 }
 
 /** Drops "organic …" items so organic corn or soy isn't counted as a likely GMO. */
@@ -297,11 +456,8 @@ function assessFromRecipe(recipes: DishRecipe[], quality: FoodQuality) {
   }
 
   for (const def of CONCERNS) {
-    if (def.pattern?.test(text)) quality.concerns.push(concernFrom(def, 'estimate'));
-  }
-  for (const [id, pattern] of NAME_CONCERNS) {
-    const def = CONCERNS.find((concern) => concern.id === id);
-    if (def && pattern.test(text) && !quality.concerns.some((concern) => concern.id === id)) {
+    if (def.nameOnly) continue;
+    if (concernMatches(def, def.pattern, text) || concernMatches(def, def.names, text)) {
       quality.concerns.push(concernFrom(def, 'estimate'));
     }
   }
@@ -353,8 +509,8 @@ function assessFromName(name: string, quality: FoodQuality) {
       names.add(id);
     }
   };
-  for (const [id, pattern] of NAME_CONCERNS) {
-    if (pattern.test(name)) add(id);
+  for (const def of CONCERNS) {
+    if (concernMatches(def, def.names, name)) add(def.id);
   }
   if (SUGARY_SODA.test(name) && !DIET_DRINK.test(name)) add('hfcs');
 }
@@ -393,7 +549,7 @@ export function assessFoodQuality(input: FoodQualityInput): FoodQuality {
 
   for (const def of CONCERNS) {
     const fromLabel = def.eNumbers.some((code) => additives.some((tag) => tag === code || tag.startsWith(`${code}-`)));
-    const fromText = !!def.pattern && ingredients.length > 0 && def.pattern.test(ingredients);
+    const fromText = ingredients.length > 0 && concernMatches(def, def.pattern, ingredients);
     if (fromLabel || fromText) quality.concerns.push(concernFrom(def, fromLabel ? 'label' : 'ingredients'));
   }
 
@@ -410,6 +566,7 @@ export function assessFoodQuality(input: FoodQualityInput): FoodQuality {
   }
 
   assessFromName(name, quality);
+  finalizeConcerns(quality);
   return quality;
 }
 
@@ -462,6 +619,7 @@ export function mergeFoodQuality(qualities: Array<FoodQuality | null | undefined
     }
   }
   if (merged.recipe && list.some((quality) => !quality.recipe && hasFoodQualityFlags(quality))) merged.recipe.partial = true;
+  finalizeConcerns(merged);
   return merged;
 }
 

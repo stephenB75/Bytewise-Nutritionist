@@ -109,7 +109,7 @@ export function AchievementCelebration({ isOpen, onClose, achievement }: Achieve
           
           <Button
             onClick={onClose}
-            className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white"
+            className="on-color bg-gradient-to-r from-green-700 to-green-800 hover:from-green-800 hover:to-green-900"
           >
             Awesome!
           </Button>

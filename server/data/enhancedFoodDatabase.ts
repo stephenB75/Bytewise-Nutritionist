@@ -264,6 +264,114 @@ export const ENHANCED_FOOD_DATABASE: Record<string, EnhancedFoodEntry> = {
       phosphorus: 155
     }
   },
+  "steak_burrito": {
+    name: "Steak Burrito",
+    aliases: ["steak burrito", "burrito steak", "carne asada burrito", "steak burritos"],
+    category: "mexican",
+    portionWeight: 280,
+    nutritionPer100g: {
+      calories: 205,
+      protein: 12.5,
+      carbs: 21,
+      fat: 8,
+      fiber: 3,
+      sugar: 1.8,
+      sodium: 0.55,
+      iron: 2.4,
+      calcium: 90,
+      zinc: 2.6,
+      magnesium: 30,
+      vitaminC: 4,
+      vitaminD: 0.1,
+      vitaminB12: 0.9,
+      folate: 34,
+      vitaminA: 20,
+      vitaminE: 1,
+      potassium: 260,
+      phosphorus: 160
+    }
+  },
+  "beef_burrito": {
+    name: "Beef and Bean Burrito",
+    aliases: ["beef burrito", "ground beef burrito", "beef and bean burrito", "beef bean burrito", "burrito beef"],
+    category: "mexican",
+    portionWeight: 250,
+    nutritionPer100g: {
+      calories: 225,
+      protein: 10.5,
+      carbs: 24,
+      fat: 10,
+      fiber: 3.5,
+      sugar: 1.6,
+      sodium: 0.6,
+      iron: 2.2,
+      calcium: 85,
+      zinc: 2.1,
+      magnesium: 30,
+      vitaminC: 2,
+      vitaminD: 0.1,
+      vitaminB12: 0.7,
+      folate: 40,
+      vitaminA: 25,
+      vitaminE: 0.9,
+      potassium: 270,
+      phosphorus: 150
+    }
+  },
+  "nachos": {
+    name: "Nachos with Beef and Cheese",
+    aliases: ["nachos", "beef nachos", "loaded nachos", "nachos supreme", "cheese nachos", "nachos with cheese"],
+    category: "mexican",
+    portionWeight: 250,
+    nutritionPer100g: {
+      calories: 240,
+      protein: 9,
+      carbs: 21,
+      fat: 13.5,
+      fiber: 2.5,
+      sugar: 1.5,
+      sodium: 0.55,
+      iron: 1.4,
+      calcium: 140,
+      zinc: 1.5,
+      magnesium: 35,
+      vitaminC: 2,
+      vitaminD: 0.1,
+      vitaminB12: 0.5,
+      folate: 15,
+      vitaminA: 45,
+      vitaminE: 1.2,
+      potassium: 200,
+      phosphorus: 170
+    }
+  },
+  "bean_burrito": {
+    name: "Bean and Cheese Burrito",
+    aliases: ["bean burrito", "bean and cheese burrito", "bean cheese burrito", "veggie burrito", "vegetarian burrito"],
+    category: "mexican",
+    portionWeight: 230,
+    nutritionPer100g: {
+      calories: 205,
+      protein: 8,
+      carbs: 28,
+      fat: 7,
+      fiber: 4.5,
+      sugar: 1.5,
+      sodium: 0.5,
+      iron: 1.9,
+      calcium: 110,
+      zinc: 1.2,
+      magnesium: 35,
+      vitaminC: 1.5,
+      vitaminD: 0.1,
+      vitaminB12: 0.2,
+      folate: 45,
+      vitaminA: 18,
+      vitaminE: 0.8,
+      potassium: 290,
+      phosphorus: 140
+    }
+  },
 
   // American/Fast Food Items
   "chicken_sandwich": {
@@ -1277,7 +1385,7 @@ export const ENHANCED_FOOD_DATABASE: Record<string, EnhancedFoodEntry> = {
   "beef_tacos": {
     name: "Beef Tacos",
     aliases: [
-      "beef tacos", "ground beef tacos", "hard shell tacos", "soft tacos beef"
+      "beef tacos", "ground beef tacos", "hard shell tacos", "soft tacos beef", "tacos", "taco", "beef taco", "crunchy tacos"
     ],
     category: "mexican",
     portionWeight: 85, // per taco

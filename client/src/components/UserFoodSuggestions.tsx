@@ -183,7 +183,7 @@ export function UserFoodSuggestions({
             onClick={() => setMealType(type)}
             className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-medium capitalize ring-1 transition-colors ${
               mealType === type
-                ? 'on-color bg-orange-600 ring-orange-600'
+                ? 'on-color bg-orange-700 ring-orange-700'
                 : 'bg-white text-gray-800 ring-gray-300 hover:bg-orange-50'
             }`}
           >

@@ -90,7 +90,7 @@ export default function VerifyEmail() {
               <p className="text-gray-700">{message}</p>
               <Button
                 onClick={() => setLocation('/')}
-                className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white"
+                className="on-color bg-gradient-to-r from-green-700 to-emerald-700 hover:from-green-800 hover:to-emerald-800"
               >
                 Go to Home
               </Button>
@@ -107,7 +107,7 @@ export default function VerifyEmail() {
               <div className="space-y-3">
                 <Button
                   onClick={() => setLocation('/')}
-                  className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white"
+                  className="on-color w-full bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800"
                 >
                   Go to Home
                 </Button>

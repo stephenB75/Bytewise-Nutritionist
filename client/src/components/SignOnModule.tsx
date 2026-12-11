@@ -577,7 +577,7 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
                   type="button"
                   onClick={handlePasswordReset}
                   disabled={loading || resetEmailSent}
-                  className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
+                  className="on-color w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
                 >
                   {loading ? (
                     <div className="flex items-center justify-center">
@@ -612,7 +612,7 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
                 type="submit"
                 disabled={loading}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
+                className="on-color w-full bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800 shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
                 data-testid="button-submit"
               >
                 {loading ? (

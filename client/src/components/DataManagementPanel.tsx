@@ -187,7 +187,7 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
                         onClick={handleExportData}
                         disabled={isExporting}
                         size="lg"
-                        className="w-full bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-white shadow-xl rounded-2xl px-8 py-4 transition-all duration-300 font-semibold"
+                        className="on-color w-full bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-800 hover:to-orange-800 shadow-xl rounded-2xl px-8 py-4 transition-all duration-300 font-semibold"
                         data-testid="button-download-pdf"
                       >
                         {isExporting ? (
@@ -228,7 +228,7 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
                         onClick={handleDeleteAllData}
                         variant="destructive"
                         size="lg"
-                        className="w-full bg-gradient-to-r from-red-400 to-red-500 hover:from-red-500 hover:to-red-600 text-white shadow-xl rounded-2xl px-8 py-4 transition-all duration-300 font-semibold"
+                        className="on-color w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-xl rounded-2xl px-8 py-4 transition-all duration-300 font-semibold"
                       >
                         <Trash2 className="w-5 h-5 mr-3" strokeWidth={2.5} />
                         Delete All Data

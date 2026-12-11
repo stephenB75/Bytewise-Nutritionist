@@ -1646,7 +1646,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
               </p>
               <div className="mt-3 flex flex-col gap-2 min-[400px]:flex-row">
                 <Button
-                  className="w-full bg-amber-500 text-gray-900 hover:bg-amber-600 min-[400px]:w-auto"
+                  className="on-color w-full bg-amber-700 hover:bg-amber-800 min-[400px]:w-auto"
                   onClick={() => {
                     setShowWelcomeBanner(false);
                     startTour();
@@ -1913,14 +1913,14 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
         <div className="flex bg-gradient-to-br from-amber-100 to-amber-200 rounded-xl p-1 mb-6">
           <Button
             variant={trackingView === 'daily' ? 'default' : 'ghost'}
-            className="flex-1 h-10"
+            className={trackingView === 'daily' ? 'on-color flex-1 h-10' : 'flex-1 h-10'}
             onClick={() => setTrackingView('daily')}
           >
             Daily
           </Button>
           <Button
             variant={trackingView === 'weekly' ? 'default' : 'ghost'}
-            className="flex-1 h-10"
+            className={trackingView === 'weekly' ? 'on-color flex-1 h-10' : 'flex-1 h-10'}
             onClick={() => setTrackingView('weekly')}
           >
             Weekly
@@ -2675,7 +2675,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
                 <p className="text-gray-900">Nothing called "{searchQuery.trim()}" in the last 2 weeks.</p>
                 <Button
                   onClick={() => handleTabChange('nutrition')}
-                  className="on-color mt-3 bg-orange-600 hover:bg-orange-700"
+                  className="on-color mt-3 bg-orange-700 hover:bg-orange-800"
                 >
                   Look it up in the Tracker
                 </Button>
@@ -2702,7 +2702,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
         />
         {/* Daily Header */}
         <div className="flex space-x-4 mb-6">
-          <div className="bg-orange-700 text-white font-semibold px-6 py-3 rounded-xl shadow-lg border border-orange-400/50 flex items-center" data-testid="text-current-date">
+          <div className="on-color bg-orange-700 text-white font-semibold px-6 py-3 rounded-xl shadow-lg border border-orange-400/50 flex items-center" data-testid="text-current-date">
             <Calendar className="w-4 h-4 mr-2" />
             {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
           </div>
@@ -2728,7 +2728,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
                 <p className="text-sm text-gray-700 mb-4">Use the nutrition calculator to start tracking your meals</p>
                 <Button
                   onClick={() => handleTabChange('nutrition')}
-                  className="bg-orange-700 hover:bg-orange-800 text-white"
+                  className="on-color bg-orange-700 hover:bg-orange-800"
                 >
                   Log Food
                 </Button>
@@ -2925,7 +2925,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
                       Jump to a tool, or start the guided tour. It highlights calories, water, barcode scan, the calculator, fast food, fasting, and your journal.
                     </p>
                     <Button
-                      className="w-full bg-amber-700 text-white hover:bg-amber-800"
+                      className="on-color w-full bg-amber-700 hover:bg-amber-800"
                       onClick={() => startTour()}
                       data-testid="tour-launch-button"
                     >

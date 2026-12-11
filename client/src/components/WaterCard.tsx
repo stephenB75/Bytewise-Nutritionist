@@ -565,12 +565,12 @@ export const WaterCard = React.memo(function WaterCard({
                               : ''
                         } ${
                           glassesOnDay >= DAILY_GOAL
-                            ? 'bg-gradient-to-br from-cyan-400 to-blue-500 text-white'
+                            ? 'on-color bg-gradient-to-br from-cyan-700 to-blue-700'
                             : glassesOnDay > 0
                               ? 'bg-cyan-200 text-gray-800'
                               : cell.isToday
                                 ? 'bg-cyan-50 text-cyan-900'
-                                : 'bg-gray-100 text-gray-400'
+                                : 'bg-gray-100 text-gray-600'
                         }`}
                         title={`${cell.dateStr}: ${glassesOnDay * OZ_PER_GLASS} oz`}
                         data-testid={`water-day-${cell.dateStr}`}

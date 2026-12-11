@@ -23,8 +23,8 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   item('zaxbys-fingerz-5', 'Chicken Fingerz (5 pc)', "Zaxby's", 'dinner', '5 fingers', 600, 52, 30, 30, 1640, ['tenders', 'strips']),
   item('zaxbys-big-zax-snak', 'Big Zax Snak Meal (fingerz, fries, toast, sauce)', "Zaxby's", 'dinner', '1 meal', 1170, 50, 108, 60, 2780, ['tenders', 'combo']),
   item('zaxbys-kickin-chicken-sandwich', "Kickin' Chicken Sandwich", "Zaxby's", 'sandwiches', '1 sandwich', 690, 35, 62, 33, 2090),
-  item('zaxbys-wings-5', 'Traditional Wings, Buffalo (5)', "Zaxby's", 'dinner', '5 wings', 410, 34, 3, 29, 1820),
-  item('zaxbys-crinkle-fries', 'Crinkle Fries (regular)', "Zaxby's", 'snacks', 'regular', 410, 5, 55, 19, 740, ['french fries']),
+  item('zaxbys-wings-5', 'Traditional Wings, Buffalo (5)', "Zaxby's", 'dinner', '5 wings', 540, 40, 3, 41, 535),
+  item('zaxbys-crinkle-fries', 'Crinkle Fries (regular)', "Zaxby's", 'snacks', 'regular', 360, 6, 48, 16, 490, ['french fries']),
   item('zaxbys-zax-sauce', 'Zax Sauce', "Zaxby's", 'snacks', '1 cup (1.5 oz)', 170, 0, 6, 16, 300, ['dip']),
 
   // Church's Texas Chicken
@@ -242,7 +242,7 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   item('pizzahut-buffalo-wings-4', 'Bone-In Wings, Buffalo Medium (4)', 'Pizza Hut', 'dinner', '4 wings', 320, 28, 2, 22, 1280),
   item('little-caesars-deep-dish-slice', 'Detroit-Style Deep Dish Pepperoni', 'Little Caesars', 'dinner', '1 slice', 370, 16, 32, 20, 650, ['pizza']),
   item('little-caesars-wings-8', 'Caesar Wings, Oven Roasted (8)', 'Little Caesars', 'dinner', '8 wings', 560, 48, 2, 40, 1520),
-  item('wingstop-lemon-pepper-6', 'Classic Wings, Lemon Pepper (6)', 'Wingstop', 'dinner', '6 wings', 660, 48, 0, 51, 1230),
+  item('wingstop-lemon-pepper-6', 'Classic Wings, Lemon Pepper (6)', 'Wingstop', 'dinner', '6 wings', 540, 45, 3, 39, 606),
   item('wingstop-chicken-sandwich', 'Chicken Sandwich (Original Hot)', 'Wingstop', 'sandwiches', '1 sandwich', 690, 34, 60, 35, 2100),
   item('wingstop-ranch', 'Ranch Dip', 'Wingstop', 'snacks', '1 cup (3.25 oz)', 310, 1, 3, 33, 500, ['dip']),
 
@@ -260,7 +260,7 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   item('bojangles-dirty-rice', 'Dirty Rice (individual)', 'Bojangles', 'snacks', 'individual', 170, 5, 26, 5, 590),
   item('bojangles-cajun-pintos', 'Cajun Pintos (individual)', 'Bojangles', 'snacks', 'individual', 110, 6, 18, 0.5, 520, ['beans']),
   item('panera-mac-cheese', 'Mac & Cheese (large)', 'Panera Bread', 'dinner', 'large', 960, 38, 76, 56, 2300),
-  item('panera-frontega', 'Frontega Chicken Sandwich (whole)', 'Panera Bread', 'sandwiches', 'whole', 830, 46, 76, 38, 2010, ['panini']),
+  item('panera-frontega', 'Frontega Chicken Panini (whole)', 'Panera Bread', 'sandwiches', 'whole', 730, 39, 79, 29, 2110, ['panini']),
   item('panera-bacon-turkey-bravo', 'Bacon Turkey Bravo (whole)', 'Panera Bread', 'sandwiches', 'whole', 950, 53, 106, 35, 3050),
   item('panera-caesar-chicken', 'Caesar Salad with Chicken (whole)', 'Panera Bread', 'lunch', 'whole', 470, 39, 22, 26, 860, ['salad']),
   item('panera-fuji-apple-chicken', 'Fuji Apple Salad with Chicken (whole)', 'Panera Bread', 'lunch', 'whole', 570, 34, 32, 35, 670, ['salad']),
@@ -270,19 +270,19 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   item('jimmy-johns-9-italian-night-club', '#9 Italian Night Club (8")', "Jimmy John's", 'sandwiches', '8-inch sub', 880, 38, 55, 56, 2300, ['sub']),
   item('jimmy-johns-12-beach-club', '#12 Beach Club (8")', "Jimmy John's", 'sandwiches', '8-inch sub', 710, 36, 52, 40, 1500, ['sub', 'turkey']),
   item('culvers-vanilla-custard', 'Fresh Frozen Custard, Vanilla (1 scoop)', "Culver's", 'snacks', '1 scoop dish', 340, 6, 31, 20, 160, ['dessert', 'ice cream']),
-  item('culvers-chicken-tenders-4', 'Chicken Tenders (4 pc)', "Culver's", 'dinner', '4 tenders', 480, 39, 30, 22, 1440),
+  item('culvers-chicken-tenders-4', 'Chicken Tenders (4 pc)', "Culver's", 'dinner', '4 tenders', 540, 40, 42, 24, 1840),
   item('dq-reeses-blizzard-medium', "Reese's Peanut Butter Cup Blizzard (medium)", 'Dairy Queen', 'snacks', 'medium', 790, 18, 99, 34, 470, ['dessert', 'ice cream']),
   item('dq-original-cheeseburger', 'Original Cheeseburger', 'Dairy Queen', 'sandwiches', '1 burger', 400, 22, 34, 19, 920, ['burger']),
   item('shake-shack-chocolate-shake', 'Chocolate Shake', 'Shake Shack', 'snacks', '1 shake', 750, 16, 79, 41, 470, ['dessert', 'drink']),
   item('shake-shack-cheese-fries', 'Cheese Fries', 'Shake Shack', 'snacks', '1 order', 710, 12, 64, 45, 1150),
   item('sonic-cherry-limeade', 'Cherry Limeade (medium)', 'Sonic', 'snacks', 'medium', 260, 0, 70, 0, 50, ['drink']),
-  item('sonic-oreo-blast', 'Oreo Sonic Blast (medium)', 'Sonic', 'snacks', 'medium', 950, 15, 117, 46, 560, ['dessert', 'ice cream']),
+  item('sonic-oreo-blast', 'Oreo Sonic Blast (medium)', 'Sonic', 'snacks', 'medium', 860, 13, 103, 44, 620, ['dessert', 'ice cream']),
   item('whataburger-fries-medium', 'French Fries (medium)', 'Whataburger', 'snacks', 'medium', 420, 5, 52, 21, 270),
   item('whataburger-whatachickn', "Whatachick'n Sandwich", 'Whataburger', 'sandwiches', '1 sandwich', 580, 30, 61, 24, 1400),
-  item('whataburger-honey-bbq-strip', 'Honey BBQ Chicken Strip Sandwich', 'Whataburger', 'sandwiches', '1 sandwich', 1050, 46, 101, 50, 2590),
+  item('whataburger-honey-bbq-strip', 'Honey BBQ Chicken Strip Sandwich', 'Whataburger', 'sandwiches', '1 sandwich', 910, 38, 87, 42, 2430),
   item('whataburger-breakfast-on-bun', 'Breakfast on a Bun (sausage)', 'Whataburger', 'breakfast', '1 sandwich', 550, 22, 32, 37, 1040),
   item('jitb-curly-fries-medium', 'Seasoned Curly Fries (medium)', 'Jack in the Box', 'snacks', 'medium', 410, 6, 47, 23, 1140),
-  item('jitb-ultimate-cheeseburger', 'Ultimate Cheeseburger', 'Jack in the Box', 'sandwiches', '1 burger', 930, 50, 47, 60, 1690, ['burger']),
+  item('jitb-ultimate-cheeseburger', 'Ultimate Cheeseburger', 'Jack in the Box', 'sandwiches', '1 burger', 820, 50, 44, 49, 1780, ['burger']),
   item('canes-sauce', "Cane's Sauce", "Raising Cane's", 'snacks', '1 cup', 190, 0, 4, 19, 360, ['dip']),
   item('canes-caniac-combo', 'The Caniac Combo (6 fingers, fries, 2 toast, slaw, 2 sauces)', "Raising Cane's", 'dinner', '1 combo', 1880, 84, 167, 96, 3340),
   item('sbux-latte-grande', 'Caffè Latte (grande, 2% milk)', 'Starbucks', 'breakfast', '16 oz', 190, 13, 19, 7, 170, ['coffee', 'drink']),
@@ -295,17 +295,17 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   // IHOP
   item('ihop-buttermilk-pancakes-3', 'Original Buttermilk Pancakes (3)', 'IHOP', 'breakfast', '3 pancakes', 430, 12, 64, 14, 980, ['pancakes']),
   item('ihop-belgian-waffle', 'Belgian Waffle', 'IHOP', 'breakfast', '1 waffle', 590, 10, 72, 28, 780, ['waffle']),
-  item('ihop-chicken-and-waffles', 'Chicken & Waffles', 'IHOP', 'breakfast', '1 platter', 1160, 37, 85, 71, 2140, ['waffle', 'fried chicken']),
+  item('ihop-chicken-and-waffles', 'Chicken & Waffles', 'IHOP', 'breakfast', '1 platter', 1050, 45, 101, 52, 1980, ['waffle', 'fried chicken']),
   item('ihop-breakfast-sandwich', 'Bacon, Egg & Cheese Breakfast Sandwich', 'IHOP', 'breakfast', '1 sandwich', 540, 24, 38, 32, 1280),
   item('ihop-hash-browns', 'Hash Browns', 'IHOP', 'breakfast', '1 order', 220, 3, 24, 13, 430),
   item('ihop-big-steak-omelette', 'Big Steak Omelette', 'IHOP', 'breakfast', '1 omelette', 1060, 58, 22, 82, 2180),
 
   // Denny's
   item('dennys-grand-slam', 'Original Grand Slam', "Denny's", 'breakfast', '1 platter', 880, 46, 56, 51, 2160, ['eggs', 'pancakes']),
-  item('dennys-moons-over-my-hammy', 'Moons Over My Hammy', "Denny's", 'breakfast', '1 sandwich', 1170, 57, 70, 70, 2890),
+  item('dennys-moons-over-my-hammy', 'Moons Over My Hammy', "Denny's", 'breakfast', '1 sandwich', 950, 44, 57, 60, 2560),
   item('dennys-super-bird', 'Super Bird', "Denny's", 'sandwiches', '1 sandwich', 640, 41, 48, 32, 1860, ['turkey']),
   item('dennys-pancake-puppies-5', 'Pancake Puppies (5)', "Denny's", 'snacks', '5 pieces', 380, 6, 54, 16, 430, ['dessert']),
-  item('dennys-fit-slam', 'Fit Slam', "Denny's", 'breakfast', '1 platter', 390, 32, 31, 15, 980),
+  item('dennys-fit-slam', 'Fit Slam', "Denny's", 'breakfast', '1 platter', 430, 27, 56, 12, 860),
 
   // Waffle House
   item('waffle-house-classic-waffle', 'Classic Waffle', 'Waffle House', 'breakfast', '1 waffle', 410, 8, 48, 22, 690, ['waffle']),
@@ -318,7 +318,7 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
   // Olive Garden — current US nutrition PDF (dinner unless noted)
   item('olive-garden-breadstick', 'Breadstick', 'Olive Garden', 'snacks', '1 stick', 140, 4, 25, 2.5, 460),
   item('olive-garden-house-salad', 'House Salad with Signature Italian Dressing', 'Olive Garden', 'lunch', '1 salad', 150, 3, 13, 10, 770, ['salad']),
-  item('olive-garden-fettuccine-alfredo', 'Fettuccine Alfredo', 'Olive Garden', 'dinner', '1 entrée', 1310, 30, 95, 90, 1210, ['pasta']),
+  item('olive-garden-fettuccine-alfredo', 'Fettuccine Alfredo', 'Olive Garden', 'dinner', '1 entrée', 1010, 30, 97, 56, 850, ['pasta']),
   item('olive-garden-chicken-alfredo', 'Chicken Alfredo (with grilled chicken)', 'Olive Garden', 'dinner', '1 entrée', 1570, 81, 96, 95, 2290, ['pasta']),
   item('olive-garden-lasagna', 'Lasagna Classico', 'Olive Garden', 'dinner', '1 entrée', 940, 54, 61, 55, 2260, ['pasta']),
   item('olive-garden-chicken-parm', 'Chicken Parmigiana', 'Olive Garden', 'dinner', '1 entrée', 1020, 64, 80, 51, 3300),
@@ -326,18 +326,18 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
 
   // Chili's
   item('chilis-classic-bacon-burger', 'Classic Bacon Burger', "Chili's", 'sandwiches', '1 burger', 1410, 64, 55, 104, 2210, ['burger']),
-  item('chilis-baby-back-ribs-full', 'Original Baby Back Ribs (full rack)', "Chili's", 'dinner', 'full rack', 1610, 107, 46, 109, 4130, ['ribs']),
-  item('chilis-chicken-crispers', 'Crispy Chicken Crispers', "Chili's", 'dinner', '1 order', 1130, 52, 76, 68, 2680, ['tenders']),
+  item('chilis-baby-back-ribs-full', 'Original Baby Back Ribs (full rack)', "Chili's", 'dinner', 'full rack', 1430, 98, 21, 106, 1910, ['ribs']),
+  item('chilis-chicken-crispers', 'Crispy Chicken Crispers', "Chili's", 'dinner', '1 order', 1380, 55, 130, 72, 3070, ['tenders']),
   item('chilis-southwestern-eggrolls', 'Southwestern Eggrolls', "Chili's", 'snacks', '1 order', 800, 26, 78, 42, 1860),
   item('chilis-quesadilla-explosion', 'Quesadilla Explosion Salad', "Chili's", 'lunch', '1 salad', 1270, 63, 64, 87, 2230, ['salad']),
   item('chilis-molten-cake', 'Molten Chocolate Cake', "Chili's", 'snacks', '1 cake', 1160, 12, 145, 61, 530, ['dessert']),
 
   // Applebee's
   item('applebees-neighborhood-nachos', 'Neighborhood Nachos with Chicken', "Applebee's", 'dinner', '1 order', 1450, 72, 104, 82, 3320, ['nachos']),
-  item('applebees-bourbon-street', 'Bourbon Street Chicken & Shrimp', "Applebee's", 'dinner', '1 entrée', 620, 45, 48, 27, 2320),
+  item('applebees-bourbon-street', 'Bourbon Street Chicken & Shrimp', "Applebee's", 'dinner', '1 entrée', 780, 55, 48, 43, 2580),
   item('applebees-boneless-wings-8', 'Boneless Wings (8, classic buffalo)', "Applebee's", 'dinner', '8 wings', 620, 36, 38, 34, 2480, ['chicken wings']),
   item('applebees-classic-combo', 'Classic Combo (ribs & chicken tenders)', "Applebee's", 'dinner', '1 combo', 1390, 70, 86, 82, 3480),
-  item('applebees-brew-pub-pretzels', 'Brew Pub Pretzels & Beer Cheese Dip', "Applebee's", 'snacks', '1 order', 1090, 32, 109, 58, 3010),
+  item('applebees-brew-pub-pretzels', 'Brew Pub Pretzels & Beer Cheese Dip', "Applebee's", 'snacks', '1 order', 1200, 38, 154, 47, 4460),
 
   // The Cheesecake Factory
   item('cheesecake-factory-original', 'Original Cheesecake (slice)', 'The Cheesecake Factory', 'snacks', '1 slice', 830, 13, 66, 57, 560, ['dessert']),
@@ -525,9 +525,9 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
 
   // IHOP
   item('ihop-2x2x2', '2x2x2 (eggs, bacon, pancakes)', 'IHOP', 'breakfast', '1 platter', 700, 32, 48, 42, 1680, ['pancakes']),
-  item('ihop-french-toast', 'French Toast (2 slices)', 'IHOP', 'breakfast', '2 slices', 590, 16, 68, 26, 720),
+  item('ihop-french-toast', 'Original French Toast', 'IHOP', 'breakfast', '1 order', 740, 20, 84, 36, 830),
   item('ihop-country-fried-steak', 'Country Fried Steak & Eggs', 'IHOP', 'breakfast', '1 platter', 1290, 48, 72, 86, 2860),
-  item('ihop-chocolate-chip-pancakes', 'Chocolate Chip Pancakes (3)', 'IHOP', 'breakfast', '3 pancakes', 610, 13, 88, 22, 1180, ['pancakes']),
+  item('ihop-chocolate-chip-pancakes', 'Chocolate Chip Pancakes (3)', 'IHOP', 'breakfast', '3 pancakes', 550, 14, 87, 17, 1500, ['pancakes']),
 
   // Olive Garden
   item('olive-garden-tour-of-italy', 'Tour of Italy', 'Olive Garden', 'dinner', '1 entrée', 1550, 72, 99, 97, 3220, ['pasta']),
@@ -538,9 +538,9 @@ export const MORE_FAST_FOOD_ITEMS: FastFoodItem[] = [
 
   // Chili's
   item('chilis-chicken-fajitas', 'Chicken Fajitas (with tortillas)', "Chili's", 'dinner', '1 sizzle', 1070, 62, 86, 50, 2860),
-  item('chilis-honey-chipotle-crispers', 'Honey-Chipotle Chicken Crispers', "Chili's", 'dinner', '1 order', 1510, 58, 142, 76, 3480, ['tenders']),
+  item('chilis-honey-chipotle-crispers', 'Honey-Chipotle Chicken Crispers', "Chili's", 'dinner', '1 order', 1830, 56, 203, 90, 4380, ['tenders']),
   item('chilis-classic-cheeseburger', 'Classic Cheeseburger', "Chili's", 'sandwiches', '1 burger', 1210, 56, 52, 88, 1860, ['burger']),
-  item('chilis-cajun-pasta', 'Cajun Chicken Pasta', "Chili's", 'dinner', '1 entrée', 1420, 68, 98, 82, 3120, ['pasta']),
+  item('chilis-cajun-pasta', 'Cajun Pasta with Grilled Chicken', "Chili's", 'dinner', '1 entrée', 1180, 66, 110, 53, 3470, ['pasta']),
 
   // Pollo Tropical extras
   item('pollo-tropical-yellow-rice', 'Yellow Rice (regular)', 'Pollo Tropical', 'snacks', 'regular side', 350, 7, 68, 6, 780, ['tropical pollo']),

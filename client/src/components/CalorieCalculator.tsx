@@ -539,7 +539,7 @@ function CalorieCalculator({
           <Button 
             type="submit" 
             disabled={calculateCalories.isPending || !ingredient.trim() || !measurement.trim()}
-            className="w-full"
+            className="on-color w-full"
           >
             {calculateCalories.isPending ? (
               <>
@@ -597,7 +597,7 @@ function CalorieCalculator({
                   <Button
                     size="sm"
                     onClick={() => logToWeeklyTracker(analysis)}
-                    className="w-full bg-orange-700 hover:bg-orange-800 text-white"
+                    className="on-color w-full bg-orange-700 hover:bg-orange-800"
                   >
                     <Plus className="w-3 h-3 mr-1" />
                     Log to Weekly Tracker
@@ -903,7 +903,7 @@ function CalorieCalculator({
           <Button 
             type="submit" 
             disabled={calculateCalories.isPending || !ingredient.trim() || !measurement.trim()}
-            className="w-full text-lg py-6 disabled:opacity-75"
+            className="on-color w-full text-lg py-6 disabled:opacity-75"
           >
             {calculateCalories.isPending ? (
               <>
@@ -947,7 +947,7 @@ function CalorieCalculator({
                     <h4 className="font-bold text-gray-900 text-lg">{analysis.ingredient}</h4>
                     <p className="text-gray-600 text-sm">{analysis.measurement}</p>
                   </div>
-                  <div className="shrink-0 rounded-lg bg-orange-600 px-3 py-2 text-right">
+                  <div className="on-color shrink-0 rounded-lg bg-orange-700 px-3 py-2 text-right">
                     <p className="flex items-center justify-end gap-1 text-lg font-semibold text-white whitespace-nowrap">
                       <Flame className="w-4 h-4 shrink-0" />
                       {analysis.estimatedCalories} cal
@@ -1096,7 +1096,7 @@ function CalorieCalculator({
                   {onAddToMeal && (
                     <Button
                       onClick={() => onAddToMeal(analysis)}
-                      className="w-full bg-green-700 hover:bg-green-800 text-white shadow-lg hover:shadow-xl transition-all duration-200"
+                      className="on-color w-full bg-green-700 hover:bg-green-800 shadow-lg hover:shadow-xl transition-all duration-200"
                     >
                       <CheckCircle className="w-4 h-4 mr-2" />
                       Add to Current Meal
@@ -1104,7 +1104,7 @@ function CalorieCalculator({
                   )}
                   <Button
                     onClick={() => logToWeeklyTracker(analysis)}
-                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                    className="on-color w-full bg-gradient-to-r from-purple-700 to-blue-700 hover:from-purple-800 hover:to-blue-800 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
                   >
                     <Calendar className="w-5 h-5 mr-2" />
                     Log to Weekly Tracker

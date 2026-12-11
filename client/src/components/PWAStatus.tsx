@@ -145,7 +145,7 @@ export function PWAStatus() {
           <Button
             onClick={handleInstall}
             size="sm"
-            className=""
+            className="on-color"
           >
             <Download className="w-4 h-4 mr-1" />
             Install App

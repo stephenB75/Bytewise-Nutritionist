@@ -44,7 +44,10 @@ const RECIPES: Array<[RegExp, DishRecipe]> = [
   [/\bquesadillas?\b/, { dish: 'Quesadilla', ingredients: 'flour tortilla (enriched flour, vegetable shortening, mono and diglycerides, dough conditioners), monterey jack cheese, chicken, peppers' }],
   [/\benchiladas?\b/, { dish: 'Enchiladas', ingredients: 'corn tortillas, chicken, enchilada sauce, cheese, onion' }],
   [/\bnachos\b/, { dish: 'Nachos', ingredients: 'tortilla chips, cheese sauce (milk, vegetable oil, sodium phosphate, modified food starch), ground beef, jalapeno, sour cream' }],
-  [/\bfajitas?\b/, { dish: 'Fajitas', ingredients: 'chicken or steak, bell pepper, onion, flour tortillas, lime, vegetable oil, salt' }],
+  [/\bchicken fajitas?\b/, { dish: 'Chicken fajitas', ingredients: 'chicken, bell pepper, onion, flour tortillas, lime, vegetable oil, salt' }],
+  [/\bfajitas?\b(?! veggies| vegetables)/, { dish: 'Fajitas', ingredients: 'chicken or steak, bell pepper, onion, flour tortillas, lime, vegetable oil, salt' }],
+  [/\b(fish|shrimp|baja) tacos?\b/, { dish: 'Fish tacos', ingredients: 'corn tortillas, battered or grilled fish, cabbage slaw, crema (sour cream, mayonnaise, lime), pico de gallo' }],
+  [/\b(chicken|pollo) tacos?\b/, { dish: 'Chicken tacos', ingredients: 'corn tortillas, seasoned chicken, onion, cilantro, salsa, lime' }],
   [/\btacos?\b/, { dish: 'Tacos', ingredients: 'corn tortillas, ground beef, taco seasoning (chili powder, maltodextrin, corn starch, salt), cheddar cheese, lettuce, tomato' }],
 
   // Italian / American

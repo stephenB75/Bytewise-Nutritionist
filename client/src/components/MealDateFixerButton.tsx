@@ -98,7 +98,7 @@ export function MealDateFixerButton({ compact = false, className = '' }: MealDat
             onClick={handleFix}
             variant="default"
             size="sm"
-            className="w-full bg-orange-600 hover:bg-orange-700"
+            className="on-color w-full bg-orange-700 hover:bg-orange-800"
           >
             <CheckCircle className="w-4 h-4 mr-2" />
             Fix {mismatches.length} Date{mismatches.length !== 1 ? 's' : ''}
@@ -150,7 +150,7 @@ export function MealDateFixerButton({ compact = false, className = '' }: MealDat
           {hasChecked && mismatches.length > 0 && (
             <Button
               onClick={handleFix}
-              className="flex-1 bg-orange-600 hover:bg-orange-700"
+              className="on-color flex-1 bg-orange-700 hover:bg-orange-800"
             >
               <CheckCircle className="w-4 h-4 mr-2" />
               Fix Issues
