@@ -146,6 +146,19 @@ function formatClock(hours: number | null, short = false): string {
   return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
 }
 
+/** Start/end columns: px, not rem, because the root font size shrinks rem; "12:30 PM" needs ~54px at text-xs. */
+const TIME_COLUMNS = 'grid grid-cols-[46px_46px] min-[360px]:grid-cols-[60px_60px] gap-x-1.5';
+
+/** "8:30 PM", or "8:30p" on screens too narrow for the start and end columns plus the chart. */
+function ClockTime({ hours }: { hours: number | null }) {
+  return (
+    <span>
+      <span className="min-[360px]:hidden">{formatClock(hours, true)}</span>
+      <span className="hidden min-[360px]:inline">{formatClock(hours)}</span>
+    </span>
+  );
+}
+
 function formatHourTick(hours: number): string {
   const h = ((Math.round(hours) % 24) + 24) % 24;
   if (h === 0) return '12am';
@@ -505,7 +518,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
               const barColor = (outcome: FastingOutcome | null) =>
                 outcome === 'completed' ? COMPLETED_COLOR : outcome === 'ended-early' ? EARLY_COLOR : undefined;
               return (
-                <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_7.5rem] items-center gap-x-2 gap-y-2">
+                <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2">
                   <span />
                   <div className="relative h-4" aria-hidden>
                     {timeAxis.labels.map((t) => (
@@ -518,7 +531,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
                       </span>
                     ))}
                   </div>
-                  <div className="grid grid-cols-2 gap-x-2 text-right text-[11px] font-semibold text-gray-800">
+                  <div className={`${TIME_COLUMNS} text-right text-[11px] font-semibold text-gray-800`}>
                     <span>Start</span>
                     <span>End</span>
                   </div>
@@ -547,12 +560,12 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
                       </div>
                       {p.from != null ? (
                         <div className="leading-snug">
-                          <div className="grid grid-cols-2 gap-x-2 text-right text-xs font-semibold tabular-nums text-gray-900 whitespace-nowrap">
-                            <span>{formatClock(p.startClock)}</span>
+                          <div className={`${TIME_COLUMNS} text-right text-xs font-semibold tabular-nums text-gray-900 whitespace-nowrap`}>
+                            <ClockTime hours={p.startClock} />
                             {p.outcome === 'not-ended' ? (
                               <span className="text-amber-800">No end</span>
                             ) : (
-                              <span>{formatClock(p.endClock)}</span>
+                              <ClockTime hours={p.endClock} />
                             )}
                           </div>
                           {p.outcome !== 'not-ended' && (

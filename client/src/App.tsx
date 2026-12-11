@@ -225,6 +225,7 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
             <p style={{ marginBottom: 16 }}>{this.state.error.message || 'Something went wrong while starting.'}</p>
             <button
               type="button"
+              className="on-color"
               onClick={() => window.location.reload()}
               style={{ background: '#111827', color: '#fff', border: 0, borderRadius: 8, padding: '10px 16px' }}
             >
