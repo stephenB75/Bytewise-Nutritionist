@@ -223,6 +223,7 @@ class AppErrorBoundary extends Component<{ children: React.ReactNode }, { error:
           <div>
             <h1 style={{ fontSize: 22, marginBottom: 8 }}>Bytewise couldn’t open</h1>
             <p style={{ marginBottom: 16 }}>{this.state.error.message || 'Something went wrong while starting.'}</p>
+            {/* index.css forces button text dark with !important, which beats the inline color; on-color (index.css) restores white. */}
             <button
               type="button"
               className="on-color"
