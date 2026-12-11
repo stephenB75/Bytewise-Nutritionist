@@ -437,11 +437,11 @@ const FastingTracker = React.memo(function FastingTracker() {
               if (session.id) endFastOnServer(session.id, goalReachedAt);
               toast({
                 title: 'Fast completed while you were away',
-                description: `Your ${planName || ''} fast ended on schedule at ${goalReachedAt.toLocaleString([], {
+                description: `Your ${planName ? `${planName} ` : ''}fast ended on schedule at ${goalReachedAt.toLocaleString([], {
                   weekday: 'short',
                   hour: 'numeric',
                   minute: '2-digit',
-                })} and was saved to your history.`.replace(/\s+/g, ' '),
+                })} and was saved to your history.`,
                 duration: 6000,
               });
             }
