@@ -42,6 +42,8 @@ const menuNameWords = (name: string) => normalizeWords(name.replace(/\([^)]*\)/g
 const FILLER_WORDS = new Set(['a', 'an', 'the', 'and', 'with', 'of', 'from', 'at', 'my', 'some', 'order']);
 // People say "McNuggets" or "Wendy's nuggets", not "Chicken McNuggets".
 const OPTIONAL_MENU_WORDS = new Set(['chicken', 'classic', 'original', 'signature']);
+/** Item-type nouns people drop when the rest of the name is distinctive ("spicy deluxe", "boston kreme"). */
+const DROPPABLE_TYPE_WORDS = new Set(['sandwich', 'donut', 'doughnut', 'burger', 'sub', 'wrap', 'bowl']);
 
 /**
  * Trademark-style item words that name one chain on their own ("McGriddle", "Frosty", "Blizzard").
@@ -132,7 +134,8 @@ function findFastFoodItem(query: string, measurement = ''): FastFoodItem | null 
     const restaurantNamed = explicitlyNamed || signatureHit;
     if (signature && !explicitlyNamed && !signatureHit) continue;
     const requiredWords = nameWords.filter(word => !OPTIONAL_MENU_WORDS.has(word));
-    const contentWords = requiredWords.length ? requiredWords : nameWords;
+    const withoutType = requiredWords.filter((word) => !DROPPABLE_TYPE_WORDS.has(word));
+    const contentWords = withoutType.length >= 2 ? withoutType : requiredWords.length ? requiredWords : nameWords;
     const nameHit = hasAll(contentWords);
     const keywordHit = keywordWords.some((word) => queryWords.some((q) => menuWordsMatch(q, word)));
     const shortNameHit = contentWords.some((word) => queryWords.some((q) => menuWordsMatch(q, word)));
@@ -175,9 +178,10 @@ function findFastFoodItem(query: string, measurement = ''): FastFoodItem | null 
     || signatureWords.has(best.item.restaurant)
     || normalizeWords(query).join(' ').includes(normalizeWords(best.item.restaurant).join(' '));
   if (!restaurantNamed) {
-    const bestName = menuNameWords(best.item.name).join(' ');
+    const coreName = (name: string) => menuNameWords(name).filter((word) => !OPTIONAL_MENU_WORDS.has(word)).join(' ');
+    const bestName = coreName(best.item.name);
     const chains = new Set(
-      FAST_FOOD_ITEMS.filter(item => menuNameWords(item.name).join(' ') === bestName).map(item => item.restaurant),
+      FAST_FOOD_ITEMS.filter(item => coreName(item.name) === bestName).map(item => item.restaurant),
     );
     if (chains.size > 1) return null;
     // Everyday foods ("mashed potatoes", "pinto beans") use the general food data unless a chain is named.

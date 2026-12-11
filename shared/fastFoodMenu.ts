@@ -600,6 +600,7 @@ const SEARCH_ALIASES: Record<string, string> = {
   wendys: "wendy's",
   dunkin: 'dunkin',
   canes: 'raising canes',
+  panda: 'panda express',
   raisingcanes: 'raising canes',
   skyline: 'skyline chili',
   tgif: "tgi friday's",

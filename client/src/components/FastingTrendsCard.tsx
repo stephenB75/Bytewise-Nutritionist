@@ -148,9 +148,9 @@ function formatClock(hours: number | null, short = false): string {
 
 function formatHourTick(hours: number): string {
   const h = ((Math.round(hours) % 24) + 24) % 24;
-  if (h === 0) return '12 AM';
+  if (h === 0) return '12am';
   if (h === 12) return 'Noon';
-  return `${h % 12} ${h < 12 ? 'AM' : 'PM'}`;
+  return `${h % 12}${h < 12 ? 'am' : 'pm'}`;
 }
 
 /**
@@ -505,7 +505,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
               const barColor = (outcome: FastingOutcome | null) =>
                 outcome === 'completed' ? COMPLETED_COLOR : outcome === 'ended-early' ? EARLY_COLOR : undefined;
               return (
-                <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_5.5rem] items-center gap-x-2 gap-y-1.5">
+                <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_7.5rem] items-center gap-x-2 gap-y-2">
                   <span />
                   <div className="relative h-4" aria-hidden>
                     {timeAxis.labels.map((t) => (
@@ -518,7 +518,10 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
                       </span>
                     ))}
                   </div>
-                  <span className="text-right text-[10px] font-medium text-gray-700">Start – End</span>
+                  <div className="grid grid-cols-2 gap-x-2 text-right text-[11px] font-semibold text-gray-800">
+                    <span>Start</span>
+                    <span>End</span>
+                  </div>
                   {rows.map((p) => (
                     <div key={p.key} className="contents" data-testid="fasting-time-row">
                       <span className="text-[11px] font-semibold text-gray-800">{p.label}</span>
@@ -543,16 +546,21 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
                         )}
                       </div>
                       {p.from != null ? (
-                        <div className="text-right leading-tight">
-                          <div className="text-[11px] font-semibold tabular-nums text-gray-900 whitespace-nowrap">
-                            {formatClock(p.startClock, true)} – {p.outcome === 'not-ended' ? '?' : formatClock(p.endClock, true)}
+                        <div className="leading-snug">
+                          <div className="grid grid-cols-2 gap-x-2 text-right text-xs font-semibold tabular-nums text-gray-900 whitespace-nowrap">
+                            <span>{formatClock(p.startClock)}</span>
+                            {p.outcome === 'not-ended' ? (
+                              <span className="text-amber-800">No end</span>
+                            ) : (
+                              <span>{formatClock(p.endClock)}</span>
+                            )}
                           </div>
-                          <div className="text-[10px] text-gray-700">
-                            {p.outcome === 'not-ended' ? 'No end' : formatHours(p.hours)}
-                          </div>
+                          {p.outcome !== 'not-ended' && (
+                            <div className="text-right text-[11px] font-medium text-gray-700">{formatHours(p.hours)} fast</div>
+                          )}
                         </div>
                       ) : (
-                        <span className="text-right text-[11px] text-gray-500">No fast</span>
+                        <span className="text-right text-xs text-gray-700">No fast</span>
                       )}
                     </div>
                   ))}
