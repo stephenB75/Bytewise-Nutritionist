@@ -807,7 +807,7 @@ function CalorieCalculator({
                   try {
                     await logMeal({
                       name: mealData.name,
-                      date: mealData.timestamp,
+                      date: mealData.date,
                       mealType: mealData.mealType,
                       totalCalories: mealData.calories,
                       totalProtein: mealData.protein,
