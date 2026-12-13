@@ -354,10 +354,10 @@ function CalorieCalculator({
         console.log('Setting portion warning from API:', data.portionInfo);
         // Don't reset form immediately if there's a warning to show
         setEditingIndex(null);
-        setRecentAnalyses(prev => [data, ...prev.slice(0, 3)]);
+        setRecentAnalyses(prev => [{ ...data, mealType: getMealTypeByTime() }, ...prev.slice(0, 3)]);
       } else {
         setEditingIndex(null);
-        setRecentAnalyses(prev => [data, ...prev.slice(0, 3)]);
+        setRecentAnalyses(prev => [{ ...data, mealType: getMealTypeByTime() }, ...prev.slice(0, 3)]);
         resetForm();
       }
       
