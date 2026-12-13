@@ -42,6 +42,7 @@ const REGION_GROUP: Record<UsFoodRegion, UsFoodRegion[]> = {
  */
 export const REGIONAL_RESTAURANTS: Record<string, UsFoodRegion[]> = {
   'Pollo Tropical': ['florida', 'southeast'],
+  honeygrow: ['northeast', 'southeast'],
   'La Granja': ['florida'],
   Hawkers: ['florida', 'southeast'],
   Bolay: ['florida'],
@@ -909,6 +910,7 @@ export const CUISINE_LABELS: Record<FoodCuisine, string> = {
 
 export const ASIAN_RESTAURANTS = [
   'Panda Express',
+  'honeygrow',
   "P.F. Chang's",
   'Pei Wei',
   'Manchu Wok',

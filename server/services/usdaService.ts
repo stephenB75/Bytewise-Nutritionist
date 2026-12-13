@@ -159,11 +159,14 @@ function findFastFoodItem(query: string, measurement = ''): FastFoodItem | null 
     const sizeNamed = sizeWords.length > 0
       && sizeWords.every(word => [...queryWords, ...amountWords].some(q => menuWordsMatch(q, word)));
     const explained = [...nameWords, ...restaurantWords, ...sizeWords, ...keywordWords].map(stem);
-    const unexplained = queryWords.filter(
+    const unexplainedWords = queryWords.filter(
       word => !explained.some((e) => e === stem(word) || menuWordsMatch(word, e)) && !FILLER_WORDS.has(word) && !/^\d+$/.test(word),
-    ).length;
+    );
+    const unexplained = unexplainedWords.length;
     // One extra word ("big mac burger") is fine; more ("big mac sauce recipe") is a different food.
     if (!restaurantNamed && unexplained > 1) continue;
+    // A one-word name only stretches to a food word ("baconator burger"), not a different item ("baja blast" isn't "Baja Chicken").
+    if (!restaurantNamed && contentWords.length === 1 && unexplainedWords.some((word) => !GENERIC_MENU_WORDS.has(word))) continue;
     if (unexplained > 2) continue;
     const matchedItemWords = itemWords.filter(word => queryWords.some(q => menuWordsMatch(q, word))).length;
     // Extra words on the item ("Sausage, Egg & Cheese McGriddles") make it a less likely pick than the plain one.
