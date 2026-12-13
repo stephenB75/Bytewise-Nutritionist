@@ -32,6 +32,7 @@ import {
   Beef,
   Wheat,
   Droplets,
+  Leaf,
   Calendar
 } from 'lucide-react';
 import { FoodSearchWithHistory } from '@/components/FoodSearchWithHistory';
@@ -124,6 +125,7 @@ interface LoggedMealData {
   carbs: number;
   fat: number;
   sugar?: number;
+  fiber?: number;
   // Micronutrients
   iron?: number;
   calcium?: number;
@@ -331,6 +333,7 @@ function CalorieCalculator({
       carbs: (analysis.nutritionPer100g?.carbs || 0) * scalingFactor,
       fat: (analysis.nutritionPer100g?.fat || 0) * scalingFactor,
       sugar: (analysis.nutritionPer100g?.sugar || 0) * scalingFactor,
+      fiber: (analysis.nutritionPer100g?.fiber || 0) * scalingFactor,
       // Scale micronutrients based on actual serving size (real data from USDA when available)
       iron: (analysis.nutritionPer100g?.iron || 0) * scalingFactor,
       calcium: (analysis.nutritionPer100g?.calcium || 0) * scalingFactor,
@@ -366,6 +369,7 @@ function CalorieCalculator({
         totalCarbs: mealData.carbs,
         totalFat: mealData.fat,
         totalSugar: mealData.sugar,
+        totalFiber: mealData.fiber,
         // Include micronutrients in API request
         iron: mealData.iron,
         calcium: mealData.calcium,
@@ -777,6 +781,7 @@ function CalorieCalculator({
                     carbs: food.carbs,
                     fat: food.fat,
                     sugar: food.sugar ?? 0,
+                    fiber: food.fiber ?? 0,
                     iron: food.iron,
                     calcium: food.calcium,
                     zinc: food.zinc,
@@ -809,6 +814,7 @@ function CalorieCalculator({
                       totalCarbs: mealData.carbs,
                       totalFat: mealData.fat,
                       totalSugar: mealData.sugar,
+                      totalFiber: mealData.fiber,
                       iron: mealData.iron,
                       calcium: mealData.calcium,
                       zinc: mealData.zinc,
@@ -1062,7 +1068,7 @@ function CalorieCalculator({
                   return (
                     <div className="mb-3">
                       <p className="text-xs text-gray-900 mb-2 font-medium">Nutrition for this portion:</p>
-                      <div className="grid grid-cols-3 gap-3">
+                      <div className="grid grid-cols-4 gap-2">
                         <div className="text-center p-2 bg-amber-50/60 rounded">
                           <Beef className="w-4 h-4 mx-auto text-red-500 mb-1" />
                           <p className="text-xs text-gray-600">Protein</p>
@@ -1077,6 +1083,11 @@ function CalorieCalculator({
                           <Droplets className="w-4 h-4 mx-auto text-[#1f4aa6] mb-1" />
                           <p className="text-xs text-gray-600">Fat</p>
                           <p className="font-bold text-gray-900">{grams(analysis.nutritionPer100g.fat)}g</p>
+                        </div>
+                        <div className="text-center p-2 bg-amber-50/60 rounded" data-testid="calculator-fiber">
+                          <Leaf className="w-4 h-4 mx-auto text-green-700 mb-1" />
+                          <p className="text-xs text-gray-600">Fibre</p>
+                          <p className="font-bold text-gray-900">{grams(analysis.nutritionPer100g.fiber || 0)}g</p>
                         </div>
                       </div>
                     </div>

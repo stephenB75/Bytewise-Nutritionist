@@ -36,6 +36,7 @@ interface LoggedFood {
   carbs: number;
   fat: number;
   sugar?: number;
+  fiber?: number;
   iron?: number;
   calcium?: number;
   zinc?: number;

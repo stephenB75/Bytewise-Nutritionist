@@ -1130,6 +1130,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         totalCarbs: req.body.totalCarbs ? req.body.totalCarbs.toString() : '0',
         totalFat: req.body.totalFat ? req.body.totalFat.toString() : '0',
         totalSugar: req.body.totalSugar ? req.body.totalSugar.toString() : '0',
+        totalFiber: req.body.totalFiber ? req.body.totalFiber.toString() : '0',
         // Include micronutrients from CalorieCalculator
         iron: req.body.iron ? req.body.iron.toString() : '0',
         calcium: req.body.calcium ? req.body.calcium.toString() : '0',

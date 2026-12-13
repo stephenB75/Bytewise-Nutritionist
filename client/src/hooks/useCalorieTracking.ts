@@ -166,6 +166,7 @@ export function useCalorieTracking() {
         totalCarbs: calorieEntry.carbs,
         totalFat: calorieEntry.fat,
         totalSugar: calorieEntry.sugar,
+        totalFiber: calorieEntry.fiber,
       });
       
       return mealEntry;

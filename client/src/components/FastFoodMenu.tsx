@@ -284,6 +284,7 @@ export function FastFoodMenu() {
     setSavingIds((prev) => new Set(prev).add(item.id));
     const mealType = getMealTypeByTime(new Date());
     try {
+      const { fiber, ...micros } = estimateMenuMicros(item);
       await logMeal({
         name: `${item.restaurant} ${item.name} (${item.serving})`,
         date: getLocalDateKey(new Date()),
@@ -292,7 +293,8 @@ export function FastFoodMenu() {
         totalProtein: item.protein,
         totalCarbs: item.carbs,
         totalFat: item.fat,
-        ...estimateMenuMicros(item),
+        totalFiber: fiber,
+        ...micros,
       });
       queryClient.invalidateQueries({ queryKey: ['/api/meals/logged'] });
       window.dispatchEvent(new CustomEvent('refresh-weekly-data'));

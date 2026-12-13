@@ -97,6 +97,7 @@ import {
 } from '@/services/localNotifications';
 import { NutritionTrendsCard } from '@/components/NutritionTrendsCard';
 import { FoodTypeTrendsCard } from '@/components/FoodTypeTrendsCard';
+import { FoodWatchCard } from '@/components/FoodWatchCard';
 import { AINutritionAnalyzer } from '@/components/AINutritionAnalyzer';
 import { fixMealDateMismatches } from '@/utils/mealDateFixer';
 import { getCachedLocalStorage, debounce } from '@/utils/performanceUtils';
@@ -1730,6 +1731,10 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
             />
           </div>
 
+          <div className="lg:[&>*]:h-full">
+            <FoodWatchCard meals={loggedMeals} period="day" />
+          </div>
+
           {/* Micronutrients Section */}
           <div>
             <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center">
@@ -1818,6 +1823,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
               ))}
             </div>
           </div>
+          <FoodWatchCard meals={weeklyMeals} period="week" />
           </section>
 
           <section data-testid="monthly-cards" className="mb-4 space-y-4">
@@ -2531,6 +2537,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
         totalCarbs: meal.totalCarbs ?? meal.carbs,
         totalFat: meal.totalFat ?? meal.fat,
         totalSugar: meal.totalSugar ?? meal.sugar,
+        totalFiber: meal.totalFiber ?? meal.fiber,
         iron: meal.iron,
         calcium: meal.calcium,
         zinc: meal.zinc,

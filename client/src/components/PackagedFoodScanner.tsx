@@ -283,6 +283,7 @@ function ProductPanel({ food, onClose }: { food: PackagedFood; onClose: () => vo
         totalCarbs: nutrients.carbs,
         totalFat: nutrients.fat,
         totalSugar: nutrients.sugar,
+        totalFiber: nutrients.fiber,
         iron: nutrients.iron,
         calcium: nutrients.calcium,
         zinc: nutrients.zinc,

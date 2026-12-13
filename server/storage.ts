@@ -143,6 +143,7 @@ export interface IStorage {
     totalCarbs: number;
     totalFat: number;
     totalSugar: number;
+    totalFiber: number;
     waterGlasses: number;
     waterContainers?: WaterContainers | null;
     fastingStatus?: {
@@ -1100,6 +1101,7 @@ export class DatabaseStorage implements IStorage {
     totalCarbs: number;
     totalFat: number;
     totalSugar: number;
+    totalFiber: number;
     waterGlasses: number;
     waterContainers?: WaterContainers | null;
     fastingStatus?: {
@@ -1127,7 +1129,7 @@ export class DatabaseStorage implements IStorage {
             lte(meals.date, endOfDay)
           )
         );
-      let dayMeals: Array<{ totalCalories: unknown; totalProtein: unknown; totalCarbs: unknown; totalFat: unknown; totalSugar?: unknown }>;
+      let dayMeals: Array<{ totalCalories: unknown; totalProtein: unknown; totalCarbs: unknown; totalFat: unknown; totalSugar?: unknown; totalFiber?: unknown }>;
       if (!getDatabaseUrl() || !isDbReady()) {
         dayMeals = await getUserMealsViaSupabase(userId, startOfDay, endOfDay);
       } else {
@@ -1139,13 +1141,14 @@ export class DatabaseStorage implements IStorage {
       }
 
       // Sum nutrition from meals (support both total* and short field names).
-      const totals = dayMeals.reduce<{ totalCalories: number; totalProtein: number; totalCarbs: number; totalFat: number; totalSugar: number }>((acc, meal) => {
+      const totals = dayMeals.reduce<{ totalCalories: number; totalProtein: number; totalCarbs: number; totalFat: number; totalSugar: number; totalFiber: number }>((acc, meal) => {
         const row = meal as {
           totalCalories?: unknown; calories?: unknown;
           totalProtein?: unknown; protein?: unknown;
           totalCarbs?: unknown; carbs?: unknown;
           totalFat?: unknown; fat?: unknown;
           totalSugar?: unknown; sugar?: unknown;
+          totalFiber?: unknown; fiber?: unknown;
         };
         return {
           totalCalories: acc.totalCalories + (Number(row.totalCalories) || Number(row.calories) || 0),
@@ -1153,6 +1156,7 @@ export class DatabaseStorage implements IStorage {
           totalCarbs: acc.totalCarbs + (Number(row.totalCarbs) || Number(row.carbs) || 0),
           totalFat: acc.totalFat + (Number(row.totalFat) || Number(row.fat) || 0),
           totalSugar: acc.totalSugar + (Number(row.totalSugar) || Number(row.sugar) || 0),
+          totalFiber: acc.totalFiber + (Number(row.totalFiber) || Number(row.fiber) || 0),
         };
       }, {
         totalCalories: 0,
@@ -1160,6 +1164,7 @@ export class DatabaseStorage implements IStorage {
         totalCarbs: 0,
         totalFat: 0,
         totalSugar: 0,
+        totalFiber: 0,
       });
 
       // Get water intake

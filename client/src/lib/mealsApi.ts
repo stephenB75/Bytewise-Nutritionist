@@ -13,6 +13,7 @@ export type LogMealInput = {
   totalCarbs?: number | string;
   totalFat?: number | string;
   totalSugar?: number | string;
+  totalFiber?: number | string;
   iron?: number | string;
   calcium?: number | string;
   zinc?: number | string;
@@ -41,6 +42,8 @@ export type LoggedMeal = {
   totalFat: number;
   sugar: number;
   totalSugar: number;
+  fiber: number;
+  totalFiber: number;
   iron: number;
   calcium: number;
   zinc: number;
@@ -82,6 +85,7 @@ function mapMeal(row: Record<string, unknown>): LoggedMeal {
   const carbs = toNumber(row.total_carbs ?? row.totalCarbs ?? row.carbs);
   const fat = toNumber(row.total_fat ?? row.totalFat ?? row.fat);
   const sugar = toNumber(row.total_sugar ?? row.totalSugar ?? row.sugar);
+  const fiber = toNumber(row.total_fiber ?? row.totalFiber ?? row.fiber);
   const date = toDateKey(row.date);
 
   return {
@@ -101,6 +105,8 @@ function mapMeal(row: Record<string, unknown>): LoggedMeal {
     totalFat: fat,
     sugar,
     totalSugar: sugar,
+    fiber,
+    totalFiber: fiber,
     iron: toNumber(row.iron),
     calcium: toNumber(row.calcium),
     zinc: toNumber(row.zinc),
@@ -234,6 +240,8 @@ export async function logMeal(
     totalFat: toNumber(input.totalFat),
     sugar: toNumber(input.totalSugar),
     totalSugar: toNumber(input.totalSugar),
+    fiber: toNumber(input.totalFiber),
+    totalFiber: toNumber(input.totalFiber),
     iron: toNumber(input.iron),
     calcium: toNumber(input.calcium),
     zinc: toNumber(input.zinc),
@@ -261,6 +269,7 @@ export async function logMeal(
     totalCarbs: toNumber(input.totalCarbs),
     totalFat: toNumber(input.totalFat),
     totalSugar: toNumber(input.totalSugar),
+    totalFiber: toNumber(input.totalFiber),
     iron: toNumber(input.iron),
     calcium: toNumber(input.calcium),
     zinc: toNumber(input.zinc),
@@ -297,6 +306,7 @@ export async function syncGuestMeals(): Promise<number> {
         totalCarbs: meal.totalCarbs,
         totalFat: meal.totalFat,
         totalSugar: meal.totalSugar,
+        totalFiber: meal.totalFiber,
         iron: meal.iron,
         calcium: meal.calcium,
         zinc: meal.zinc,
