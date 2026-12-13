@@ -282,7 +282,7 @@ function EditNutritionForm({
       setStatus({ kind: 'done', message: `Recalculated: ${result.estimatedCalories} cal for ${result.measurement}.` });
       return result;
     } catch {
-      if (id === requestId.current) {
+      if (!controller.signal.aborted && id === requestId.current) {
         setStatus({ kind: 'error', message: 'Couldn’t find that food. Check the spelling, or type the numbers yourself.' });
       }
       return null;
