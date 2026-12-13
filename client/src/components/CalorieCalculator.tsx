@@ -205,11 +205,12 @@ const EDIT_FIELDS: Array<{ key: Exclude<keyof PortionValues, 'name'>; label: str
   { key: 'fiber', label: 'Fibre', unit: 'g' },
 ];
 
-async function fetchAnalysis(ingredient: string, measurement: string): Promise<IngredientAnalysis> {
+async function fetchAnalysis(ingredient: string, measurement: string, signal?: AbortSignal): Promise<IngredientAnalysis> {
   const response = await apiFetch('/api/foods/calculate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ ingredients: ingredient, measurement }),
+    signal,
   });
   if (!response.ok) {
     throw new Error('Failed to calculate calories');
@@ -247,6 +248,12 @@ function EditNutritionForm({
   const [numbers, setNumbers] = useState(() => numberFields(portionValues(analysis)));
   const [status, setStatus] = useState<{ kind: 'idle' | 'loading' | 'done' | 'error'; message?: string }>({ kind: 'idle' });
   const requestId = useRef(0);
+  const inFlight = useRef<AbortController | null>(null);
+
+  useEffect(() => () => {
+    requestId.current += 1;
+    inFlight.current?.abort();
+  }, []);
 
   const parsed = Object.fromEntries(
     EDIT_FIELDS.map(({ key }) => [key, Number(numbers[key])]),
@@ -261,9 +268,12 @@ function EditNutritionForm({
     if (!next.name || !next.amount) return null;
     if (next.name === query.name && next.amount === query.amount) return base;
     const id = ++requestId.current;
+    inFlight.current?.abort();
+    const controller = new AbortController();
+    inFlight.current = controller;
     setStatus({ kind: 'loading' });
     try {
-      const fetched = await fetchAnalysis(next.name, next.amount);
+      const fetched = await fetchAnalysis(next.name, next.amount, controller.signal);
       if (id !== requestId.current) return null;
       const result = { ...fetched, ingredient: next.name };
       setBase(result);
