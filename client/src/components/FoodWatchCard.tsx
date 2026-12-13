@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Beef, Ham, Leaf, Wine, type LucideIcon } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { getLocalDateKey, getMealDateKey, getWeekDates } from '@/utils/dateUtils';
@@ -17,7 +17,8 @@ function mealDay(meal: WatchMeal): string {
 }
 
 /** Fibre against its goal plus processed meat, red meat and alcohol entries, for today or this Sun–Sat week. */
-export function FoodWatchCard({ meals = [], period }: { meals?: WatchMeal[]; period: 'day' | 'week' }) {
+export function FoodWatchCard({ meals = [] }: { meals?: WatchMeal[] }) {
+  const [period, setPeriod] = useState<'day' | 'week'>('day');
   const { fiber, goal, counts, entries } = useMemo(() => {
     const days = period === 'day'
       ? new Set([getLocalDateKey()])
@@ -38,11 +39,25 @@ export function FoodWatchCard({ meals = [], period }: { meals?: WatchMeal[]; per
   return (
     <Card
       className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/40 p-4 shadow-lg"
-      data-testid={`food-watch-card-${period}`}
+      data-testid="food-watch-card"
     >
-      <h3 className="text-lg font-bold text-gray-900 mb-3">
-        {period === 'day' ? 'Fibre & foods to watch' : 'Fibre & foods to watch this week'}
-      </h3>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h3 className="text-lg font-bold text-gray-900">Fibre & foods to watch</h3>
+        <div className="flex shrink-0 rounded-md bg-amber-200/70 p-0.5" role="group" aria-label="Period to show">
+          {(['day', 'week'] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setPeriod(option)}
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${period === option ? 'bg-orange-700 on-color' : 'bg-amber-100 text-gray-800'}`}
+              aria-pressed={period === option}
+              data-testid={`button-food-watch-${option}`}
+            >
+              {option === 'day' ? 'Today' : 'This week'}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="rounded-lg bg-white/60 p-3" data-testid={`fiber-progress-${period}`}>
         <div className="flex items-baseline justify-between gap-2">

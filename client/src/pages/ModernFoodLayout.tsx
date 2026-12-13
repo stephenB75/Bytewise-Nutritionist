@@ -1732,7 +1732,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
           </div>
 
           <div className="lg:[&>*]:h-full">
-            <FoodWatchCard meals={loggedMeals} period="day" />
+            <FoodWatchCard meals={weeklyMeals} />
           </div>
 
           {/* Micronutrients Section */}
@@ -1823,7 +1823,6 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
               ))}
             </div>
           </div>
-          <FoodWatchCard meals={weeklyMeals} period="week" />
           </section>
 
           <section data-testid="monthly-cards" className="mb-4 space-y-4">
