@@ -5,7 +5,7 @@
  * Provides detailed nutrition breakdown and measurement conversions
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Card } from '@/components/ui/card';
 import { useCheckAchievements } from '@/hooks/useAchievements';
@@ -205,40 +205,144 @@ const EDIT_FIELDS: Array<{ key: Exclude<keyof PortionValues, 'name'>; label: str
   { key: 'fiber', label: 'Fibre', unit: 'g' },
 ];
 
+async function fetchAnalysis(ingredient: string, measurement: string): Promise<IngredientAnalysis> {
+  const response = await apiFetch('/api/foods/calculate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ingredients: ingredient, measurement }),
+  });
+  if (!response.ok) {
+    throw new Error('Failed to calculate calories');
+  }
+  const data = await response.json();
+  return data.result || data;
+}
+
+type NumberKey = Exclude<keyof PortionValues, 'name'>;
+
+/** Pause after typing in the food name or amount before recalculating. */
+const RECALCULATE_DELAY_MS = 900;
+
+function numberFields(values: PortionValues): Record<NumberKey, string> {
+  return Object.fromEntries(EDIT_FIELDS.map(({ key }) => [key, String(values[key])])) as Record<NumberKey, string>;
+}
+
+/**
+ * Changing the food or amount re-runs the calculation; typed numbers then override
+ * the recalculated ones for package or restaurant figures.
+ */
 function EditNutritionForm({
-  initial,
+  analysis,
   onSave,
   onCancel,
 }: {
-  initial: PortionValues;
-  onSave: (values: PortionValues) => void;
+  analysis: IngredientAnalysis;
+  onSave: (next: IngredientAnalysis) => void;
   onCancel: () => void;
 }) {
-  const [name, setName] = useState(initial.name);
-  const [numbers, setNumbers] = useState<Record<string, string>>(
-    Object.fromEntries(EDIT_FIELDS.map(({ key }) => [key, String(initial[key])])),
-  );
+  const [base, setBase] = useState(analysis);
+  const [query, setQuery] = useState({ name: analysis.ingredient.trim(), amount: analysis.measurement.trim() });
+  const [name, setName] = useState(analysis.ingredient);
+  const [amount, setAmount] = useState(analysis.measurement);
+  const [numbers, setNumbers] = useState(() => numberFields(portionValues(analysis)));
+  const [status, setStatus] = useState<{ kind: 'idle' | 'loading' | 'done' | 'error'; message?: string }>({ kind: 'idle' });
+  const requestId = useRef(0);
+
   const parsed = Object.fromEntries(
     EDIT_FIELDS.map(({ key }) => [key, Number(numbers[key])]),
-  ) as Record<Exclude<keyof PortionValues, 'name'>, number>;
-  const valid = name.trim() !== ''
-    && parsed.calories > 0
+  ) as Record<NumberKey, number>;
+  const foodChanged = name.trim() !== query.name || amount.trim() !== query.amount;
+  const numbersValid = parsed.calories > 0
     && EDIT_FIELDS.every(({ key }) => numbers[key].trim() !== '' && Number.isFinite(parsed[key]) && parsed[key] >= 0);
+  const valid = name.trim() !== '' && amount.trim() !== '' && (foodChanged || numbersValid) && status.kind !== 'loading';
+
+  const recalculate = async (): Promise<IngredientAnalysis | null> => {
+    const next = { name: name.trim(), amount: amount.trim() };
+    if (!next.name || !next.amount) return null;
+    if (next.name === query.name && next.amount === query.amount) return base;
+    const id = ++requestId.current;
+    setStatus({ kind: 'loading' });
+    try {
+      const fetched = await fetchAnalysis(next.name, next.amount);
+      if (id !== requestId.current) return null;
+      const result = { ...fetched, ingredient: next.name };
+      setBase(result);
+      setQuery(next);
+      setNumbers(numberFields(portionValues(result)));
+      setStatus({ kind: 'done', message: `Recalculated: ${result.estimatedCalories} cal for ${result.measurement}.` });
+      return result;
+    } catch {
+      if (id === requestId.current) {
+        setStatus({ kind: 'error', message: 'Couldn’t find that food. Check the spelling, or type the numbers yourself.' });
+      }
+      return null;
+    }
+  };
+
+  useEffect(() => {
+    if (!foodChanged || !name.trim() || !amount.trim()) return;
+    const timer = setTimeout(() => void recalculate(), RECALCULATE_DELAY_MS);
+    return () => clearTimeout(timer);
+    // recalculate reads the latest name and amount, so they are the only triggers needed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [name, amount]);
+
+  const finish = (from: IngredientAnalysis, values: PortionValues) => {
+    const calculated = portionValues(from);
+    const untouched = EDIT_FIELDS.every(({ key }) => Math.abs(calculated[key] - values[key]) < 0.05);
+    if (from === analysis && untouched && values.name.trim() === analysis.ingredient.trim()) {
+      onCancel();
+      return;
+    }
+    const result = untouched ? { ...from, ingredient: values.name.trim() || from.ingredient } : applyCorrection(from, values);
+    onSave({ ...result, mealType: analysis.mealType, original: analysis.original ?? analysis });
+  };
 
   return (
     <form
       className="mb-3 space-y-3 rounded-lg bg-white/70 p-3 ring-1 ring-amber-200"
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault();
-        if (valid) onSave({ name, ...parsed });
+        if (!valid) return;
+        if (foodChanged) {
+          const fetched = await recalculate();
+          if (fetched) finish(fetched, portionValues(fetched));
+          return;
+        }
+        finish(base, { name, ...parsed });
       }}
       data-testid="form-edit-nutrition"
     >
       <p className="text-sm font-semibold text-gray-900">Correct this result</p>
-      <label className="block text-xs font-medium text-gray-700">
-        Food name
-        <Input value={name} onChange={(event) => setName(event.target.value)} className="mt-1" data-testid="input-edit-name" />
-      </label>
+      <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
+        <label className="block text-xs font-medium text-gray-700">
+          Food name
+          <Input
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            className="mt-1"
+            data-testid="input-edit-name"
+          />
+        </label>
+        <label className="block text-xs font-medium text-gray-700">
+          Amount
+          <Input
+            value={amount}
+            onChange={(event) => setAmount(event.target.value)}
+            className="mt-1"
+            data-testid="input-edit-amount"
+          />
+        </label>
+      </div>
+      {status.kind !== 'idle' && (
+        <p
+          className={`text-xs ${status.kind === 'error' ? 'text-red-700' : 'text-gray-700'}`}
+          role="status"
+          data-testid="text-edit-status"
+        >
+          {status.kind === 'loading' ? 'Recalculating…' : status.message}
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         {EDIT_FIELDS.map(({ key, label, unit }) => (
           <label key={key} className="block text-xs font-medium text-gray-700">
@@ -257,7 +361,8 @@ function EditNutritionForm({
         ))}
       </div>
       <p className="text-[11px] text-gray-600">
-        Use the numbers from the package or restaurant if you have them. Vitamins and minerals adjust with calories.
+        Change the food or amount to recalculate. To use the numbers from a package or restaurant, type them in;
+        vitamins and minerals adjust with calories.
       </p>
       <div className="flex gap-2">
         <Button type="submit" disabled={!valid} className="on-color flex-1 bg-green-700 hover:bg-green-800" data-testid="button-save-edit">
@@ -331,20 +436,8 @@ function CalorieCalculator({
 
   // Calculate calories mutation
   const calculateCalories = useMutation({
-    mutationFn: async ({ ingredient, measurement }: { ingredient: string; measurement: string }) => {
-      const response = await apiFetch('/api/foods/calculate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ingredients: ingredient, measurement }),
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to calculate calories');
-      }
-
-      const data = await response.json();
-      return data.result || data;
-    },
+    mutationFn: ({ ingredient, measurement }: { ingredient: string; measurement: string }) =>
+      fetchAnalysis(ingredient, measurement),
     onSuccess: (data: IngredientAnalysis) => {
       console.log('API Response:', data);
       console.log('Portion Info:', data.portionInfo);
@@ -1196,9 +1289,9 @@ function CalorieCalculator({
 
                 {editingIndex === index ? (
                   <EditNutritionForm
-                    initial={portionValues(analysis)}
-                    onSave={(values) => {
-                      updateAnalysis(index, applyCorrection(analysis, values));
+                    analysis={analysis}
+                    onSave={(next) => {
+                      updateAnalysis(index, next);
                       setEditingIndex(null);
                     }}
                     onCancel={() => setEditingIndex(null)}
