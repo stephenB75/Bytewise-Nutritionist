@@ -33,6 +33,7 @@ import {
   Wheat,
   Droplets,
   Leaf,
+  Pencil,
   Calendar
 } from 'lucide-react';
 import { FoodSearchWithHistory } from '@/components/FoodSearchWithHistory';
@@ -44,10 +45,23 @@ import { apiFetch } from '@/lib/apiUrl';
 import type { FoodQuality } from '@shared/foodQuality';
 
 
+type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+const MEAL_SLOTS: Array<{ value: MealSlot; label: string }> = [
+  { value: 'breakfast', label: 'Breakfast' },
+  { value: 'lunch', label: 'Lunch' },
+  { value: 'dinner', label: 'Dinner' },
+  { value: 'snack', label: 'Snack' },
+];
+
 interface IngredientAnalysis {
   ingredient: string;
   measurement: string;
   estimatedCalories: number;
+  /** Chosen by the user; falls back to the time of day when logging. */
+  mealType?: MealSlot;
+  /** The calculated result, kept when the user corrects it so they can undo. */
+  original?: IngredientAnalysis;
   equivalentMeasurement?: string;
   note?: string;
   nutritionPer100g?: {
@@ -143,6 +157,120 @@ interface LoggedMealData {
   source: string;
 }
 
+type PortionValues = { name: string; calories: number; protein: number; carbs: number; fat: number; fiber: number };
+
+function portionValues(analysis: IngredientAnalysis): PortionValues {
+  const per100g = analysis.nutritionPer100g;
+  const scale = per100g?.calories ? analysis.estimatedCalories / per100g.calories : 1;
+  const grams = (value: number | undefined) => Math.round((value || 0) * scale * 10) / 10;
+  return {
+    name: analysis.ingredient,
+    calories: analysis.estimatedCalories,
+    protein: grams(per100g?.protein),
+    carbs: grams(per100g?.carbs),
+    fat: grams(per100g?.fat),
+    fiber: grams(per100g?.fiber),
+  };
+}
+
+/**
+ * Applies the user's corrected portion values. Per-100 g calories stay fixed, so
+ * micronutrients and sugar scale with the corrected calories.
+ */
+function applyCorrection(analysis: IngredientAnalysis, values: PortionValues): IngredientAnalysis {
+  const base = analysis.nutritionPer100g ?? { calories: values.calories, protein: 0, carbs: 0, fat: 0 };
+  const per100Calories = base.calories || values.calories;
+  const scale = values.calories / per100Calories;
+  return {
+    ...analysis,
+    ingredient: values.name.trim() || analysis.ingredient,
+    estimatedCalories: Math.round(values.calories),
+    nutritionPer100g: {
+      ...base,
+      calories: per100Calories,
+      protein: values.protein / scale,
+      carbs: values.carbs / scale,
+      fat: values.fat / scale,
+      fiber: values.fiber / scale,
+    },
+    original: analysis.original ?? analysis,
+  };
+}
+
+const EDIT_FIELDS: Array<{ key: Exclude<keyof PortionValues, 'name'>; label: string; unit: string }> = [
+  { key: 'calories', label: 'Calories', unit: 'cal' },
+  { key: 'protein', label: 'Protein', unit: 'g' },
+  { key: 'carbs', label: 'Carbs', unit: 'g' },
+  { key: 'fat', label: 'Fat', unit: 'g' },
+  { key: 'fiber', label: 'Fibre', unit: 'g' },
+];
+
+function EditNutritionForm({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial: PortionValues;
+  onSave: (values: PortionValues) => void;
+  onCancel: () => void;
+}) {
+  const [name, setName] = useState(initial.name);
+  const [numbers, setNumbers] = useState<Record<string, string>>(
+    Object.fromEntries(EDIT_FIELDS.map(({ key }) => [key, String(initial[key])])),
+  );
+  const parsed = Object.fromEntries(
+    EDIT_FIELDS.map(({ key }) => [key, Number(numbers[key])]),
+  ) as Record<Exclude<keyof PortionValues, 'name'>, number>;
+  const valid = name.trim() !== ''
+    && parsed.calories > 0
+    && EDIT_FIELDS.every(({ key }) => numbers[key].trim() !== '' && Number.isFinite(parsed[key]) && parsed[key] >= 0);
+
+  return (
+    <form
+      className="mb-3 space-y-3 rounded-lg bg-white/70 p-3 ring-1 ring-amber-200"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (valid) onSave({ name, ...parsed });
+      }}
+      data-testid="form-edit-nutrition"
+    >
+      <p className="text-sm font-semibold text-gray-900">Correct this result</p>
+      <label className="block text-xs font-medium text-gray-700">
+        Food name
+        <Input value={name} onChange={(event) => setName(event.target.value)} className="mt-1" data-testid="input-edit-name" />
+      </label>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        {EDIT_FIELDS.map(({ key, label, unit }) => (
+          <label key={key} className="block text-xs font-medium text-gray-700">
+            {label} ({unit})
+            <Input
+              type="number"
+              inputMode="decimal"
+              min={key === 'calories' ? 1 : 0}
+              step="any"
+              value={numbers[key]}
+              onChange={(event) => setNumbers((prev) => ({ ...prev, [key]: event.target.value }))}
+              className="mt-1"
+              data-testid={`input-edit-${key}`}
+            />
+          </label>
+        ))}
+      </div>
+      <p className="text-[11px] text-gray-600">
+        Use the numbers from the package or restaurant if you have them. Vitamins and minerals adjust with calories.
+      </p>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={!valid} className="on-color flex-1 bg-green-700 hover:bg-green-800" data-testid="button-save-edit">
+          Save
+        </Button>
+        <Button type="button" variant="outline" onClick={onCancel} className="flex-1">
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function CalorieCalculator({ 
   onAddToMeal, 
   onNavigate, 
@@ -155,6 +283,9 @@ function CalorieCalculator({
   const [ingredient, setIngredient] = useState('');
   const [measurement, setMeasurement] = useState('');
   const [recentAnalyses, setRecentAnalyses] = useState<IngredientAnalysis[]>([]);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const updateAnalysis = (index: number, next: IngredientAnalysis) =>
+    setRecentAnalyses((prev) => prev.map((item, i) => (i === index ? next : item)));
   const [showLoggedAnimation, setShowLoggedAnimation] = useState(false);
   const [loggedData, setLoggedData] = useState<any>(null);
   const [ingredientSuggestions, setIngredientSuggestions] = useState<Array<{category: string; key: string; data: IngredientData}>>([]);
@@ -222,8 +353,10 @@ function CalorieCalculator({
       if (data.portionInfo?.warning && data.portionInfo.warning !== 'No warning') {
         console.log('Setting portion warning from API:', data.portionInfo);
         // Don't reset form immediately if there's a warning to show
+        setEditingIndex(null);
         setRecentAnalyses(prev => [data, ...prev.slice(0, 3)]);
       } else {
+        setEditingIndex(null);
         setRecentAnalyses(prev => [data, ...prev.slice(0, 3)]);
         resetForm();
       }
@@ -316,7 +449,7 @@ function CalorieCalculator({
     }
 
     const now = new Date(); // Use actual current date
-    const mealType = getMealTypeByTime(now);
+    const mealType = analysis.mealType ?? getMealTypeByTime(now);
 
     // Calculate scaling factor based on actual serving vs 100g
     // The estimatedCalories is already scaled for the actual serving
@@ -1061,33 +1194,65 @@ function CalorieCalculator({
                   </div>
                 )}
 
-                {analysis.nutritionPer100g && (() => {
-                  const caloriesPer100g = analysis.nutritionPer100g.calories || 100;
-                  const scale = caloriesPer100g > 0 ? analysis.estimatedCalories / caloriesPer100g : 1;
-                  const grams = (value: number | undefined) => Math.round((value || 0) * scale);
+                {editingIndex === index ? (
+                  <EditNutritionForm
+                    initial={portionValues(analysis)}
+                    onSave={(values) => {
+                      updateAnalysis(index, applyCorrection(analysis, values));
+                      setEditingIndex(null);
+                    }}
+                    onCancel={() => setEditingIndex(null)}
+                  />
+                ) : (() => {
+                  const portion = portionValues(analysis);
+                  const grams = (value: number) => Math.round(value);
                   return (
                     <div className="mb-3">
-                      <p className="text-xs text-gray-900 mb-2 font-medium">Nutrition for this portion:</p>
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <p className="text-xs text-gray-900 font-medium">Nutrition for this portion:</p>
+                        <button
+                          type="button"
+                          onClick={() => setEditingIndex(index)}
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#1f4aa6] hover:bg-amber-100"
+                          data-testid="button-edit-result"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
+                      </div>
+                      {analysis.original && (
+                        <p className="mb-2 text-xs text-gray-700" data-testid="text-result-edited">
+                          You corrected this result (calculated: {analysis.original.estimatedCalories} cal).{' '}
+                          <button
+                            type="button"
+                            onClick={() => updateAnalysis(index, { ...analysis.original!, mealType: analysis.mealType })}
+                            className="inline bg-transparent p-0 text-xs font-semibold text-[#1f4aa6] underline-offset-2 hover:underline"
+                            data-testid="button-undo-edit"
+                          >
+                            Undo
+                          </button>
+                        </p>
+                      )}
                       <div className="grid grid-cols-4 gap-2">
                         <div className="text-center p-2 bg-amber-50/60 rounded">
                           <Beef className="w-4 h-4 mx-auto text-red-500 mb-1" />
                           <p className="text-xs text-gray-600">Protein</p>
-                          <p className="font-bold text-gray-900">{grams(analysis.nutritionPer100g.protein)}g</p>
+                          <p className="font-bold text-gray-900">{grams(portion.protein)}g</p>
                         </div>
                         <div className="text-center p-2 bg-amber-50/60 rounded">
                           <Wheat className="w-4 h-4 mx-auto text-[#faed39] mb-1" />
                           <p className="text-xs text-gray-600">Carbs</p>
-                          <p className="font-bold text-gray-900">{grams(analysis.nutritionPer100g.carbs)}g</p>
+                          <p className="font-bold text-gray-900">{grams(portion.carbs)}g</p>
                         </div>
                         <div className="text-center p-2 bg-amber-50/60 rounded">
                           <Droplets className="w-4 h-4 mx-auto text-[#1f4aa6] mb-1" />
                           <p className="text-xs text-gray-600">Fat</p>
-                          <p className="font-bold text-gray-900">{grams(analysis.nutritionPer100g.fat)}g</p>
+                          <p className="font-bold text-gray-900">{grams(portion.fat)}g</p>
                         </div>
                         <div className="text-center p-2 bg-amber-50/60 rounded" data-testid="calculator-fiber">
                           <Leaf className="w-4 h-4 mx-auto text-green-700 mb-1" />
                           <p className="text-xs text-gray-600">Fibre</p>
-                          <p className="font-bold text-gray-900">{grams(analysis.nutritionPer100g.fiber || 0)}g</p>
+                          <p className="font-bold text-gray-900">{grams(portion.fiber)}g</p>
                         </div>
                       </div>
                     </div>
@@ -1102,6 +1267,27 @@ function CalorieCalculator({
                     </div>
                   </div>
                 )}
+
+                <div className="mb-3" data-testid="meal-type-picker">
+                  <p className="mb-1.5 text-xs font-medium text-gray-900">Log as</p>
+                  <div className="grid grid-cols-4 gap-1 rounded-md bg-amber-200/70 p-0.5" role="group" aria-label="Meal">
+                    {MEAL_SLOTS.map(({ value, label }) => {
+                      const selected = (analysis.mealType ?? getMealTypeByTime()) === value;
+                      return (
+                        <button
+                          key={value}
+                          type="button"
+                          onClick={() => updateAnalysis(index, { ...analysis, mealType: value })}
+                          className={`rounded-md px-1 py-1.5 text-xs font-semibold ${selected ? 'bg-orange-700 on-color' : 'bg-amber-100 text-gray-800'}`}
+                          aria-pressed={selected}
+                          data-testid={`button-meal-${value}`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
                 <div className="space-y-2">
                   {onAddToMeal && (
