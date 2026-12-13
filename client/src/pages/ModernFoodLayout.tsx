@@ -3,7 +3,7 @@
  * Features: Hero sections, food cards, nutrition breakdown, and modern navigation
  */
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -97,7 +97,8 @@ import {
 } from '@/services/localNotifications';
 import { NutritionTrendsCard } from '@/components/NutritionTrendsCard';
 import { FoodTypeTrendsCard } from '@/components/FoodTypeTrendsCard';
-import { FoodWatchCard } from '@/components/FoodWatchCard';
+import { FIBER_DAILY_GOAL_G } from '@/utils/foodWatch';
+import { planMealReminders } from '@/utils/mealReminders';
 import { AINutritionAnalyzer } from '@/components/AINutritionAnalyzer';
 import { fixMealDateMismatches } from '@/utils/mealDateFixer';
 import { getCachedLocalStorage, debounce } from '@/utils/performanceUtils';
@@ -360,6 +361,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
     carbs: 0,
     fat: 0,
     sugar: 0,
+    fiber: 0,
   });
   const [goalCalories, setGoalCalories] = useState((user as any)?.dailyCalorieGoal || 2000);
   const [weeklyGoal, setWeeklyGoal] = useState(14000);
@@ -920,12 +922,18 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
     }
   }, [dailyStats, goalCalories, dailyCalories, addNotification]);
 
+  const mealReminders = useMemo(
+    () => planMealReminders([...weeklyMeals, ...loggedMeals]),
+    [weeklyMeals, loggedMeals],
+  );
+  const mealRemindersKey = JSON.stringify(mealReminders);
+
   // Water and meal reminders for iOS/Android when the app is backgrounded.
   useEffect(() => {
     const sync = () => {
       void syncDailyReminders({
         waterGlasses: dailyStats?.waterGlasses ?? 0,
-        mealsLoggedToday: loggedMeals.length,
+        mealReminders: JSON.parse(mealRemindersKey),
       }).then(() => {
         if (user?.id && areOsNotificationsEnabled()) void refreshPushIfPermitted();
       });
@@ -933,7 +941,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
     sync();
     window.addEventListener(OS_NOTIFICATIONS_PREF_EVENT, sync);
     return () => window.removeEventListener(OS_NOTIFICATIONS_PREF_EVENT, sync);
-  }, [dailyStats?.waterGlasses, loggedMeals.length, user?.id]);
+  }, [dailyStats?.waterGlasses, mealRemindersKey, user?.id]);
 
   useEffect(() => {
     void watchLocalNotificationTaps((tab) => {
@@ -1000,7 +1008,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
         setWeeklyCalories(0);
         setWeeklyDaysLogged(0);
         setWeeklyMealCount(0);
-        setWeeklyMacros({ protein: 0, carbs: 0, fat: 0, sugar: 0 });
+        setWeeklyMacros({ protein: 0, carbs: 0, fat: 0, sugar: 0, fiber: 0 });
       }
       if (dayChanged || weekChanged) {
         dayKey = nowKey;
@@ -1099,7 +1107,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
     setWeeklyCalories(0);
     setWeeklyDaysLogged(0);
     setWeeklyMealCount(0);
-    setWeeklyMacros({ protein: 0, carbs: 0, fat: 0, sugar: 0 });
+    setWeeklyMacros({ protein: 0, carbs: 0, fat: 0, sugar: 0, fiber: 0 });
   }, [user, authLoading]);
 
   // Load existing meal data and set up tracking
@@ -1114,7 +1122,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
         setLoggedMeals([]);
         setWeeklyMeals([]);
         setDailyCalories(0);
-        setWeeklyMacros({ protein: 0, carbs: 0, fat: 0, sugar: 0 });
+        setWeeklyMacros({ protein: 0, carbs: 0, fat: 0, sugar: 0, fiber: 0 });
         return;
       }
 
@@ -1211,8 +1219,9 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
             carbs: acc.carbs + (Number(meal.totalCarbs) || Number(meal.carbs) || 0),
             fat: acc.fat + (Number(meal.totalFat) || Number(meal.fat) || 0),
             sugar: acc.sugar + (Number(meal.totalSugar) || Number(meal.sugar) || 0),
+            fiber: acc.fiber + (Number(meal.totalFiber) || Number(meal.fiber) || 0),
           }),
-          { calories: 0, protein: 0, carbs: 0, fat: 0, sugar: 0 },
+          { calories: 0, protein: 0, carbs: 0, fat: 0, sugar: 0, fiber: 0 },
         );
         const daysWithMeals = new Set(
           currentWeekMeals.map((meal: any) => getMealDateKey(meal?.date)).filter(Boolean),
@@ -1223,6 +1232,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
           carbs: weeklyTotals.carbs,
           fat: weeklyTotals.fat,
           sugar: weeklyTotals.sugar,
+          fiber: weeklyTotals.fiber,
         });
         setWeeklyDaysLogged(daysWithMeals);
         setWeeklyMealCount(currentWeekMeals.length);
@@ -1497,14 +1507,16 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
   });
 
   // Macro card — remaining vs weekly goal (Sun–Sat; resets when the week rolls).
-  const MacroCard = React.memo(({ name, value, goal, color }: {
+  const MacroCard = React.memo(({ name, value, goal, color, minimum = false }: {
     name: string;
     value: number;
     goal: number;
     color: string;
+    /** The goal is a target to reach (fibre), so going past it is good rather than "over". */
+    minimum?: boolean;
   }) => {
     const remaining = goal - value;
-    const isOver = remaining < 0;
+    const isOver = !minimum && remaining < 0;
     const progress = goal > 0 ? Math.min((value / goal) * 100, 100) : 0;
 
     const macroPalette: Record<string, { text: string; bar: string }> = {
@@ -1512,20 +1524,24 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
       yellow: { text: 'text-yellow-700', bar: 'bg-yellow-500' },
       purple: { text: 'text-purple-700', bar: 'bg-purple-500' },
       pink: { text: 'text-pink-700', bar: 'bg-pink-500' },
+      emerald: { text: 'text-emerald-800', bar: 'bg-emerald-600' },
     };
     const swatch = macroPalette[color] ?? macroPalette.green;
     const textColor = isOver ? 'text-red-700' : swatch.text;
     const labelColor = isOver ? 'text-red-600' : 'text-gray-900';
+    const status = minimum
+      ? (remaining > 0 ? 'To go this week' : 'Goal reached')
+      : (isOver ? 'Over this week' : 'Left this week');
 
     return (
       <Card className="bg-amber-100 border-none p-4 transition-all duration-300 hover:bg-gradient-to-br hover:from-amber-100 hover:to-amber-200 shadow-lg hover:shadow-xl" data-testid="macro-card">
         <div className="text-center">
           <div className={`text-sm ${labelColor} mb-1 leading-tight font-normal`}>
-            <div>{isOver ? 'Over this week' : 'Left this week'}</div>
+            <div>{status}</div>
             <div>{name}</div>
           </div>
           <div className={`text-xl font-medium ${textColor} mb-2`}>
-            {isOver ? '+' : ''}{Math.abs(Math.round(remaining))}g
+            {isOver ? '+' : ''}{minimum && remaining <= 0 ? Math.round(value) : Math.abs(Math.round(remaining))}g
           </div>
           <div className="relative h-2 rounded-full bg-amber-200/80 overflow-hidden">
             <div
@@ -1731,10 +1747,6 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
             />
           </div>
 
-          <div className="lg:[&>*]:h-full">
-            <FoodWatchCard meals={weeklyMeals} />
-          </div>
-
           {/* Micronutrients Section */}
           <div>
             <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center">
@@ -1786,7 +1798,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
           {/* Weekly macros — accumulate Sun–Sat; reset only when the calendar week rolls */}
           <div data-testid="weekly-macros">
             <h3 className="text-sm font-semibold text-gray-800 mb-2">Macros this week</h3>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {([
                 {
                   name: 'Protein',
@@ -1812,6 +1824,13 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
                   dailyGoal: 50,
                   color: 'pink',
                 },
+                {
+                  name: 'Fibre',
+                  value: weeklyMacros.fiber,
+                  dailyGoal: FIBER_DAILY_GOAL_G,
+                  color: 'emerald',
+                  minimum: true,
+                },
               ] as const).map((macro) => (
                 <MacroCard
                   key={macro.name}
@@ -1819,6 +1838,7 @@ export default function ModernFoodLayout({ onNavigate }: ModernFoodLayoutProps) 
                   value={Math.round(macro.value)}
                   goal={macro.dailyGoal * 7}
                   color={macro.color}
+                  minimum={'minimum' in macro}
                 />
               ))}
             </div>

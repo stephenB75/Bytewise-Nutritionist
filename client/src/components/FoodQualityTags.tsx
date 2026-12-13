@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronDown, Dna, Factory, Leaf, Ribbon } from 'lucide-react';
+import { AlertTriangle, ChevronDown, Dna, Factory, Leaf, Scale } from 'lucide-react';
 import {
   NOVA_LABELS,
   hasFoodQualityFlags,
@@ -31,27 +31,26 @@ const GMO_CHIP: Record<GmoStatus, { label: string; style: string }> = {
   'may-contain': { label: 'May contain GMOs', style: 'bg-violet-50 text-violet-800 ring-violet-200' },
 };
 
-const CANCER_EVIDENCE: Record<CancerEvidence, { label: string; style: string }> = {
-  known: { label: 'Known carcinogen', style: 'bg-rose-100 text-rose-900 ring-rose-400' },
-  probable: { label: 'Probable carcinogen', style: 'bg-rose-50 text-rose-900 ring-rose-300' },
-  possible: { label: 'Possible carcinogen', style: 'bg-pink-50 text-rose-800 ring-rose-200' },
+/** Health-evidence strength, kept to the expanded "Why?" details rather than the chips. */
+const EVIDENCE_LABEL: Record<CancerEvidence, string> = {
+  known: 'Strong evidence',
+  probable: 'Probable link',
+  possible: 'Limited evidence',
 };
 
-function concernTitle(concern: FoodConcern): string {
-  if (!concern.cancer) return concern.detail;
-  return `${CANCER_EVIDENCE[concern.cancer.evidence].label} (${concern.cancer.source}). ${concern.detail}`;
-}
+const LIMIT_CHIP_STYLE = 'bg-amber-50 text-amber-900 ring-amber-300';
 
 function ConcernItem({ concern, quality }: { concern: FoodConcern; quality: FoodQuality }) {
   return (
     <li>
       <span className="font-semibold">{concern.label}:</span>{' '}
+      {concern.detail}{' '}
       {concern.cancer && (
-        <span className="font-semibold text-rose-800">
-          {CANCER_EVIDENCE[concern.cancer.evidence].label} ({concern.cancer.source}).{' '}
+        <span className="text-gray-700">
+          {EVIDENCE_LABEL[concern.cancer.evidence]} ({concern.cancer.source}).{' '}
         </span>
       )}
-      {concern.detail} <span className="text-gray-600">({basisNote(concern.basis, quality)})</span>
+      <span className="text-gray-600">({basisNote(concern.basis, quality)})</span>
     </li>
   );
 }
@@ -126,11 +125,11 @@ export function FoodQualityTags({
         {shownConcerns.map((concern) => (
           <span
             key={concern.id}
-            className={`${chip} ${concern.cancer ? CANCER_EVIDENCE[concern.cancer.evidence].style : 'bg-orange-50 text-orange-800 ring-orange-300'} ${outline(concern.basis)}`}
-            title={concernTitle(concern)}
-            data-testid={concern.cancer ? 'cancer-link-chip' : undefined}
+            className={`${chip} ${concern.cancer ? LIMIT_CHIP_STYLE : 'bg-orange-50 text-orange-800 ring-orange-300'} ${outline(concern.basis)}`}
+            title={concern.cancer ? `Best limited. ${concern.label}` : concern.detail}
+            data-testid={concern.cancer ? 'limit-chip' : undefined}
           >
-            {concern.cancer ? <Ribbon className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
+            {concern.cancer ? <Scale className="h-3 w-3" /> : <AlertTriangle className="h-3 w-3" />}
             {concern.label}
           </span>
         ))}
@@ -161,10 +160,10 @@ export function FoodQualityTags({
           </p>
         )}
         {cancerLinked.length > 0 && (
-          <div className="rounded-md bg-rose-50 p-2 ring-1 ring-rose-200" data-testid="cancer-links">
-            <p className="flex items-center gap-1 font-semibold text-rose-900">
-              <Ribbon className="h-3.5 w-3.5" />
-              Linked to cancer
+          <div className="rounded-md bg-amber-100/60 p-2 ring-1 ring-amber-200" data-testid="limit-links">
+            <p className="flex items-center gap-1 font-semibold text-amber-950">
+              <Scale className="h-3.5 w-3.5" />
+              Best limited
             </p>
             <ul className="mt-1 space-y-1">
               {cancerLinked.map((concern) => (
@@ -172,8 +171,8 @@ export function FoodQualityTags({
               ))}
             </ul>
             <p className="mt-1.5 text-[11px] text-gray-600">
-              These ratings describe how strong the evidence is that something can cause cancer, not how much one serving
-              raises your risk. Risk builds with how much and how often you eat it.
+              Fine as an occasional food. What matters is how much and how often, not a single serving. Evidence ratings
+              are from the World Health Organization’s cancer research agency (IARC).
             </p>
           </div>
         )}
@@ -201,20 +200,20 @@ export function FoodQualityTags({
   );
 }
 
-/** A tiny marker for tight spaces like menu tiles: only known carcinogens (IARC Group 1) get one. */
-export function CancerMarker({ quality }: { quality: FoodQuality | null | undefined }) {
+/** A tiny marker for tight spaces like menu tiles: only the strongest-evidence foods (IARC Group 1) get one. */
+export function LimitMarker({ quality }: { quality: FoodQuality | null | undefined }) {
   const known = quality?.concerns.filter((concern) => concern.cancer?.evidence === 'known') ?? [];
   if (!known.length) return null;
-  const label = `Known carcinogen: ${known.map((concern) => concern.label.toLowerCase()).join(', ')}`;
+  const label = `Best limited: ${known.map((concern) => concern.label.toLowerCase()).join(', ')}`;
   return (
     <span
-      className="inline-flex h-[14px] shrink-0 items-center rounded bg-rose-100 px-0.5 text-rose-900"
+      className="inline-flex h-[14px] shrink-0 items-center rounded bg-amber-100 px-0.5 text-amber-900"
       title={label}
       aria-label={label}
       role="img"
-      data-testid="cancer-marker"
+      data-testid="limit-marker"
     >
-      <Ribbon className="h-2.5 w-2.5" />
+      <Scale className="h-2.5 w-2.5" />
     </span>
   );
 }

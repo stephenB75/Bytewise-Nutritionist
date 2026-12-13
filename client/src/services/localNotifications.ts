@@ -1,5 +1,6 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications, type LocalNotificationSchema } from '@capacitor/local-notifications';
+import type { MealReminder, MealSlot } from '@/utils/mealReminders';
 
 const FASTING_COMPLETE_ID = 1001;
 const WATER_AFTERNOON_ID = 1002;
@@ -13,6 +14,7 @@ const WATER_AFTERNOON_BASE = 3000;
 const WATER_EVENING_BASE = 3010;
 const MEAL_LUNCH_BASE = 3020;
 const MEAL_DINNER_BASE = 3030;
+const MEAL_BREAKFAST_BASE = 3040;
 const CALORIE_GOAL_ID = 1007;
 const FASTING_MILESTONE_BASE = 1100;
 const ACHIEVEMENT_ID_BASE = 2000;
@@ -126,6 +128,7 @@ async function cancelAllPending(plugin: typeof LocalNotifications): Promise<void
     ...seriesIds(WATER_EVENING_BASE),
     ...seriesIds(MEAL_LUNCH_BASE),
     ...seriesIds(MEAL_DINNER_BASE),
+    ...seriesIds(MEAL_BREAKFAST_BASE),
   ];
   await cancelIds(plugin, known);
 }
@@ -399,13 +402,31 @@ function buildDailySeries(
   );
 }
 
+const MEAL_REMINDER_COPY: Record<MealSlot, { baseId: number; title: string; body: string }> = {
+  breakfast: {
+    baseId: MEAL_BREAKFAST_BASE,
+    title: 'Log breakfast 🍳',
+    body: 'Had breakfast? Add it now while you remember.',
+  },
+  lunch: {
+    baseId: MEAL_LUNCH_BASE,
+    title: 'Log lunch 🍽️',
+    body: "Had lunch? A quick add keeps today's totals right.",
+  },
+  dinner: {
+    baseId: MEAL_DINNER_BASE,
+    title: 'Log dinner 🍽️',
+    body: 'Had dinner? Add it so today’s calories and fibre are complete.',
+  },
+};
+
 /**
  * Schedules water and meal reminders for the next 7 days so they still fire
- * if the app stays closed. Skips today's copy once that goal is already met.
+ * if the app stays closed. Skips today's copy once that goal or meal is logged.
  */
 export async function syncDailyReminders(opts: {
   waterGlasses: number;
-  mealsLoggedToday: number;
+  mealReminders: MealReminder[];
 }): Promise<void> {
   try {
     const plugin = getPlugin();
@@ -420,13 +441,13 @@ export async function syncDailyReminders(opts: {
       ...seriesIds(WATER_EVENING_BASE),
       ...seriesIds(MEAL_LUNCH_BASE),
       ...seriesIds(MEAL_DINNER_BASE),
+      ...seriesIds(MEAL_BREAKFAST_BASE),
     ];
     await cancelIds(plugin, idsToCancel);
     if (!areOsNotificationsEnabled()) return;
     if (!(await ensurePermission(plugin))) return;
 
     const waterGoalMet = opts.waterGlasses >= 8;
-    const hasMeals = opts.mealsLoggedToday > 0;
     const notifications = [
       ...buildDailySeries(
         WATER_AFTERNOON_BASE,
@@ -446,24 +467,18 @@ export async function syncDailyReminders(opts: {
         'home',
         waterGoalMet,
       ),
-      ...buildDailySeries(
-        MEAL_LUNCH_BASE,
-        'Log lunch 🍽️',
-        "Nothing is on today's Journal yet. Add a meal so your calories stay accurate.",
-        13,
-        0,
-        'nutrition',
-        hasMeals,
-      ),
-      ...buildDailySeries(
-        MEAL_DINNER_BASE,
-        'Log dinner 🍽️',
-        'Still no meals logged today. A quick add on Tracker keeps your day complete.',
-        18,
-        30,
-        'nutrition',
-        hasMeals,
-      ),
+      ...opts.mealReminders.flatMap(({ slot, minuteOfDay, loggedToday }) => {
+        const copy = MEAL_REMINDER_COPY[slot];
+        return buildDailySeries(
+          copy.baseId,
+          copy.title,
+          copy.body,
+          Math.floor(minuteOfDay / 60),
+          minuteOfDay % 60,
+          'nutrition',
+          loggedToday,
+        );
+      }),
     ];
 
     if (notifications.length) {

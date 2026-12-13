@@ -11,7 +11,7 @@ import { logMeal } from '@/lib/mealsApi';
 import { authFetch, queryClient } from '@/lib/queryClient';
 import { getLocalDateKey } from '@/utils/dateUtils';
 import { mealTypeForNow, type MealType } from '@/components/UserFoodSuggestions';
-import { CancerMarker, FoodQualityTags, UpfMarker } from '@/components/FoodQualityTags';
+import { LimitMarker, FoodQualityTags, UpfMarker } from '@/components/FoodQualityTags';
 import type { FoodQuality } from '@shared/foodQuality';
 import { Keyboard, Loader2, Minus, Package, Plus, ScanBarcode, Search, X } from 'lucide-react';
 
@@ -599,7 +599,7 @@ export function PackagedFoodScanner() {
                     <div className="flex items-center gap-1.5">
                       <p className="truncate text-sm font-medium text-gray-950">{food.name}</p>
                       <UpfMarker quality={food.quality} />
-                      <CancerMarker quality={food.quality} />
+                      <LimitMarker quality={food.quality} />
                     </div>
                     <p className="truncate text-xs text-gray-600">
                       {[food.brand, servingCalories(food)].filter(Boolean).join(' · ')}

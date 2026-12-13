@@ -23,7 +23,7 @@ import {
   type FoodCuisine,
   type UsFoodRegion,
 } from '@/data/fastFoodMenu';
-import { CancerMarker, UpfMarker } from '@/components/FoodQualityTags';
+import { LimitMarker, UpfMarker } from '@/components/FoodQualityTags';
 import { SuggestPlaceDialog, useApprovedPlaces } from '@/components/SuggestPlaceDialog';
 import { assessFoodQuality, type FoodQuality } from '@shared/foodQuality';
 import { estimateMenuMicros } from '@shared/menuMicronutrients';
@@ -692,7 +692,7 @@ export function FastFoodMenu() {
                       <span className="ml-0.5 text-[9px] font-semibold uppercase tracking-wide">cal</span>
                     </p>
                     <span className="flex shrink-0 items-center gap-0.5">
-                      <CancerMarker quality={itemQuality(item)} />
+                      <LimitMarker quality={itemQuality(item)} />
                       <UpfMarker quality={itemQuality(item)} />
                     </span>
                   </div>

@@ -4,6 +4,7 @@ import { Coffee, Moon, PieChart, Sun, Sunrise, Utensils } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { getLocalDateKey, getMealDateKey, getWeekDates } from '@/utils/dateUtils';
 import { assessFoodQuality } from '@shared/foodQuality';
+import { WATCH_ITEMS, countWatchedFoods } from '@/utils/foodWatch';
 
 type TrendMeal = {
   date?: string;
@@ -68,7 +69,7 @@ function isInCurrentWeek(meal: TrendMeal, weekKeys: Set<string>): boolean {
 }
 
 export function FoodTypeTrendsCard({ meals = [] }: { meals?: TrendMeal[] }) {
-  const { chartData, totals, topType, observations, qualityData, flaggedPercent } = useMemo(() => {
+  const { chartData, totals, topType, observations, qualityData, flaggedPercent, watchCounts } = useMemo(() => {
     const weekKeys = new Set(getWeekDates().map((date) => getLocalDateKey(date)));
     const weekMeals = meals.filter((meal) => isInCurrentWeek(meal, weekKeys));
 
@@ -144,6 +145,7 @@ export function FoodTypeTrendsCard({ meals = [] }: { meals?: TrendMeal[] }) {
       observations: observations.slice(0, 2),
       qualityData,
       flaggedPercent,
+      watchCounts: countWatchedFoods(weekMeals),
     };
   }, [meals]);
 
@@ -254,8 +256,23 @@ export function FoodTypeTrendsCard({ meals = [] }: { meals?: TrendMeal[] }) {
                 ))}
               </ul>
             </div>
+            <ul className="mt-3 space-y-1.5 border-t border-amber-200 pt-2" data-testid="list-food-limit-counts">
+              {WATCH_ITEMS.map((item) => {
+                const count = watchCounts[item.id];
+                const aboveGuide = count > item.weeklyLimit;
+                return (
+                  <li key={item.id} className="flex items-baseline gap-2 text-xs" data-testid={`limit-count-${item.id}`}>
+                    <span className="shrink-0 text-gray-900">{item.label}</span>
+                    <span className="min-w-0 flex-1 truncate text-gray-600">{item.guide}</span>
+                    <span className={`w-7 shrink-0 text-right font-semibold tabular-nums ${aboveGuide ? 'text-amber-800' : 'text-gray-900'}`}>
+                      {count}×
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
             <p className="mt-2 text-[11px] leading-snug text-gray-600">
-              Estimated from the names of meals logged this week, using the same UPF and GMO tags as the Tracker.
+              Estimated from the names of meals logged this week, using the same food tags as the Tracker.
             </p>
           </div>
 

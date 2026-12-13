@@ -8,31 +8,16 @@ export type WatchId = 'processed-meat' | 'red-meat' | 'alcohol';
 export const WATCH_ITEMS: Array<{
   id: WatchId;
   label: string;
-  /** Entries a week before the card flags it; null means no safe amount is set. */
-  weeklyLimit: number | null;
+  /** Weekly entries before the count is highlighted; 0 means any entry is. */
+  weeklyLimit: number;
   guide: string;
 }> = [
-  {
-    id: 'processed-meat',
-    label: 'Processed meat',
-    weeklyLimit: null,
-    guide: 'Known cause of colorectal cancer (IARC Group 1). Eat as little as possible.',
-  },
-  {
-    id: 'red-meat',
-    label: 'Red meat',
-    weeklyLimit: 3,
-    guide: 'Probable cause (IARC Group 2A). About 3 portions, 350–500 g cooked, a week at most.',
-  },
-  {
-    id: 'alcohol',
-    label: 'Alcohol',
-    weeklyLimit: 7,
-    guide: 'Known cause of 7 cancers (IARC Group 1). US guidance is up to 1 drink a day for women, 2 for men; less is safer.',
-  },
+  { id: 'processed-meat', label: 'Processed meat', weeklyLimit: 0, guide: 'best kept occasional' },
+  { id: 'red-meat', label: 'Red meat', weeklyLimit: 3, guide: 'about 3 portions a week' },
+  { id: 'alcohol', label: 'Alcohol', weeklyLimit: 7, guide: 'the less the better' },
 ];
 
-type WatchMeal = { name?: string; fiber?: number; totalFiber?: number };
+type WatchMeal = { name?: string };
 
 const concernCache = new Map<string, Set<string>>();
 
@@ -45,11 +30,7 @@ function concernIds(name: string): Set<string> {
   return ids;
 }
 
-export function mealFiber(meal: WatchMeal): number {
-  return Number(meal.totalFiber ?? meal.fiber) || 0;
-}
-
-/** Logged entries whose name carries each cancer-linked tag, the same tags the Tracker shows. */
+/** Logged entries whose name carries each tag, using the same food tags the Tracker shows. */
 export function countWatchedFoods(meals: WatchMeal[]): Record<WatchId, number> {
   const counts: Record<WatchId, number> = { 'processed-meat': 0, 'red-meat': 0, alcohol: 0 };
   for (const meal of meals) {

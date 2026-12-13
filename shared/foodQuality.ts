@@ -97,7 +97,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'processed-meat',
     label: 'Processed meat',
-    detail: 'Meat that is cured, smoked, salted or fermented, such as bacon, ham, hot dogs, sausages and deli meats. Each 50 g eaten daily is linked to about an 18% higher risk of colorectal cancer.',
+    detail: 'Cured, smoked or salted meats such as bacon, ham, hot dogs, sausages and deli meats. Guidelines suggest keeping them occasional: eating them daily (about 50 g) is linked to an 18% higher risk of colorectal cancer over time.',
     eNumbers: [],
     pattern: PROCESSED_MEAT,
     names: PROCESSED_MEAT,
@@ -107,7 +107,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'alcohol',
     label: 'Alcohol',
-    detail: 'Causes at least seven cancers, including breast, colorectal, liver, mouth and throat. Risk starts at low intake and rises with each drink.',
+    detail: 'Health guidelines suggest drinking less, or not at all. Regular drinking raises the risk of liver disease and several cancers, and the risk grows with each drink.',
     eNumbers: [],
     names: /\b((?<!(root|ginger|butter) )beers?(?![- ](batter|cheese|brats?))|lager|ipa|stout|wines?(?![- ](vinegar|sauce|braised|reduction|glaze))|prosecco|champagne(?! vinaigrette)|mimosas?|sangria|margaritas?(?! pizza)|mojitos?|martinis?|daiquiris?|pi[ñn]a coladas?|cocktails?|(?<!(alla|rigatoni|penne|pasta) )vodka(?! (sauce|pasta|penne|rigatoni))|whiske?y(?! (glaze|sauce))|bourbon(?! (chicken|bbq|sauce|glaze|brown|street|steak|salmon|pecan))|tequila(?! lime)|rum(?! (cake|raisin|balls?))|gin|sake|soju|hard seltzers?|hard cider|white claw|mai tais?|bloody marys?|old fashioned|cosmopolitan|liqueur|baileys|kahlua|spiked)\b/,
     nameOnly: true,
@@ -127,7 +127,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'red-meat',
     label: 'Red meat',
-    detail: 'Beef, pork, lamb and goat, mainly linked to colorectal cancer. The World Cancer Research Fund suggests no more than about 350–500 g cooked a week.',
+    detail: 'Beef, pork, lamb and goat: a good source of protein and iron. Guidelines suggest about 3 portions (350–500 g cooked) a week, since eating more is linked to colorectal cancer.',
     eNumbers: [],
     pattern: RED_MEAT,
     names: RED_MEAT,
@@ -197,7 +197,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'bha',
     label: 'BHA',
-    detail: 'Synthetic preservative listed by the US National Toxicology Program as reasonably anticipated to be a human carcinogen.',
+    detail: 'Synthetic preservative under review after animal studies raised safety concerns; the EU and Japan restrict it.',
     eNumbers: ['e320'],
     pattern: /\bbha\b|butylated hydroxyanisole/,
     cancer: { evidence: 'possible', source: 'IARC Group 2B; US NTP' },
