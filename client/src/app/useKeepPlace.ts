@@ -13,6 +13,8 @@ export function useKeepPlace(content: RefObject<HTMLElement>) {
     let anchor: { element: Element; top: number } | null = null;
 
     const remember = () => {
+      // Behind an open sheet, only iOS moves the page.
+      if (document.querySelector('[role="dialog"]')) return;
       if (settling || window.innerWidth !== width || Math.abs(window.scrollY - restoredTo) < 2) return;
       restoredTo = -1;
       anchor = null;
@@ -42,7 +44,7 @@ export function useKeepPlace(content: RefObject<HTMLElement>) {
         restore();
         restoredTo = window.scrollY;
         finish();
-      }, 900);
+      }, 1200);
       requestAnimationFrame(restore);
     };
 

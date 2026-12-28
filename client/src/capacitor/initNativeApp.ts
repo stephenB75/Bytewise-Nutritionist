@@ -148,6 +148,7 @@ async function initKeyboardHandling(): Promise<void> {
   // Where the page was before the keyboard opened, and whether a sheet was open over it.
   let pageScroll: number | null = null;
   let inSheet = false;
+  let pageWidth = 0;
   // Turning the phone can report a keyboard when none is open.
   const noKeyboard = (keyboardHeight: number) => (isIos && keyboardHeight < 100) || !isTextField(document.activeElement);
 
@@ -169,14 +170,15 @@ async function initKeyboardHandling(): Promise<void> {
   });
   await Keyboard.addListener('keyboardDidHide', () => {
     clearKeyboardHeight();
-    // iOS can move the page behind an open sheet.
-    if (inSheet && pageScroll !== null) window.scrollTo(0, pageScroll);
+    // iOS can move the page behind an open sheet. After a turn the old position means nothing, and useKeepPlace takes over.
+    if (inSheet && pageScroll !== null && window.innerWidth === pageWidth) window.scrollTo(0, pageScroll);
     pageScroll = null;
   });
 
   onTextFieldFocus((field) => {
     if (!isKeyboardOpen()) {
       pageScroll = window.scrollY;
+      pageWidth = window.innerWidth;
       inSheet = !!field.closest('[role="dialog"]');
     }
     const raw = getComputedStyle(document.documentElement).getPropertyValue(KEYBOARD_HEIGHT_VAR);
