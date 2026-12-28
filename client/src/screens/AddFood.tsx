@@ -418,10 +418,16 @@ function SearchResults({
     queryFn: () => import('@shared/fastFoodMenu'),
     staleTime: Infinity,
   });
-  const restaurant = useMemo(
-    () => (menus.data && query.length >= 3 ? menus.data.searchFastFood(query).slice(0, 8).map(foodFromMenuItem) : []),
-    [menus.data, query],
-  );
+  const restaurant = useMemo(() => {
+    if (!menus.data || query.length < 3) return [];
+    // Dishes named after the search come before ones that only relate to it.
+    const words = query.toLowerCase().split(/\s+/);
+    const matches = (name: string) => words.filter((word) => name.toLowerCase().includes(word)).length;
+    return menus.data.searchFastFood(query)
+      .sort((a, b) => matches(b.name) - matches(a.name))
+      .slice(0, 8)
+      .map(foodFromMenuItem);
+  }, [menus.data, query]);
   const packaged = useQuery({
     queryKey: ['packaged-search', settled.toLowerCase()],
     queryFn: ({ signal }) => searchPackagedFoods(settled, signal),
