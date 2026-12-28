@@ -3,6 +3,26 @@ import { Capacitor } from '@capacitor/core';
 const KEYBOARD_OPEN_CLASS = 'keyboard-open';
 const KEYBOARD_HEIGHT_VAR = '--keyboard-height';
 
+const isKeyboardOpen = () => document.body.classList.contains(KEYBOARD_OPEN_CLASS);
+
+/**
+ * iOS shrinks the page while the keyboard is up, and `svh` shrinks with it. Screen-tall sections use
+ * this height instead, so nothing below them moves when the keyboard opens or closes.
+ */
+function trackScreenHeight(): void {
+  let width = 0;
+  let height = 0;
+  const update = () => {
+    const typing = isKeyboardOpen() || isTextField(document.activeElement);
+    if (typing && window.innerWidth === width && window.innerHeight < height) return;
+    width = window.innerWidth;
+    height = window.innerHeight;
+    document.documentElement.style.setProperty('--screen-height', `${height}px`);
+  };
+  update();
+  window.addEventListener('resize', update);
+}
+
 /** `px` is how much of the page the keyboard covers, which is 0 where the page shrinks to make room. */
 function setKeyboardHeight(px: number, open = px > 0): void {
   document.documentElement.style.setProperty(KEYBOARD_HEIGHT_VAR, `${Math.max(0, Math.round(px))}px`);
@@ -72,13 +92,16 @@ function revealFocusedField(keyboardHeight = 0): void {
   const run = () => {
     if (document.activeElement !== el) return;
     const rect = el.getBoundingClientRect();
+    // Keep the field's label in view too.
+    const label = (el as HTMLInputElement).labels?.[0]?.getBoundingClientRect();
+    const top = Math.min(rect.top, label?.top ?? rect.top);
     const cover = visibleKeyboardCover(keyboardHeight);
     const bottomLimit = window.innerHeight - cover - 20;
     const topLimit = 12;
-    if (rect.bottom <= bottomLimit && rect.top >= topLimit) return;
+    if (rect.bottom <= bottomLimit && top >= topLimit) return;
 
     const overflowBottom = rect.bottom - bottomLimit;
-    const overflowTop = topLimit - rect.top;
+    const overflowTop = topLimit - top;
     const delta = overflowBottom > 0 ? overflowBottom + 28 : -(overflowTop + 16);
     const scroller = nearestScroller(el);
     scroller?.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
@@ -173,6 +196,8 @@ export async function initNativeApp(): Promise<void> {
     initBrowserKeyboardHandling();
     return;
   }
+
+  trackScreenHeight();
 
   try {
     const { StatusBar, Style } = await import('@capacitor/status-bar');

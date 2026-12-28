@@ -63,7 +63,7 @@ export function FoodPhoto({ action, onAction }: { action: string; onAction: () =
   }, [photo]);
 
   return (
-    <section className="relative h-[100svh] min-h-[26rem] overflow-hidden bg-ink text-white" data-testid="food-photo" aria-label="Food idea">
+    <section className="relative h-[var(--screen-height,100svh)] min-h-[26rem] overflow-hidden bg-ink text-white" data-testid="food-photo" aria-label="Food idea">
       {previous && <Picture key={`previous-${previous.src}`} photo={previous} />}
       <Picture key={photo.src} photo={photo} fade={!!previous} />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 via-40% to-black/30" aria-hidden />

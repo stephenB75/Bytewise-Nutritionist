@@ -146,7 +146,7 @@ function Shell() {
         />
       )}
       {/* As tall as the screen, so even a short screen can scroll clear of the photo. */}
-      <div ref={contentRef} className="min-h-[100svh]">
+      <div ref={contentRef} className="min-h-[var(--screen-height,100svh)]">
         {tab === 'home' && (
           <TodayScreen
             today={today}
