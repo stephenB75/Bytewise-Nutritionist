@@ -31,7 +31,7 @@ export function ScreenBody({ children, wide }: { children: ReactNode; wide?: boo
 /** One column on a phone; side by side, with the gap over the fold, once a foldable is opened. */
 export function Columns({ children }: { children: [ReactNode, ReactNode] }) {
   return (
-    <div className="fold-columns space-y-6">
+    <div className="fold-columns">
       {children.map((column, index) => <div key={index} className="min-w-0 space-y-6 empty:hidden">{column}</div>)}
     </div>
   );

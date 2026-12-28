@@ -104,15 +104,16 @@
   }
 
   /* Two columns once a foldable is open. An empty first column gives its space to the second. */
+  .fold-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
   @media (min-width: 880px) {
     .fold-columns {
-      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
       gap: 2.5rem;
-    }
-    .fold-columns > * {
-      margin-top: 0;
     }
     .fold-columns > :empty + * {
       grid-column: 1 / -1;
