@@ -93,7 +93,7 @@ calorie,nutrition,fasting,macros,meal tracker,diet,apple health,food log,intermi
 |-------|--------|
 | Primary category | Health & Fitness |
 | Secondary category | Food & Drink |
-| Age rating | 4+ (nutrition / lifestyle) |
+| Age rating | 18+ (the app is for adults only) |
 
 ### URLs
 

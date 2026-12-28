@@ -33,7 +33,7 @@ export function useAiPermission() {
           <li>Food photos you choose, to find the foods in them</li>
           <li>Your logged meals, totals and goals, when you ask AI about your meals</li>
         </ul>
-        <p>Your name, email and Apple Health information aren't included. You can change this later in Profile, under Your data.</p>
+        <p>Your name, email and Apple Health information aren't included. This is for people aged 18 and over. You can change this later in Profile, under Your data.</p>
         <Button onClick={allow} className="h-12 w-full text-base font-semibold" data-testid="button-allow-ai">Allow</Button>
         <Button variant="outline" onClick={() => setWaiting(null)} className="h-12 w-full text-base" data-testid="button-decline-ai">Not now</Button>
         <p className="text-center"><PrivacyPolicyLink /></p>

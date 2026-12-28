@@ -33,6 +33,7 @@ export function SignOnModule() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -97,7 +98,7 @@ export function SignOnModule() {
   };
 
   const action = { signin: 'Sign in', signup: 'Create account', reset: 'Email me a link', verify: 'Send it again' }[mode];
-  const ready = !!email.trim() && (mode === 'signin' ? !!password : mode === 'signup' ? passwordReady : true);
+  const ready = !!email.trim() && (mode === 'signin' ? !!password : mode === 'signup' ? passwordReady && adult : true);
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -146,6 +147,13 @@ export function SignOnModule() {
             </ul>
           )}
         </div>
+      )}
+
+      {mode === 'signup' && (
+        <label className="flex min-h-[44px] items-center gap-3 text-[15px]">
+          <input type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} className="h-5 w-5 shrink-0 accent-ink" data-testid="checkbox-adult" />
+          I'm 18 or older
+        </label>
       )}
 
       {error && <p className="text-[15px] text-danger" role="alert" data-testid="auth-error">{error}</p>}

@@ -74,8 +74,8 @@ export function PrivacyPolicyText() {
         </List>
         <p>Deletion can't be undone. Backups and technical logs may hold copies for a limited time afterward. You can turn off Apple Health access in the Health app.</p>
       </Section>
-      <Section title="Children">
-        <p>Bytewise Nutritionist isn't meant for children under 13, and we don't knowingly collect their information.</p>
+      <Section title="Adults only">
+        <p>Bytewise Nutritionist is for people aged 18 and over. We don't knowingly collect information from anyone younger, and will delete it if we learn that we have.</p>
       </Section>
       <Section title="Changes and questions">
         <p>If this policy changes, we'll update this page and the date at the top. To ask a question, or to see, correct or delete your information, write to <a className="underline underline-offset-4" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
