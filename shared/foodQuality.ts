@@ -94,8 +94,11 @@ const RED_MEAT = new RegExp(
 const ALCOHOL_IN_FOOD = /\b(glazed?|brined|battered|braised|marinated|infused|sauce|chicken|salmon|shrimp|fish|seafood|burgers?|steak|pork|ribs|wings|tacos?|pizza|pasta|penne|rigatoni|bbq|cakes?|cupcakes?|donuts?|doughnuts?|pies?|brownies?|cookies?|ice cream|ice|gelato|sorbet|lemonade|coffee|latte|tea|oats|oatmeal|fruit cocktail|mocktails?|virgin|non-?alcoholic|alcohol[- ]free|zero[- ]proof)\b/;
 const ANY_MEAT = /\b(beef|steaks?|burgers?|whopper|brisket|ribs|pork|chicken|wings|turkey|lamb|goat|sausages?|hot ?dogs?|brats?|fish|salmon|meats?|ribeye|sirloin|patty|bacon|ham|oxtail)\b/;
 
-/** Any meat in an ingredient list, including the languages common on imported labels. */
-const MEAT_INGREDIENT = /\b(beef|pork|ham|bacon|veal|lamb|mutton|goat|venison|chicken|turkey|duck|meat|boeuf|bœuf|porc|viande|rindfleisch|schweinefleisch|fleisch|cerdo|ternera|carne|manzo|maiale)\b/;
+/**
+ * Any meat in an ingredient list, including the languages common on imported labels. Some bacon labels
+ * name only the cure, and sodium nitrite is used for little else.
+ */
+const MEAT_INGREDIENT = /\b(beef|pork|ham|bacon|veal|lamb|mutton|goat|venison|chicken|turkey|duck|meat|boeuf|bœuf|porc|viande|rindfleisch|schweinefleisch|fleisch|cerdo|ternera|carne|manzo|maiale|(sodium|potassium) nitrite)\b/;
 
 const IMPORTED_RED_MEAT = /\b(boeuf|bœuf|porc|rindfleisch|schweinefleisch|cerdo|ternera|manzo|maiale)\b/;
 

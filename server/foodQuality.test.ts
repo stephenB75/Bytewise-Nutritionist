@@ -50,5 +50,7 @@ test('an ingredient list decides, whatever the name suggests', () => {
   assert.ok(!ids('Smoky Bacon Crisps', 'potatoes, sunflower oil, salt').includes('processed-meat'));
   assert.ok(ids('Beef Burger', 'beef, water, salt').includes('red-meat'));
   assert.ok(ids('Thick Cut Bacon', 'pork, water, salt, sugar').includes('processed-meat'));
+  assert.ok(ids('Bacon', 'water, salt, sugar, sodium phosphate, sodium nitrite').includes('processed-meat'));
+  assert.ok(!ids('Hot Dog Buns', 'enriched flour (thiamin mononitrate), water, yeast').includes('processed-meat'));
   assert.ok(ids('Turkey Franks', 'turkey, water, salt, sodium nitrite').includes('processed-meat'));
 });
