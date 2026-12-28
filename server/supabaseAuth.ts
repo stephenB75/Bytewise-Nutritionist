@@ -15,20 +15,24 @@ if (!getSupabaseServiceKey()) {
   console.warn('SUPABASE_SERVICE_ROLE_KEY is missing or still a placeholder. Set it on Railway runtime.');
 }
 
-// Create Supabase client for regular operations
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const serverAuthOptions = {
+  auth: { autoRefreshToken: false, persistSession: false, detectSessionInUrl: false },
+};
 
-// Create admin client for server-side operations (email verification, etc.)
-const supabaseAdmin = SUPABASE_SERVICE_KEY 
-  ? createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false
-      }
-    })
-  : supabase;
+/**
+ * Database, storage and `auth.admin` access, shared by every request.
+ *
+ * Never call signUp, signInWithPassword, verifyOtp, setSession or updateUser on this client.
+ * supabase-js keeps the resulting session in memory, even with persistSession off, and then
+ * sends every later request from every user as that person. Use createAuthClient() instead.
+ */
+const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY, serverAuthOptions);
 
-// Export both clients
+/** A throwaway client for one sign-in, sign-up or verification, so its session dies with the request. */
+export function createAuthClient() {
+  return createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY || SUPABASE_ANON_KEY, serverAuthOptions);
+}
+
 export { supabaseAdmin };
 
 // Enhanced request type with user info  
@@ -152,16 +156,3 @@ export const optionalAuth: AuthMiddleware = async (
   
   next();
 };
-
-// Setup function for Supabase authentication
-export async function setupAuth(app: any) {
-  
-  // Test Supabase connection
-  try {
-    const { data, error } = await supabase.auth.getSession();
-  } catch (error) {
-  }
-}
-
-// Export regular client for authentication
-export { supabase as serverSupabase };

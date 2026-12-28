@@ -61,7 +61,7 @@ function toClient(row: any) {
   };
 }
 
-function requireAdmin(req: any, res: Response, next: () => void) {
+export function requireAdmin(req: any, res: Response, next: () => void) {
   if (!isAdminEmail(req.user?.email)) return res.status(403).json({ message: 'Admins only' });
   next();
 }
