@@ -23,9 +23,10 @@ test('a restaurant\'s name never changes how its dishes are judged', () => {
 test('foods with a cancer link are recognised, and plain foods are not', () => {
   const linked = (name: string) => assessFoodQuality({ name }).concerns.filter((concern) => concern.cancer).map((concern) => concern.id);
   for (const name of ['Hot dog', 'Bacon and eggs', 'Egg McMuffin', 'Turkey bacon']) assert.ok(linked(name).includes('processed-meat'), name);
-  for (const name of ['Beef stew', 'Burger King Whopper']) assert.ok(linked(name).includes('red-meat'), name);
+  for (const name of ['Beef stew', 'Burger King Whopper', 'Classic Combo (ribs & chicken tenders)', 'Loaded nachos with beef and beans']) assert.ok(linked(name).includes('red-meat'), name);
+  assert.ok(!linked('Neighborhood Nachos with Chicken').includes('red-meat'));
   assert.ok(linked('Red wine').includes('alcohol'));
-  for (const name of ['Apple', 'Oatmeal with banana', 'Greek yogurt', 'Hot dog bun', 'Veggie burger', 'Ginger beer', 'Hamburger bun', 'Steak sauce', 'Burger King Side Salad']) {
+  for (const name of ['Apple', 'Oatmeal with banana', 'Greek yogurt', 'Hot dog bun', 'Veggie burger', 'Ginger beer', 'Hamburger bun', 'Vegetable Patty', 'Chicken Jamaican Patty', 'Steak sauce', 'Burger King Side Salad']) {
     assert.deepEqual(linked(name), [], name);
   }
 });
