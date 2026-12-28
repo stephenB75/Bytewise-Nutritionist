@@ -67,6 +67,8 @@ export function FoodPhoto({ action, onAction }: { action: string; onAction: () =
       {previous && <Picture key={`previous-${previous.src}`} photo={previous} />}
       <Picture key={photo.src} photo={photo} fade={!!previous} />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 via-40% to-black/30" aria-hidden />
+      {/* A closed iPhone Duo has its clock at the side, in black. */}
+      <div className="absolute inset-y-0 right-0 hidden w-[env(safe-area-inset-right,0px)] bg-brand portrait:block" aria-hidden />
       <div className="safe-x absolute inset-x-0 bottom-0">
         <div className="mx-auto w-full max-w-3xl px-5 pb-[calc(var(--nav-height)+2.25rem)] min-[880px]:max-w-5xl">
           <p className="text-base font-semibold">{photo.food}</p>

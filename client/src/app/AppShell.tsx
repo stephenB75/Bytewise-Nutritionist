@@ -140,6 +140,8 @@ function Shell() {
 
   return (
     <div data-testid="app-container" className="min-h-[100dvh] pb-[var(--nav-height)]">
+      {/* Where the page runs under the clock, this keeps scrolled content from showing through it. */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[env(safe-area-inset-top,0px)] bg-brand" aria-hidden />
       {!(tab === 'profile' && section && user) && (
         <FoodPhoto
           key={tab}
@@ -224,7 +226,7 @@ function Shell() {
       <nav
         data-testid="navigation-tabs"
         aria-label="Main"
-        className="safe-x fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] [.keyboard-open_&]:hidden"
+        className="safe-x fixed inset-x-0 bottom-0 z-40 border-t portrait:px-0 border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] [.keyboard-open_&]:hidden"
       >
         <div className="mx-auto grid h-16 max-w-lg grid-cols-5">
           {TABS.slice(0, 2).map((item) => <NavButton key={item.id} {...item} active={tab === item.id} onClick={() => openTab(item.id, null, 'photo')} />)}

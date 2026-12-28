@@ -17,6 +17,13 @@ function trackScreenHeight(onTurned: () => void): void {
     if (typing && window.innerWidth === width && window.innerHeight < height) return;
     const turned = width > 0 && window.innerWidth !== width;
     width = window.innerWidth;
+    if (turned && typing) {
+      // With the keyboard up, iOS gives the page the wrong height or none at all. Closing it puts that right,
+      // and what was typed stays.
+      (document.activeElement as HTMLElement | null)?.blur();
+      onTurned();
+      return;
+    }
     height = window.innerHeight;
     document.documentElement.style.setProperty('--screen-height', `${height}px`);
     if (turned) onTurned();
@@ -217,6 +224,10 @@ async function settleAfterTurning(): Promise<void> {
   if (isTextField(document.activeElement)) return;
   clearKeyboardHeight();
   try {
+    if (Capacitor.getPlatform() === 'ios') {
+      const { Keyboard } = await import('@capacitor/keyboard');
+      await Keyboard.hide();
+    }
     const { StatusBar } = await import('@capacitor/status-bar');
     // The plugin only lays the page out again when this value changes.
     await StatusBar.setOverlaysWebView({ overlay: true });
@@ -224,6 +235,7 @@ async function settleAfterTurning(): Promise<void> {
   } catch {
     // Optional plugin
   }
+  window.dispatchEvent(new Event('resize'));
 }
 
 export async function initNativeApp(): Promise<void> {
