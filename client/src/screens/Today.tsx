@@ -5,7 +5,7 @@ import { ExerciseMinutesCard } from '@/components/ExerciseMinutesCard';
 import { FoodMarkers } from '@/components/FoodQualityTags';
 import { WaterCard } from '@/components/WaterCard';
 import { useDay, type Goals, type RunningFast } from '@/app/data';
-import { FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
+import { Columns, FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import { SLOT_LABEL, SLOTS, slotOf, splitMealName, formatQuantity, type Slot } from '@/features/food/food';
 import type { LoggedMeal } from '@/lib/mealsApi';
 import { FIBER_DAILY_GOAL_G, SUGAR_DAILY_LIMIT_G, qualityFromName } from '@/utils/foodWatch';
@@ -54,6 +54,7 @@ export function TodayScreen(props: Props) {
   return (
     <div data-page="dashboard">
       <ScreenHeader
+        wide
         action={bell}
         title={
           <div className="-ml-3 flex min-w-0 items-center">
@@ -116,7 +117,7 @@ export function TodayScreen(props: Props) {
         </div>
       </ScreenHeader>
 
-      <ScreenBody>
+      <ScreenBody wide>
         {notice}
         {props.mealsFailed && (
           <Panel className="flex items-center justify-between gap-3 p-4">
@@ -127,33 +128,37 @@ export function TodayScreen(props: Props) {
           </Panel>
         )}
 
-        <Panel className="divide-y divide-line" data-testid="meal-history" aria-busy={props.mealsLoading}>
-          {SLOTS.map((slot) => (
-            <MealSlot
-              key={slot}
-              slot={slot}
-              meals={meals.filter((meal) => slotOf(meal.mealType) === slot)}
-              onAdd={() => props.onAdd(slot)}
-              onEdit={props.onEdit}
-            />
-          ))}
-        </Panel>
+        <Columns>
+          <Panel className="divide-y divide-line" data-testid="meal-history" aria-busy={props.mealsLoading}>
+            {SLOTS.map((slot) => (
+              <MealSlot
+                key={slot}
+                slot={slot}
+                meals={meals.filter((meal) => slotOf(meal.mealType) === slot)}
+                onAdd={() => props.onAdd(slot)}
+                onEdit={props.onEdit}
+              />
+            ))}
+          </Panel>
 
-        {isToday && (
           <>
-            <WaterPanel {...props.water} />
-            <FastRow fast={props.fast} onOpen={props.onOpenFasting} />
+            {isToday && (
+              <>
+                <WaterPanel {...props.water} />
+                <FastRow fast={props.fast} onOpen={props.onOpenFasting} />
+              </>
+            )}
+
+            <Micronutrients totals={totals} />
+
+            {isToday && (
+              <div className="grid gap-4 md:grid-cols-2 min-[880px]:grid-cols-1">
+                <AppleFitnessCard onConnect={props.onConnectHealth} />
+                <ExerciseMinutesCard onConnect={props.onConnectHealth} />
+              </div>
+            )}
           </>
-        )}
-
-        <Micronutrients totals={totals} />
-
-        {isToday && (
-          <div className="grid gap-4 md:grid-cols-2">
-            <AppleFitnessCard onConnect={props.onConnectHealth} />
-            <ExerciseMinutesCard onConnect={props.onConnectHealth} />
-          </div>
-        )}
+        </Columns>
       </ScreenBody>
     </div>
   );

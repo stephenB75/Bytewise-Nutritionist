@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
+import { Columns, FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import {
   FASTING_OUTCOME_LABEL, FastingTrendsCard, fastingHoursFasted, fastingOutcome, fastingTargetHours,
 } from '@/features/fasting/FastingTrendsCard';
@@ -41,7 +41,7 @@ export function FastingScreen() {
 
   return (
     <div data-page="fasting">
-      <ScreenHeader title="Fasting">
+      <ScreenHeader title="Fasting" wide>
         <div className="pt-4" data-testid="fasting-tracker">
           <p className="flex flex-wrap items-baseline gap-x-2.5">
             <span className="font-display text-[4.5rem] font-bold leading-[0.85] tracking-[-0.03em] tabular-nums" data-testid="text-fast-remaining">
@@ -96,39 +96,43 @@ export function FastingScreen() {
         </div>
       </ScreenHeader>
 
-      <ScreenBody>
-        <Panel data-testid="fasting-plans">
-          <h2 className="font-display px-4 pt-4 text-lg font-semibold">{session ? 'Your plan' : 'Choose a plan'}</h2>
-          <div role="radiogroup" aria-label="Fasting plan" className="divide-y divide-line">
-            {(session ? FASTING_PLANS.filter(({ id }) => id === session.planId) : FASTING_PLANS).map((option) => (
-              <PlanRow key={option.id} plan={option} selected={option.id === plan.id} disabled={!!session} onChoose={() => choosePlan(option)} />
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => setTipsOpen(true)}
-            className="flex min-h-[52px] w-full items-center justify-between border-t border-line px-4 text-left text-[15px] font-medium"
-            data-testid="button-fasting-tips"
-          >
-            Tips and safety <ChevronRight className="h-5 w-5 text-soft" aria-hidden />
-          </button>
-        </Panel>
+      <ScreenBody wide>
+        <Columns>
+          <Panel data-testid="fasting-plans">
+            <h2 className="font-display px-4 pt-4 text-lg font-semibold">{session ? 'Your plan' : 'Choose a plan'}</h2>
+            <div role="radiogroup" aria-label="Fasting plan" className="divide-y divide-line">
+              {(session ? FASTING_PLANS.filter(({ id }) => id === session.planId) : FASTING_PLANS).map((option) => (
+                <PlanRow key={option.id} plan={option} selected={option.id === plan.id} disabled={!!session} onChoose={() => choosePlan(option)} />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setTipsOpen(true)}
+              className="flex min-h-[52px] w-full items-center justify-between border-t border-line px-4 text-left text-[15px] font-medium"
+              data-testid="button-fasting-tips"
+            >
+              Tips and safety <ChevronRight className="h-5 w-5 text-soft" aria-hidden />
+            </button>
+          </Panel>
 
-        <Panel data-testid="fasting-history">
-          <h2 className="font-display flex items-center justify-between px-4 pb-1 pt-4 text-lg font-semibold">
-            Recent fasts
-            {syncing && <Loader2 className="h-4 w-4 animate-spin text-soft" aria-label="Loading" />}
-          </h2>
-          {pastSessions.length === 0 ? (
-            <p className="px-4 pb-4 text-[15px] text-soft">Fasts you finish will be listed here.</p>
-          ) : (
-            <ul className="divide-y divide-line">
-              {pastSessions.map((past: any, index: number) => <PastFast key={past.id || index} fast={past} />)}
-            </ul>
-          )}
-        </Panel>
+          <>
+            <Panel data-testid="fasting-history">
+              <h2 className="font-display flex items-center justify-between px-4 pb-1 pt-4 text-lg font-semibold">
+                Recent fasts
+                {syncing && <Loader2 className="h-4 w-4 animate-spin text-soft" aria-label="Loading" />}
+              </h2>
+              {pastSessions.length === 0 ? (
+                <p className="px-4 pb-4 text-[15px] text-soft">Fasts you finish will be listed here.</p>
+              ) : (
+                <ul className="divide-y divide-line">
+                  {pastSessions.map((past: any, index: number) => <PastFast key={past.id || index} fast={past} />)}
+                </ul>
+              )}
+            </Panel>
 
-        <FastingTrendsCard sessions={history} />
+            <FastingTrendsCard sessions={history} />
+          </>
+        </Columns>
       </ScreenBody>
 
       <FullSheet open={tipsOpen} onClose={() => setTipsOpen(false)} title="Fasting tips and safety">

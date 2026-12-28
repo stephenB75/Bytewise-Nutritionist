@@ -97,6 +97,12 @@
     font-feature-settings: 'tnum';
   }
 
+  /* Clears the camera or system bar at the side of a phone held sideways. */
+  .safe-x {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
   /* White text on a coloured fill. */
   .on-color {
     color: #fff;

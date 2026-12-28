@@ -7,6 +7,7 @@ import { SaveAccountPrompt } from '@/components/SaveAccountPrompt';
 import { Button } from '@/components/ui/button';
 import { useGoals, useMeals, useRunningFast, useToday, useWater } from '@/app/data';
 import { FoodPhoto } from '@/app/FoodPhoto';
+import { useKeepPlace } from '@/app/useKeepPlace';
 import { SnackProvider, useSnack } from '@/app/snack';
 import { FullSheet, Panel } from '@/app/ui';
 import { useNotifications, type AppNotification, type Notify } from '@/app/useNotifications';
@@ -85,6 +86,7 @@ function Shell() {
     const top = jump.to === 'photo' ? 0 : (contentRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
     window.scrollTo(0, top);
   }, [jump]);
+  useKeepPlace(contentRef);
 
   const openTab = useCallback((next: Tab, profileSection: ProfileSection | null = null, to: 'photo' | 'content' = 'content') => {
     setTab(next);
@@ -222,7 +224,7 @@ function Shell() {
       <nav
         data-testid="navigation-tabs"
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] [.keyboard-open_&]:hidden"
+        className="safe-x fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] [.keyboard-open_&]:hidden"
       >
         <div className="mx-auto grid h-16 max-w-lg grid-cols-5">
           {TABS.slice(0, 2).map((item) => <NavButton key={item.id} {...item} active={tab === item.id} onClick={() => openTab(item.id, null, 'photo')} />)}
