@@ -67,17 +67,21 @@ export function FoodPhoto({ action, onAction }: { action: string; onAction: () =
       {previous && <Picture key={`previous-${previous.src}`} photo={previous} />}
       <Picture key={photo.src} photo={photo} fade={!!previous} />
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 via-40% to-black/30" aria-hidden />
-      <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-3xl px-5 pb-[calc(var(--nav-height)+2.25rem)]">
-        <p className="text-base font-semibold">{photo.food}</p>
-        <p className="font-display mt-2 max-w-[9em] text-[3.5rem] font-bold leading-[0.9] tracking-[-0.03em] sm:text-7xl">{photo.message}</p>
-        <button
-          type="button"
-          onClick={onAction}
-          className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-5 text-base font-semibold text-ink active:scale-[0.98]"
-          data-testid="button-see-content"
-        >
-          {action} <ChevronDown className="h-5 w-5" aria-hidden />
-        </button>
+      {/* An iPhone Duo keeps its black clock at one side. Other phones held sideways have equal space on both. */}
+      <div className="absolute inset-y-0 right-0 w-[max(0px,calc(env(safe-area-inset-right,0px)-env(safe-area-inset-left,0px)))] bg-brand" aria-hidden />
+      <div className="safe-x absolute inset-x-0 bottom-0">
+        <div className="mx-auto w-full max-w-3xl px-5 pb-[calc(var(--nav-height)+2.25rem)] min-[880px]:max-w-5xl">
+          <p className="text-base font-semibold">{photo.food}</p>
+          <p className="font-display mt-2 max-w-[9em] text-[3.5rem] font-bold leading-[0.9] tracking-[-0.03em] sm:text-7xl">{photo.message}</p>
+          <button
+            type="button"
+            onClick={onAction}
+            className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-5 text-base font-semibold text-ink active:scale-[0.98]"
+            data-testid="button-see-content"
+          >
+            {action} <ChevronDown className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
       </div>
     </section>
   );

@@ -97,6 +97,35 @@
     font-feature-settings: 'tnum';
   }
 
+  /* Clears the camera or system bar at the side of a phone held sideways. */
+  .safe-x {
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+  }
+
+  /* Two columns once a foldable is open. An empty first column gives its space to the second. */
+  .fold-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+  @media (min-width: 880px) {
+    .fold-columns {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 2.5rem;
+    }
+    .fold-columns > :empty + * {
+      grid-column: 1 / -1;
+    }
+  }
+  /* A system bar on one side pushes the content over, so measure the gap from the middle of the screen, where the fold is. */
+  @media (min-width: 880px) and (max-width: 1056px) {
+    .fold-columns {
+      grid-template-columns: calc(50vw - 2.25rem - env(safe-area-inset-left, 0px)) minmax(0, 1fr);
+    }
+  }
+
   /* White text on a coloured fill. */
   .on-color {
     color: #fff;

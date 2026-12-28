@@ -2,11 +2,14 @@ import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 
+/** `wide` screens use the whole width of an unfolded phone or tablet; the others stay a comfortable reading width. */
+const screenWidth = (wide?: boolean) => (wide ? 'max-w-3xl min-[880px]:max-w-5xl' : 'max-w-3xl');
+
 /** The yellow band at the top of every screen. */
-export function ScreenHeader({ title, children, action }: { title: ReactNode; children?: ReactNode; action?: ReactNode }) {
+export function ScreenHeader({ title, children, action, wide }: { title: ReactNode; children?: ReactNode; action?: ReactNode; wide?: boolean }) {
   return (
-    <header className="bg-brand pt-[env(safe-area-inset-top,0px)]">
-      <div className="mx-auto w-full max-w-3xl px-5 pb-5 pt-3">
+    <header className="safe-x bg-brand pt-[env(safe-area-inset-top,0px)]">
+      <div className={`mx-auto w-full px-5 pb-5 pt-3 ${screenWidth(wide)}`}>
         <div className="flex min-h-[44px] items-center justify-between gap-3">
           {typeof title === 'string' ? <h1 className="font-display pt-1 text-3xl font-bold leading-none">{title}</h1> : title}
           {action}
@@ -17,8 +20,21 @@ export function ScreenHeader({ title, children, action }: { title: ReactNode; ch
   );
 }
 
-export function ScreenBody({ children }: { children: ReactNode }) {
-  return <div className="mx-auto w-full max-w-3xl space-y-6 px-4 pb-10 pt-5">{children}</div>;
+export function ScreenBody({ children, wide }: { children: ReactNode; wide?: boolean }) {
+  return (
+    <div className="safe-x">
+      <div className={`mx-auto w-full space-y-6 px-4 pb-10 pt-5 ${screenWidth(wide)}`}>{children}</div>
+    </div>
+  );
+}
+
+/** One column on a phone; side by side, with the gap over the fold, once a foldable is opened. */
+export function Columns({ children }: { children: [ReactNode, ReactNode] }) {
+  return (
+    <div className="fold-columns">
+      {children.map((column, index) => <div key={index} className="min-w-0 space-y-6 empty:hidden">{column}</div>)}
+    </div>
+  );
 }
 
 export function Panel({ children, className = '', ...rest }: React.ComponentProps<'section'>) {
@@ -56,7 +72,7 @@ export function FullSheet({
           onInteractOutside={(event) => {
             if ((event.target as HTMLElement | null)?.closest?.('[data-snack]')) event.preventDefault();
           }}
-          className="fixed inset-0 z-50 flex flex-col bg-page outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-8 data-[state=open]:fade-in md:inset-y-8 md:left-1/2 md:right-auto md:w-full md:max-w-xl md:-translate-x-1/2 md:overflow-hidden md:rounded-2xl"
+          className="safe-x fixed inset-0 z-50 flex flex-col bg-page outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom-8 data-[state=open]:fade-in md:inset-y-8 md:left-1/2 md:px-0 md:right-auto md:w-full md:max-w-xl md:-translate-x-1/2 md:overflow-hidden md:rounded-2xl"
         >
           <div className="flex shrink-0 items-center gap-1 px-3 pb-1 pt-[max(env(safe-area-inset-top,0px),0.5rem)]">
             {left}

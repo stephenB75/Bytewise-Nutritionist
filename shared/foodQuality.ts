@@ -88,7 +88,7 @@ const PROCESSED_MEAT = new RegExp(
 );
 const MEAT_SUBSTITUTE = '(?<!(veggie|vegan|vegetarian|plant[- ]based|impossible|beyond|meatless|black bean|bean|chicken|turkey|fish|salmon|tuna|crab|shrimp|tofu|mushroom|portobello|cauliflower|falafel) )';
 const RED_MEAT = new RegExp(
-  `\\b(beef(?! (fat|tallow|broth|stock|extract|flavou?r|gelatin|bouillon))|ground beef|${MEAT_SUBSTITUTE}(steaks?|burgers?|cheeseburgers?|hamburgers?|whataburger)(?! ([a-z]+ )?(fries|buns?|rolls?|sauce|seasoning|mix|relish|spice|rub|pickles?))|${MEAT_SUBSTITUTE}(patty|patties|meatballs?|meatloaf|gyros?|kebabs?|shawarma)|ribeye|sirloin|brisket|t-bone|porterhouse|prime rib|short ribs?|spare ribs|baby back ribs|whopper|big mac|quarter pounder|baconator|pork(?! (rinds|gelatin))|carnitas|al pastor|lamb|mutton|goat(?! (cheese|milk))|oxtail|veal|barbacoa|carne asada|bulgogi|galbi|picadillo|ropa vieja)\\b`,
+  `\\b(beef(?! (fat|tallow|broth|stock|extract|flavou?r|gelatin|bouillon))|ground beef|${MEAT_SUBSTITUTE}(steaks?|burgers?|cheeseburgers?|hamburgers?|whataburger)(?! ([a-z]+ )?(fries|buns?|rolls?|sauce|seasoning|mix|relish|spice|rub|pickles?))|${MEAT_SUBSTITUTE}(patty|patties|meatballs?|meatloaf|gyros?|kebabs?|shawarma)|ribeye|sirloin|brisket|t-bone|porterhouse|prime rib|(?<!(celery|seitan|vegan|cauliflower|corn|lentil) )ribs|short rib|whopper|big mac|quarter pounder|baconator|pork(?! (rinds|gelatin))|carnitas|al pastor|lamb|mutton|goat(?! (cheese|milk))|oxtail|veal|barbacoa|carne asada|bulgogi|galbi|picadillo|ropa vieja)\\b`,
 );
 /** Dishes named after a drink ("whiskey-glazed salmon", "shrimp cocktail", "rum cake") rather than the drink itself. */
 const ALCOHOL_IN_FOOD = /\b(glazed?|brined|battered|braised|marinated|infused|sauce|chicken|salmon|shrimp|fish|seafood|burgers?|steak|pork|ribs|wings|tacos?|pizza|pasta|penne|rigatoni|bbq|cakes?|cupcakes?|donuts?|doughnuts?|pies?|brownies?|cookies?|ice cream|ice|gelato|sorbet|lemonade|coffee|latte|tea|oats|oatmeal|fruit cocktail|mocktails?|virgin|non-?alcoholic|alcohol[- ]free|zero[- ]proof)\b/;
@@ -99,6 +99,10 @@ const ANY_MEAT = /\b(beef|steaks?|burgers?|whopper|brisket|ribs|pork|chicken|win
  * name only the cure, and sodium nitrite is used for little else.
  */
 const MEAT_INGREDIENT = /\b(beef|pork|ham|bacon|veal|lamb|mutton|goat|venison|chicken|turkey|duck|meat|boeuf|bœuf|porc|viande|rindfleisch|schweinefleisch|fleisch|cerdo|ternera|carne|manzo|maiale|(sodium|potassium) nitrite)\b/;
+
+const OTHER_PROTEIN = /\b(chicken|turkey|fish|shrimp|salmon|tuna|crab|lobster|veggie|vegetable|vegetarian|vegan|tofu|bean)\b/;
+/** A patty is taken to be beef unless the name says otherwise, as in "vegetable patty" or "chicken Jamaican patty". */
+const withoutPlainPatty = (name: string) => (OTHER_PROTEIN.test(name) ? name.replace(/\bpatt(y|ies)\b/g, ' ') : name);
 
 const IMPORTED_RED_MEAT = /\b(boeuf|bœuf|porc|rindfleisch|schweinefleisch|cerdo|ternera|manzo|maiale)\b/;
 
@@ -434,7 +438,7 @@ function assessFromIngredients(text: string, quality: FoodQuality) {
  * A recognised dish with no label: judge its typical recipe. Industrial additives make it NOVA 4;
  * otherwise its most processed component (cheese, bread, ketchup…) sets the group.
  */
-function assessFromRecipe(recipes: DishRecipe[], quality: FoodQuality) {
+function assessFromRecipe(recipes: DishRecipe[], quality: FoodQuality, name: string) {
   const text = recipes.map((recipe) => recipe.ingredients).join(', ').toLowerCase();
   const markers = Array.from(new Set(
     UPF_MARKERS.map((pattern) => text.match(pattern)?.[0].trim()).filter((found): found is string => !!found),
@@ -466,6 +470,8 @@ function assessFromRecipe(recipes: DishRecipe[], quality: FoodQuality) {
 
   for (const def of CONCERNS) {
     if (def.nameOnly) continue;
+    // The usual recipe has beef, but this one says what it's made with ("nachos with chicken").
+    if (def.id === 'red-meat' && OTHER_PROTEIN.test(name) && !RED_MEAT.test(withoutPlainPatty(name))) continue;
     if (concernMatches(def, def.pattern, text) || concernMatches(def, def.names, text)) {
       quality.concerns.push(concernFrom(def, 'estimate'));
     }
@@ -519,7 +525,7 @@ function assessFromName(name: string, quality: FoodQuality, ingredients = '') {
     }
   };
   for (const def of CONCERNS) {
-    if (!concernMatches(def, def.names, name)) continue;
+    if (!concernMatches(def, def.names, def.id === 'red-meat' ? withoutPlainPatty(name) : name)) continue;
     // An ingredient list settles it: "burger" on a bun or a seasoning isn't meat. Cured meats are the
     // exception, because their labels say "pork, salt" rather than "bacon".
     const confirmed = (def.id === 'processed-meat' && MEAT_INGREDIENT.test(ingredients))
@@ -579,7 +585,7 @@ export function assessFoodQuality(input: FoodQualityInput): FoodQuality {
 
   const recipes = quality.nova === null && ingredients.length < 3 ? findDishRecipes(name) : [];
   if (recipes.length) {
-    assessFromRecipe(recipes, quality);
+    assessFromRecipe(recipes, quality, name);
     // The name can still reveal a more processed version ("boxed mac and cheese", "Big Mac").
     const fromName = emptyQuality();
     assessFromName(name, fromName);
