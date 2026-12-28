@@ -88,11 +88,16 @@ const PROCESSED_MEAT = new RegExp(
 );
 const MEAT_SUBSTITUTE = '(?<!(veggie|vegan|vegetarian|plant[- ]based|impossible|beyond|meatless|black bean|bean|chicken|turkey|fish|salmon|tuna|crab|shrimp|tofu|mushroom|portobello|cauliflower|falafel) )';
 const RED_MEAT = new RegExp(
-  `\\b(beef(?! (fat|tallow|broth|stock|extract|flavou?r|gelatin|bouillon))|ground beef|${MEAT_SUBSTITUTE}(steaks?|burgers?|cheeseburgers?|hamburgers?|whataburger)(?! (fries|buns?|rolls?|sauce|seasoning))|${MEAT_SUBSTITUTE}(patty|patties|meatballs?|meatloaf|gyros?|kebabs?|shawarma)|ribeye|sirloin|brisket|t-bone|porterhouse|prime rib|short ribs?|spare ribs|baby back ribs|whopper|big mac|quarter pounder|baconator|pork(?! (rinds|gelatin))|carnitas|al pastor|lamb|mutton|goat(?! (cheese|milk))|oxtail|veal|barbacoa|carne asada|bulgogi|galbi|picadillo|ropa vieja)\\b`,
+  `\\b(beef(?! (fat|tallow|broth|stock|extract|flavou?r|gelatin|bouillon))|ground beef|${MEAT_SUBSTITUTE}(steaks?|burgers?|cheeseburgers?|hamburgers?|whataburger)(?! ([a-z]+ )?(fries|buns?|rolls?|sauce|seasoning|mix|relish|spice|rub|pickles?))|${MEAT_SUBSTITUTE}(patty|patties|meatballs?|meatloaf|gyros?|kebabs?|shawarma)|ribeye|sirloin|brisket|t-bone|porterhouse|prime rib|short ribs?|spare ribs|baby back ribs|whopper|big mac|quarter pounder|baconator|pork(?! (rinds|gelatin))|carnitas|al pastor|lamb|mutton|goat(?! (cheese|milk))|oxtail|veal|barbacoa|carne asada|bulgogi|galbi|picadillo|ropa vieja)\\b`,
 );
 /** Dishes named after a drink ("whiskey-glazed salmon", "shrimp cocktail", "rum cake") rather than the drink itself. */
 const ALCOHOL_IN_FOOD = /\b(glazed?|brined|battered|braised|marinated|infused|sauce|chicken|salmon|shrimp|fish|seafood|burgers?|steak|pork|ribs|wings|tacos?|pizza|pasta|penne|rigatoni|bbq|cakes?|cupcakes?|donuts?|doughnuts?|pies?|brownies?|cookies?|ice cream|ice|gelato|sorbet|lemonade|coffee|latte|tea|oats|oatmeal|fruit cocktail|mocktails?|virgin|non-?alcoholic|alcohol[- ]free|zero[- ]proof)\b/;
 const ANY_MEAT = /\b(beef|steaks?|burgers?|whopper|brisket|ribs|pork|chicken|wings|turkey|lamb|goat|sausages?|hot ?dogs?|brats?|fish|salmon|meats?|ribeye|sirloin|patty|bacon|ham|oxtail)\b/;
+
+/** Any meat in an ingredient list, including the languages common on imported labels. */
+const MEAT_INGREDIENT = /\b(beef|pork|ham|bacon|veal|lamb|mutton|goat|venison|chicken|turkey|duck|meat|boeuf|bœuf|porc|viande|rindfleisch|schweinefleisch|fleisch|cerdo|ternera|carne|manzo|maiale)\b/;
+
+const IMPORTED_RED_MEAT = /\b(boeuf|bœuf|porc|rindfleisch|schweinefleisch|cerdo|ternera|manzo|maiale)\b/;
 
 const CONCERNS: ConcernDef[] = [
   {
@@ -465,7 +470,7 @@ function assessFromRecipe(recipes: DishRecipe[], quality: FoodQuality) {
   quality.recipe = { dishes: recipes.map((recipe) => recipe.dish), ingredients: text };
 }
 
-function assessFromName(name: string, quality: FoodQuality) {
+function assessFromName(name: string, quality: FoodQuality, ingredients = '') {
   if (quality.nova === null) {
     // Restaurant fries cut in-house skip the dextrose and coatings of frozen fries
     const text = name.replace(/\b(fresh|hand)[- ]cut fries\b/g, 'handcutfries');
@@ -511,9 +516,15 @@ function assessFromName(name: string, quality: FoodQuality) {
     }
   };
   for (const def of CONCERNS) {
-    if (concernMatches(def, def.names, name)) add(def.id);
+    if (!concernMatches(def, def.names, name)) continue;
+    // An ingredient list settles it: "burger" on a bun or a seasoning isn't meat. Cured meats are the
+    // exception, because their labels say "pork, salt" rather than "bacon".
+    const confirmed = (def.id === 'processed-meat' && MEAT_INGREDIENT.test(ingredients))
+      || (def.id === 'red-meat' && IMPORTED_RED_MEAT.test(ingredients));
+    if (ingredients && def.pattern && !confirmed) continue;
+    add(def.id);
   }
-  if (SUGARY_SODA.test(name) && !DIET_DRINK.test(name)) add('hfcs');
+  if (!ingredients && SUGARY_SODA.test(name) && !DIET_DRINK.test(name)) add('hfcs');
 }
 
 const RESTAURANT_PREFIXES = RESTAURANTS_TO_IGNORE.map((name) => `${name.toLowerCase()} `).sort((a, b) => b.length - a.length);
@@ -575,7 +586,7 @@ export function assessFoodQuality(input: FoodQualityInput): FoodQuality {
     }
   }
 
-  assessFromName(name, quality);
+  assessFromName(name, quality, ingredients.length >= 3 ? ingredients : '');
   finalizeConcerns(quality);
   return quality;
 }

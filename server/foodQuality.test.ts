@@ -41,3 +41,14 @@ test('searching for a dish finds it everywhere, and searching for a place finds 
   for (const dish of ['fries', 'burger', 'wings']) assert.ok(places(dish).size >= 5, dish);
   for (const place of ['Burger King', 'Five Guys', 'Hwy 55', 'Shake Shack']) assert.equal(places(place).size, 1, place);
 });
+
+test('an ingredient list decides, whatever the name suggests', () => {
+  const ids = (name: string, ingredients: string) => assessFoodQuality({ name, ingredients }).concerns.map((concern) => concern.id);
+  assert.ok(!ids('Plant Based Burger', 'water, soy protein, canola oil').includes('red-meat'));
+  assert.ok(!ids('The Original Burger', 'water, tofu, wheat gluten, canola oil').includes('red-meat'));
+  assert.ok(!ids('Burger Sauce', 'rapeseed oil, water, vinegar, sugar').includes('red-meat'));
+  assert.ok(!ids('Smoky Bacon Crisps', 'potatoes, sunflower oil, salt').includes('processed-meat'));
+  assert.ok(ids('Beef Burger', 'beef, water, salt').includes('red-meat'));
+  assert.ok(ids('Thick Cut Bacon', 'pork, water, salt, sugar').includes('processed-meat'));
+  assert.ok(ids('Turkey Franks', 'turkey, water, salt, sodium nitrite').includes('processed-meat'));
+});
