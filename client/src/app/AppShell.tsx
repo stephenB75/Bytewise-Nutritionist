@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Bell, BookOpen, House, Plus, Timer, UserRound, X, type LucideIcon } from 'lucide-react';
 import { AppTour, startAppTour, TOUR_STORAGE_KEY } from '@/components/AppTour';
 import { ConfettiCelebration } from '@/components/ConfettiCelebration';
@@ -6,6 +6,7 @@ import { ProfileCompletionModal } from '@/components/ProfileCompletionModal';
 import { SaveAccountPrompt } from '@/components/SaveAccountPrompt';
 import { Button } from '@/components/ui/button';
 import { useGoals, useMeals, useRunningFast, useToday, useWater } from '@/app/data';
+import { FoodPhoto } from '@/app/FoodPhoto';
 import { SnackProvider, useSnack } from '@/app/snack';
 import { FullSheet, Panel } from '@/app/ui';
 import { useNotifications, type AppNotification, type Notify } from '@/app/useNotifications';
@@ -39,6 +40,13 @@ const TABS: Array<{ id: Tab; label: string; icon: LucideIcon; testId: string }> 
   { id: 'profile', label: 'Profile', icon: UserRound, testId: 'nav-profile' },
 ];
 
+const PHOTO_ACTION: Record<Tab, string> = {
+  home: 'See your day',
+  daily: 'See your week',
+  fasting: 'See your fast',
+  profile: 'See your profile',
+};
+
 export default function AppShell() {
   return (
     <SnackProvider>
@@ -70,11 +78,19 @@ function Shell() {
   const [accountPrompt, setAccountPrompt] = useState(false);
   const [tourOffer, setTourOffer] = useState(() => localStorage.getItem(TOUR_STORAGE_KEY) !== 'true');
 
-  const openTab = useCallback((next: Tab, profileSection: ProfileSection | null = null) => {
+  // The menu opens a screen on its photo. Links to something on a screen go straight to it.
+  const [jump, setJump] = useState<{ to: 'photo' | 'content' }>({ to: 'photo' });
+  const contentRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const top = jump.to === 'photo' ? 0 : (contentRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY;
+    window.scrollTo(0, top);
+  }, [jump]);
+
+  const openTab = useCallback((next: Tab, profileSection: ProfileSection | null = null, to: 'photo' | 'content' = 'content') => {
     setTab(next);
     setSection(profileSection);
     setAdding(null);
-    window.scrollTo(0, 0);
+    setJump({ to });
   }, []);
   const openByName = useCallback((name: string, profileSection: ProfileSection | null = null) => {
     if (name === 'nutrition') {
@@ -122,76 +138,86 @@ function Shell() {
 
   return (
     <div data-testid="app-container" className="min-h-[100dvh] pb-[var(--nav-height)]">
-      {tab === 'home' && (
-        <TodayScreen
-          today={today}
-          date={date}
-          onDateChange={setDate}
-          meals={meals}
-          mealsLoading={mealsLoading}
-          mealsFailed={mealsFailed}
-          onRetryMeals={() => void retryMeals()}
-          goals={goals}
-          water={water}
-          fast={fast}
-          bell={bell}
-          onAdd={startAdding}
-          onEdit={setEditing}
-          onOpenFasting={() => openTab('fasting')}
-          onConnectHealth={() => openTab('profile', 'apple-health')}
-          notice={
-            !authLoading && !user ? (
-              <Panel className="flex items-center justify-between gap-3 p-4" data-testid="guest-notice">
-                <p className="text-[15px]">You're looking around as a guest. Create an account to save meals.</p>
-                <Button onClick={() => openTab('profile')} data-testid="guest-create-account-link">Create account</Button>
-              </Panel>
-            ) : user && tourOffer ? (
-              <Panel className="flex items-center gap-2 py-2 pl-4 pr-2" data-testid="welcome-tour-banner">
-                <p className="flex-1 text-[15px]">New here? Take a one-minute tour.</p>
-                <Button variant="ghost" onClick={startAppTour} data-testid="welcome-start-tour">Start tour</Button>
-                <button
-                  type="button"
-                  className="flex h-11 w-11 items-center justify-center"
-                  aria-label="Dismiss"
-                  onClick={() => {
-                    localStorage.setItem(TOUR_STORAGE_KEY, 'true');
-                    setTourOffer(false);
-                  }}
-                  data-testid="welcome-dismiss-tour"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </Panel>
-            ) : null
-          }
+      {!(tab === 'profile' && section && user) && (
+        <FoodPhoto
+          key={tab}
+          action={tab === 'profile' && !user ? 'Sign in or create an account' : PHOTO_ACTION[tab]}
+          onAction={() => contentRef.current?.scrollIntoView({ behavior: 'smooth' })}
         />
       )}
-      {tab === 'daily' && (
-        <JournalScreen
-          today={today}
-          meals={meals}
-          goals={goals}
-          waterGlasses={water.glasses}
-          signedIn={!!user}
-          onEdit={setEditing}
-          onOpenDay={(day) => {
-            setDate(day);
-            openTab('home');
-          }}
-          onCreateAccount={() => openTab('profile')}
-        />
-      )}
-      {tab === 'fasting' && <FastingScreen />}
-      {tab === 'profile' && (
-        <ProfileScreen
-          section={section}
-          onSection={(next) => {
-            setSection(next);
-            window.scrollTo(0, 0);
-          }}
-          friendsStatus={friendsStatus}
-        />
-      )}
+      {/* As tall as the screen, so even a short screen can scroll clear of the photo. */}
+      <div ref={contentRef} className="min-h-[100svh]">
+        {tab === 'home' && (
+          <TodayScreen
+            today={today}
+            date={date}
+            onDateChange={setDate}
+            meals={meals}
+            mealsLoading={mealsLoading}
+            mealsFailed={mealsFailed}
+            onRetryMeals={() => void retryMeals()}
+            goals={goals}
+            water={water}
+            fast={fast}
+            bell={bell}
+            onAdd={startAdding}
+            onEdit={setEditing}
+            onOpenFasting={() => openTab('fasting')}
+            onConnectHealth={() => openTab('profile', 'apple-health')}
+            notice={
+              !authLoading && !user ? (
+                <Panel className="flex items-center justify-between gap-3 p-4" data-testid="guest-notice">
+                  <p className="text-[15px]">You're looking around as a guest. Create an account to save meals.</p>
+                  <Button onClick={() => openTab('profile')} data-testid="guest-create-account-link">Create account</Button>
+                </Panel>
+              ) : user && tourOffer ? (
+                <Panel className="flex items-center gap-2 py-2 pl-4 pr-2" data-testid="welcome-tour-banner">
+                  <p className="flex-1 text-[15px]">New here? Take a one-minute tour.</p>
+                  <Button variant="ghost" onClick={startAppTour} data-testid="welcome-start-tour">Start tour</Button>
+                  <button
+                    type="button"
+                    className="flex h-11 w-11 items-center justify-center"
+                    aria-label="Dismiss"
+                    onClick={() => {
+                      localStorage.setItem(TOUR_STORAGE_KEY, 'true');
+                      setTourOffer(false);
+                    }}
+                    data-testid="welcome-dismiss-tour"
+                  >
+                    <X className="h-5 w-5" />
+                  </button>
+                </Panel>
+              ) : null
+            }
+          />
+        )}
+        {tab === 'daily' && (
+          <JournalScreen
+            today={today}
+            meals={meals}
+            goals={goals}
+            waterGlasses={water.glasses}
+            signedIn={!!user}
+            onEdit={setEditing}
+            onOpenDay={(day) => {
+              setDate(day);
+              openTab('home');
+            }}
+            onCreateAccount={() => openTab('profile')}
+          />
+        )}
+        {tab === 'fasting' && <FastingScreen />}
+        {tab === 'profile' && (
+          <ProfileScreen
+            section={section}
+            onSection={(next) => {
+              setSection(next);
+              setJump({ to: 'content' });
+            }}
+            friendsStatus={friendsStatus}
+          />
+        )}
+      </div>
 
       <nav
         data-testid="navigation-tabs"
@@ -199,7 +225,7 @@ function Shell() {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom,0px)] [.keyboard-open_&]:hidden"
       >
         <div className="mx-auto grid h-16 max-w-lg grid-cols-5">
-          {TABS.slice(0, 2).map((item) => <NavButton key={item.id} {...item} active={tab === item.id} onClick={() => openTab(item.id)} />)}
+          {TABS.slice(0, 2).map((item) => <NavButton key={item.id} {...item} active={tab === item.id} onClick={() => openTab(item.id, null, 'photo')} />)}
           <div className="flex items-center justify-center">
             <button
               type="button"
@@ -211,7 +237,7 @@ function Shell() {
               <Plus className="h-7 w-7" strokeWidth={2.5} />
             </button>
           </div>
-          {TABS.slice(2).map((item) => <NavButton key={item.id} {...item} active={tab === item.id} onClick={() => openTab(item.id)} />)}
+          {TABS.slice(2).map((item) => <NavButton key={item.id} {...item} active={tab === item.id} onClick={() => openTab(item.id, null, 'photo')} />)}
         </div>
       </nav>
 
