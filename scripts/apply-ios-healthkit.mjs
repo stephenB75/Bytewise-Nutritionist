@@ -13,9 +13,9 @@ const pbxprojPath = join(root, 'ios/App/App.xcodeproj/project.pbxproj');
 // reviewers check this text against what the app does, so it must not claim writes.
 const healthUsage = {
   NSHealthShareUsageDescription:
-    'ByteWise reads your steps, active calories, walking distance, sleep, and workouts from Apple Health to show your daily activity and a sleep score next to your nutrition.',
+    'ByteWise reads your steps, active calories, walking distance, sleep, workouts, exercise minutes, and blood pressure from Apple Health to show your daily activity, sleep, and blood pressure next to your nutrition.',
   NSHealthUpdateUsageDescription:
-    'ByteWise does not write or change any data in Apple Health. It only reads your steps, active calories, walking distance, sleep, and workouts to show your daily activity next to your nutrition.',
+    'ByteWise does not write or change any data in Apple Health. It only reads your steps, active calories, walking distance, sleep, workouts, exercise minutes, and blood pressure to show them next to your nutrition.',
 };
 
 if (!existsSync(plistPath)) {
