@@ -15,6 +15,8 @@ import {
 } from '@/features/food/food';
 import { lookUpBarcode, searchPackagedFoods } from '@/features/food/packagedFoods';
 import { foodsFromPhoto } from '@/features/food/photo';
+import { FoodMarkers } from '@/components/FoodQualityTags';
+import { qualityFromName } from '@/utils/foodWatch';
 import { calculateFood, type LoggedMeal } from '@/lib/mealsApi';
 
 const Restaurants = lazy(() => import('@/features/food/Restaurants').then((module) => ({ default: module.Restaurants })));
@@ -360,6 +362,7 @@ function FoodList({ foods, title, saving, onOpen, onAdd }: ListProps & { foods: 
                     <span className="block truncate text-sm text-soft">
                       {[`${Math.round(food.nutrients.calories * quantity)} cal`, amount].filter(Boolean).join(', ')}
                     </span>
+                    <FoodMarkers quality={food.quality ?? qualityFromName(food.name)} />
                   </span>
                 </button>
                 <button

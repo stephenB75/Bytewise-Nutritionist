@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import { ChevronRight, MapPin, MapPinPlus, Search } from 'lucide-react';
 import { Panel } from '@/app/ui';
 import { SuggestPlaceDialog, useApprovedPlaces } from '@/components/SuggestPlaceDialog';
+import { FoodMarkers } from '@/components/FoodQualityTags';
 import { Input } from '@/components/ui/input';
+import { qualityFromName } from '@/utils/foodWatch';
 import {
   availableCuisines, CUISINE_LABELS, FAST_FOOD_RESTAURANTS, featuredNearbyRestaurants, REGION_LABELS, regionFromCoords,
   restaurantsForCuisine, searchFastFood, suggestFastFoodRestaurants,
@@ -108,6 +110,7 @@ export function Restaurants({
                     <span className="min-w-0 flex-1">
                       <span className="block text-base leading-snug">{item.name}</span>
                       <span className="block truncate text-sm text-soft">{item.serving}</span>
+                      <FoodMarkers quality={qualityFromName(item.name)} />
                     </span>
                     <span className="shrink-0 tabular-nums">{item.calories} cal</span>
                   </button>

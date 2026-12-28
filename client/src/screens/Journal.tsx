@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { sumMeals, type Goals } from '@/app/data';
 import { Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import { dayName, MealRow, shiftDate } from '@/screens/Today';
+import { MindfulWeekCard } from '@/screens/MindfulWeekCard';
 import { WeekCard } from '@/screens/WeekCard';
 import type { LoggedMeal } from '@/lib/mealsApi';
 import { getLocalDateKey, getWeekDates, parseDateKey } from '@/utils/dateUtils';
@@ -42,6 +43,10 @@ export function JournalScreen({ today, meals, goals, waterGlasses, signedIn, onO
   const weekMeals = useMemo(
     () => meals.filter((meal) => meal.date >= weekStart && meal.date <= weekEnd && meal.date <= today),
     [meals, weekStart, weekEnd, today],
+  );
+  const previousWeekMeals = useMemo(
+    () => meals.filter((meal) => meal.date >= shiftDate(weekStart, -7) && meal.date < weekStart),
+    [meals, weekStart],
   );
   const shortDate = (date: string) => parseDateKey(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const weekTitle = weeksBack === 0 ? 'This week' : weeksBack === 1 ? 'Last week' : `${shortDate(week[0])} to ${shortDate(week[6])}`;
@@ -105,6 +110,7 @@ export function JournalScreen({ today, meals, goals, waterGlasses, signedIn, onO
             {byDay.length > 0 && (
               <>
                 <WeekCard title={weekTitle} meals={weekMeals} goals={goals} finished={weeksBack > 0} />
+                <MindfulWeekCard meals={weekMeals} previous={previousWeekMeals} />
                 <FoodTypeTrendsCard meals={weekMeals} daysElapsed={week.filter((date) => date <= today).length} />
               </>
             )}

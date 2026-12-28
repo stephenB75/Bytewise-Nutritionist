@@ -6,6 +6,7 @@
  */
 
 import { findDishRecipes, type DishRecipe } from './dishRecipes';
+import { RESTAURANTS_TO_IGNORE } from './restaurantNames';
 
 export type NovaGroup = 1 | 2 | 3 | 4;
 export type QualityBasis = 'label' | 'ingredients' | 'estimate';
@@ -83,7 +84,7 @@ type ConcernDef = {
 
 const PLANT_BASED = /\b(veggie|vegan|vegetarian|plant[- ]based|impossible|beyond (meat|burger|sausage)|meatless|morningstar|gardein|tofurky|tempeh)\b/;
 const PROCESSED_MEAT = new RegExp(
-  `\\b(bacon|baconator|ham|hot ?dogs?|corn ?dogs?|coneys?|franks?(?!'s)|frankfurters?|wieners?|bratwursts?|brats|bologna|salami|pepperoni|pastrami|corned beef|prosciutto|pancetta|guanciale|mortadella|capicola|soppressata|chorizo|andouille|kielbasa|sausages?|breakfast links|deli (meat|turkey|ham)|lunch ?meat|luncheon meat|cold cuts|spam|jerky|biltong|salt pork|canadian bacon)\\b`,
+  `\\b(bacon|baconator|egg mcmuffin|ham|hot ?dogs?(?! (buns?|rolls?))|corn ?dogs?|coneys?|franks?(?!'s)|frankfurters?|wieners?|bratwursts?|brats|bologna|salami|pepperoni|pastrami|corned beef|prosciutto|pancetta|guanciale|mortadella|capicola|soppressata|chorizo|andouille|kielbasa|sausages?|breakfast links|deli (meat|turkey|ham)|lunch ?meat|luncheon meat|cold cuts|spam|jerky|biltong|salt pork|canadian bacon)\\b`,
 );
 const MEAT_SUBSTITUTE = '(?<!(veggie|vegan|vegetarian|plant[- ]based|impossible|beyond|meatless|black bean|bean|chicken|turkey|fish|salmon|tuna|crab|shrimp|tofu|mushroom|portobello|cauliflower|falafel) )';
 const RED_MEAT = new RegExp(
@@ -97,7 +98,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'processed-meat',
     label: 'Processed meat',
-    detail: 'Cured, smoked or salted meats such as bacon, ham, hot dogs, sausages and deli meats. Guidelines suggest keeping them occasional: eating them daily (about 50 g) is linked to an 18% higher risk of colorectal cancer over time.',
+    detail: 'Meat that is cured, smoked, salted or fermented, such as bacon, ham, hot dogs, sausages and deli meats. The evidence is strong that eating it often can cause colorectal cancer: about 18% higher risk for each 50 g eaten every day. World Cancer Research Fund suggests very little, if any.',
     eNumbers: [],
     pattern: PROCESSED_MEAT,
     names: PROCESSED_MEAT,
@@ -107,7 +108,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'alcohol',
     label: 'Alcohol',
-    detail: 'Health guidelines suggest drinking less, or not at all. Regular drinking raises the risk of liver disease and several cancers, and the risk grows with each drink.',
+    detail: 'The evidence is strong that alcohol can cause at least seven types of cancer, including breast, liver and colorectal. The risk grows with the amount, so every drink fewer helps.',
     eNumbers: [],
     names: /\b((?<!(root|ginger|butter) )beers?(?![- ](batter|cheese|brats?))|lager|ipa|stout|wines?(?![- ](vinegar|sauce|braised|reduction|glaze))|prosecco|champagne(?! vinaigrette)|mimosas?|sangria|margaritas?(?! pizza)|mojitos?|martinis?|daiquiris?|pi[ñn]a coladas?|cocktails?|(?<!(alla|rigatoni|penne|pasta) )vodka(?! (sauce|pasta|penne|rigatoni))|whiske?y(?! (glaze|sauce))|bourbon(?! (chicken|bbq|sauce|glaze|brown|street|steak|salmon|pecan))|tequila(?! lime)|rum(?! (cake|raisin|balls?))|gin|sake|soju|hard seltzers?|hard cider|white claw|mai tais?|bloody marys?|old fashioned|cosmopolitan|liqueur|baileys|kahlua|spiked)\b/,
     nameOnly: true,
@@ -127,7 +128,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'red-meat',
     label: 'Red meat',
-    detail: 'Beef, pork, lamb and goat: a good source of protein and iron. Guidelines suggest about 3 portions (350–500 g cooked) a week, since eating more is linked to colorectal cancer.',
+    detail: 'Beef, pork, lamb and goat: a good source of protein and iron. It is probably a cause of colorectal cancer when eaten often, so World Cancer Research Fund suggests no more than about 3 portions (350–500 g cooked) a week.',
     eNumbers: [],
     pattern: RED_MEAT,
     names: RED_MEAT,
@@ -515,9 +516,18 @@ function assessFromName(name: string, quality: FoodQuality) {
   if (SUGARY_SODA.test(name) && !DIET_DRINK.test(name)) add('hfcs');
 }
 
+const RESTAURANT_PREFIXES = RESTAURANTS_TO_IGNORE.map((name) => `${name.toLowerCase()} `).sort((a, b) => b.length - a.length);
+
+/** "Burger King Side Salad" is judged as a side salad. */
+function withoutRestaurant(name: string): string {
+  const prefix = RESTAURANT_PREFIXES.find((candidate) => name.startsWith(candidate));
+  const dish = prefix && name.slice(prefix.length).trim();
+  return dish ? withoutRestaurant(dish) : name;
+}
+
 export function assessFoodQuality(input: FoodQualityInput): FoodQuality {
   const quality = emptyQuality();
-  const name = (input.name || '').toLowerCase();
+  const name = withoutRestaurant((input.name || '').toLowerCase());
   const ingredients = (input.ingredients || '').toLowerCase().replace(/\s+/g, ' ').trim();
   const labels = normalizeTags(input.labelTags);
   const additives = normalizeTags(input.additiveTags);

@@ -2,12 +2,13 @@ import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Droplets, Minus, Plus, Timer } from 'lucide-react';
 import { AppleFitnessCard } from '@/components/AppleFitnessCard';
 import { ExerciseMinutesCard } from '@/components/ExerciseMinutesCard';
+import { FoodMarkers } from '@/components/FoodQualityTags';
 import { WaterCard } from '@/components/WaterCard';
 import { useDay, type Goals, type RunningFast } from '@/app/data';
 import { FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import { SLOT_LABEL, SLOTS, slotOf, splitMealName, formatQuantity, type Slot } from '@/features/food/food';
 import type { LoggedMeal } from '@/lib/mealsApi';
-import { FIBER_DAILY_GOAL_G, SUGAR_DAILY_LIMIT_G } from '@/utils/foodWatch';
+import { FIBER_DAILY_GOAL_G, SUGAR_DAILY_LIMIT_G, qualityFromName } from '@/utils/foodWatch';
 import { getLocalDateKey, parseDateKey } from '@/utils/dateUtils';
 
 const whole = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -229,6 +230,7 @@ export function MealRow({ meal, onClick, detail }: { meal: LoggedMeal; onClick: 
       <span className="min-w-0 flex-1">
         <span className="block truncate text-base">{name}</span>
         {second && <span className="block truncate text-sm text-soft">{second}</span>}
+        <FoodMarkers quality={qualityFromName(meal.name)} />
       </span>
       <span className="shrink-0 text-base tabular-nums">{whole(meal.calories)}</span>
     </button>
