@@ -26,9 +26,9 @@ type StoredAnalyzer = {
 const STORAGE_KEY = 'bytewise_nutrition_analyzer';
 
 const TONE_STYLES = {
-  suggestion: { icon: Lightbulb, box: 'border-amber-300 bg-amber-50', iconColor: 'text-amber-700' },
-  positive: { icon: CheckCircle2, box: 'border-green-300 bg-green-50', iconColor: 'text-green-700' },
-  info: { icon: Info, box: 'border-sky-300 bg-sky-50', iconColor: 'text-sky-700' },
+  suggestion: { icon: Lightbulb, box: 'border-line bg-secondary', iconColor: 'text-ink' },
+  positive: { icon: CheckCircle2, box: 'border-line bg-good/10', iconColor: 'text-good' },
+  info: { icon: Info, box: 'border-line bg-water/10', iconColor: 'text-water' },
 } as const;
 
 function loadStored(dateKey: string): Partial<Record<Range, InsightsResult>> {
@@ -127,19 +127,19 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
   const generatedLabel = result?.generatedAt ? formatGeneratedAt(result.generatedAt) : '';
 
   return (
-    <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/40 p-4 shadow-lg" data-testid="ai-nutrition-analyzer">
+    <Card className="rounded-2xl border-line bg-surface p-4 shadow-none" data-testid="ai-nutrition-analyzer">
       <div className="flex items-center justify-between gap-2 mb-1">
-        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-orange-700" />
-          AI Nutrition Analyzer
+        <h3 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
+          <Sparkles className="h-5 w-5 text-ink" />
+          Ask AI about your meals
         </h3>
-        <div className="flex shrink-0 rounded-md bg-amber-200/70 p-0.5" role="group" aria-label="Meals to analyze">
+        <div className="flex shrink-0 rounded-md bg-secondary p-0.5" role="group" aria-label="Meals to analyze">
           {(['today', 'week'] as const).map(option => (
             <button
               key={option}
               type="button"
               onClick={() => setRange(option)}
-              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-orange-700 on-color' : 'bg-amber-100 text-gray-800'}`}
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-ink on-color' : 'bg-secondary text-soft'}`}
               aria-pressed={range === option}
               data-testid={`button-analyzer-${option}`}
             >
@@ -148,14 +148,14 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
           ))}
         </div>
       </div>
-      <p className="text-sm text-gray-700 mb-3">
-        Simple observations on the meals you've logged. Saved for today until you choose to update it.
+      <p className="text-sm text-soft mb-3">
+        Get a few observations on what you've logged.
       </p>
 
       {!isSignedIn ? (
-        <div className="rounded-lg bg-white/70 p-3 text-sm text-gray-800">
+        <div className="rounded-lg bg-page p-3 text-sm text-soft">
           Create a free account so your meals are saved, then the analyzer can look at them.
-          <Button size="sm" className="on-color mt-2 w-full bg-orange-700 hover:bg-orange-800" onClick={onCreateAccount}>
+          <Button size="sm" className="on-color mt-2 w-full bg-ink hover:bg-ink/90" onClick={onCreateAccount}>
             Create account
           </Button>
         </div>
@@ -165,7 +165,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
             <Button
               onClick={() => analyze.mutate(range)}
               disabled={analyze.isPending}
-              className="on-color w-full bg-orange-700 hover:bg-orange-800 disabled:opacity-75"
+              className="on-color w-full bg-ink hover:bg-ink/90 disabled:opacity-75"
               data-testid="button-analyze-meals"
             >
               {analyze.isPending ? (
@@ -177,13 +177,13 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
           )}
 
           {analyze.isError && (
-            <p className="mt-3 text-sm text-red-700" role="alert">{errorText(analyze.error)}</p>
+            <p className="mt-3 text-sm text-danger" role="alert">{errorText(analyze.error)}</p>
           )}
 
           {result && (
             <div className="mt-1 space-y-2" data-testid="analyzer-results">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs text-gray-600">
+                <p className="text-xs text-soft">
                   Saved for today{generatedLabel ? ` · ${generatedLabel}` : ''}
                 </p>
                 <Button
@@ -191,7 +191,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
                   variant={stale ? 'default' : 'outline'}
                   onClick={() => analyze.mutate(range)}
                   disabled={analyze.isPending}
-                  className={stale ? 'on-color h-8 bg-orange-700 hover:bg-orange-800 text-xs' : 'h-8 text-xs border-amber-300 bg-white/80'}
+                  className={stale ? 'on-color h-8 bg-ink hover:bg-ink/90 text-xs' : 'h-8 text-xs border-line bg-page'}
                   data-testid="button-analyze-meals"
                 >
                   {analyze.isPending ? (
@@ -203,12 +203,12 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
               </div>
 
               {stale && (
-                <div className="text-xs font-medium text-gray-950 bg-amber-200/80 rounded-md px-2 py-1.5" data-testid="analyzer-stale-banner">
-                  You've logged food since this was saved. Keeping today's analysis — tap "Update from meals" if you want a new one.
+                <div className="text-xs font-medium text-ink bg-secondary rounded-md px-2 py-1.5" data-testid="analyzer-stale-banner">
+                  You've logged food since this was saved. Tap "Update from meals" for a new one.
                 </div>
               )}
 
-              <p className="text-sm font-semibold text-gray-900" data-testid="text-analyzer-summary">{result.summary}</p>
+              <p className="text-sm font-semibold text-ink" data-testid="text-analyzer-summary">{result.summary}</p>
               {result.observations.map((obs, index) => {
                 const style = TONE_STYLES[obs.tone] || TONE_STYLES.info;
                 const Icon = style.icon;
@@ -216,13 +216,13 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
                   <div key={index} className={`flex gap-2.5 rounded-lg border p-3 ${style.box}`} data-testid={`analyzer-observation-${index}`}>
                     <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${style.iconColor}`} />
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-gray-950">{obs.title}</p>
-                      <p className="text-sm text-gray-800">{obs.detail}</p>
+                      <p className="text-sm font-semibold text-ink">{obs.title}</p>
+                      <p className="text-sm text-soft">{obs.detail}</p>
                     </div>
                   </div>
                 );
               })}
-              <p className="text-xs text-gray-600">
+              <p className="text-xs text-soft">
                 {result.source === 'ai' ? 'Written by AI' : 'Quick check'} from {result.mealsCount} meal{result.mealsCount === 1 ? '' : 's'}
                 {result.range === 'week' ? ` over ${result.daysLogged} day${result.daysLogged === 1 ? '' : 's'}` : ''}.
                 General guidance only, not medical advice.

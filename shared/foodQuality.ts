@@ -6,6 +6,7 @@
  */
 
 import { findDishRecipes, type DishRecipe } from './dishRecipes';
+import { RESTAURANTS_TO_IGNORE } from './restaurantNames';
 
 export type NovaGroup = 1 | 2 | 3 | 4;
 export type QualityBasis = 'label' | 'ingredients' | 'estimate';
@@ -83,21 +84,29 @@ type ConcernDef = {
 
 const PLANT_BASED = /\b(veggie|vegan|vegetarian|plant[- ]based|impossible|beyond (meat|burger|sausage)|meatless|morningstar|gardein|tofurky|tempeh)\b/;
 const PROCESSED_MEAT = new RegExp(
-  `\\b(bacon|baconator|ham|hot ?dogs?|corn ?dogs?|coneys?|franks?(?!'s)|frankfurters?|wieners?|bratwursts?|brats|bologna|salami|pepperoni|pastrami|corned beef|prosciutto|pancetta|guanciale|mortadella|capicola|soppressata|chorizo|andouille|kielbasa|sausages?|breakfast links|deli (meat|turkey|ham)|lunch ?meat|luncheon meat|cold cuts|spam|jerky|biltong|salt pork|canadian bacon)\\b`,
+  `\\b(bacon|baconator|egg mcmuffin|ham|hot ?dogs?(?! (buns?|rolls?))|corn ?dogs?|coneys?|franks?(?!'s)|frankfurters?|wieners?|bratwursts?|brats|bologna|salami|pepperoni|pastrami|corned beef|prosciutto|pancetta|guanciale|mortadella|capicola|soppressata|chorizo|andouille|kielbasa|sausages?|breakfast links|deli (meat|turkey|ham)|lunch ?meat|luncheon meat|cold cuts|spam|jerky|biltong|salt pork|canadian bacon)\\b`,
 );
 const MEAT_SUBSTITUTE = '(?<!(veggie|vegan|vegetarian|plant[- ]based|impossible|beyond|meatless|black bean|bean|chicken|turkey|fish|salmon|tuna|crab|shrimp|tofu|mushroom|portobello|cauliflower|falafel) )';
 const RED_MEAT = new RegExp(
-  `\\b(beef(?! (fat|tallow|broth|stock|extract|flavou?r|gelatin|bouillon))|ground beef|${MEAT_SUBSTITUTE}(steaks?|burgers?|cheeseburgers?|hamburgers?|patty|patties|meatballs?|meatloaf|gyros?|kebabs?|shawarma)|ribeye|sirloin|brisket|t-bone|porterhouse|prime rib|short ribs?|spare ribs|baby back ribs|whopper|big mac|quarter pounder|baconator|pork(?! (rinds|gelatin))|carnitas|al pastor|lamb|mutton|goat(?! (cheese|milk))|oxtail|veal|barbacoa|carne asada|bulgogi|galbi|picadillo|ropa vieja)\\b`,
+  `\\b(beef(?! (fat|tallow|broth|stock|extract|flavou?r|gelatin|bouillon))|ground beef|${MEAT_SUBSTITUTE}(steaks?|burgers?|cheeseburgers?|hamburgers?|whataburger)(?! ([a-z]+ )?(fries|buns?|rolls?|sauce|seasoning|mix|relish|spice|rub|pickles?))|${MEAT_SUBSTITUTE}(patty|patties|meatballs?|meatloaf|gyros?|kebabs?|shawarma)|ribeye|sirloin|brisket|t-bone|porterhouse|prime rib|short ribs?|spare ribs|baby back ribs|whopper|big mac|quarter pounder|baconator|pork(?! (rinds|gelatin))|carnitas|al pastor|lamb|mutton|goat(?! (cheese|milk))|oxtail|veal|barbacoa|carne asada|bulgogi|galbi|picadillo|ropa vieja)\\b`,
 );
 /** Dishes named after a drink ("whiskey-glazed salmon", "shrimp cocktail", "rum cake") rather than the drink itself. */
 const ALCOHOL_IN_FOOD = /\b(glazed?|brined|battered|braised|marinated|infused|sauce|chicken|salmon|shrimp|fish|seafood|burgers?|steak|pork|ribs|wings|tacos?|pizza|pasta|penne|rigatoni|bbq|cakes?|cupcakes?|donuts?|doughnuts?|pies?|brownies?|cookies?|ice cream|ice|gelato|sorbet|lemonade|coffee|latte|tea|oats|oatmeal|fruit cocktail|mocktails?|virgin|non-?alcoholic|alcohol[- ]free|zero[- ]proof)\b/;
 const ANY_MEAT = /\b(beef|steaks?|burgers?|whopper|brisket|ribs|pork|chicken|wings|turkey|lamb|goat|sausages?|hot ?dogs?|brats?|fish|salmon|meats?|ribeye|sirloin|patty|bacon|ham|oxtail)\b/;
 
+/**
+ * Any meat in an ingredient list, including the languages common on imported labels. Some bacon labels
+ * name only the cure, and sodium nitrite is used for little else.
+ */
+const MEAT_INGREDIENT = /\b(beef|pork|ham|bacon|veal|lamb|mutton|goat|venison|chicken|turkey|duck|meat|boeuf|bœuf|porc|viande|rindfleisch|schweinefleisch|fleisch|cerdo|ternera|carne|manzo|maiale|(sodium|potassium) nitrite)\b/;
+
+const IMPORTED_RED_MEAT = /\b(boeuf|bœuf|porc|rindfleisch|schweinefleisch|cerdo|ternera|manzo|maiale)\b/;
+
 const CONCERNS: ConcernDef[] = [
   {
     id: 'processed-meat',
     label: 'Processed meat',
-    detail: 'Cured, smoked or salted meats such as bacon, ham, hot dogs, sausages and deli meats. Guidelines suggest keeping them occasional: eating them daily (about 50 g) is linked to an 18% higher risk of colorectal cancer over time.',
+    detail: 'Meat that is cured, smoked, salted or fermented, such as bacon, ham, hot dogs, sausages and deli meats. The evidence is strong that eating it often can cause colorectal cancer: about 18% higher risk for each 50 g eaten every day. World Cancer Research Fund suggests very little, if any.',
     eNumbers: [],
     pattern: PROCESSED_MEAT,
     names: PROCESSED_MEAT,
@@ -107,7 +116,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'alcohol',
     label: 'Alcohol',
-    detail: 'Health guidelines suggest drinking less, or not at all. Regular drinking raises the risk of liver disease and several cancers, and the risk grows with each drink.',
+    detail: 'The evidence is strong that alcohol can cause at least seven types of cancer, including breast, liver and colorectal. The risk grows with the amount, so every drink fewer helps.',
     eNumbers: [],
     names: /\b((?<!(root|ginger|butter) )beers?(?![- ](batter|cheese|brats?))|lager|ipa|stout|wines?(?![- ](vinegar|sauce|braised|reduction|glaze))|prosecco|champagne(?! vinaigrette)|mimosas?|sangria|margaritas?(?! pizza)|mojitos?|martinis?|daiquiris?|pi[ñn]a coladas?|cocktails?|(?<!(alla|rigatoni|penne|pasta) )vodka(?! (sauce|pasta|penne|rigatoni))|whiske?y(?! (glaze|sauce))|bourbon(?! (chicken|bbq|sauce|glaze|brown|street|steak|salmon|pecan))|tequila(?! lime)|rum(?! (cake|raisin|balls?))|gin|sake|soju|hard seltzers?|hard cider|white claw|mai tais?|bloody marys?|old fashioned|cosmopolitan|liqueur|baileys|kahlua|spiked)\b/,
     nameOnly: true,
@@ -127,7 +136,7 @@ const CONCERNS: ConcernDef[] = [
   {
     id: 'red-meat',
     label: 'Red meat',
-    detail: 'Beef, pork, lamb and goat: a good source of protein and iron. Guidelines suggest about 3 portions (350–500 g cooked) a week, since eating more is linked to colorectal cancer.',
+    detail: 'Beef, pork, lamb and goat: a good source of protein and iron. It is probably a cause of colorectal cancer when eaten often, so World Cancer Research Fund suggests no more than about 3 portions (350–500 g cooked) a week.',
     eNumbers: [],
     pattern: RED_MEAT,
     names: RED_MEAT,
@@ -351,8 +360,8 @@ const GMO_SOURCES: Array<[RegExp, string]> = [
 
 /** Whole-food words in a dish name, used only when there's no label or ingredient list. */
 const NAME_NOVA: Array<[NovaGroup, RegExp]> = [
-  [4, /\b(sodas?|cola|coke|pepsi|sprite|fanta|dr\.? ?pepper|mountain dew|root beer|energy drinks?|red bull|monster|gatorade|powerade|sports drinks?|slushies?|slurpee|icee|frozen drinks?|frappuccino|frappe|mocha|caramel latte|caramel macchiato|white chocolate|muffins?|filet-o-fish|mcchicken|orange chicken|general tso'?s?|sesame chicken|sweet (and|&) sour|milkshakes?|shakes?|doritos|cheetos|pringles|takis|funyuns|candy|candies|gumm(y|ies)|skittles|m&ms?|snickers|oreos?|cookies?|brownies?|cakes?|cupcakes?|donuts?|doughnuts?|pastr(y|ies)|danish|cinnamon rolls?|pop-?tarts?|ice cream|frozen yogurt|sundaes?|blizzard|mcflurry|frosty|custard|concrete|soft serve|hot ?dogs?|corn ?dogs?|coneys?|franks?|frankfurters?|wieners?|bologna|salami|pepperoni|pastrami|corned beef|deli meat|lunch ?meat|spam|bacon|ham|smoked sausage|kielbasa|jerky|nuggets?|mcnuggets?|popcorn chicken|chicken (tenders|strips|fingers)|boneless wings|burgers?|cheeseburgers?|whopper|big mac|quarter pounder|baconator|sliders?|pizzas?|calzones?|stromboli|fries|frites|tater tots|hash browns?|onion rings|mozzarella sticks|crunchwrap|chalupa|gordita|mcmuffin|biscuit sandwich|instant noodles|ramen noodles|cup noodles|mac(aroni)? (and|&|n) cheese|breakfast cereal|froot loops|frosted flakes|lucky charms|cheerios|cereal bars?|granola bars?|protein bars?|protein shakes?|margarine|creamer|whipped topping|cool whip|processed cheese|american cheese|cheese sauce|ketchup|bbq sauce|ranch|pancake syrup)\b/],
-  [3, /\b(chips|crisps|nachos|queso|cheeses?|cheddar|mozzarella|parmesan|feta|bread|toast|bagels?|baguette|croissants?|buns?|rolls?|tortillas?|pitas?|naan|sourdough|biscuits?|pancakes?|hotcakes?|waffles?|french toast|pies?|patty|patties|loaf|pasta|spaghetti|noodles|smoked salmon|lox|nova|canned|tinned|pickles?|pickled|kimchi|sauerkraut|miso|soy sauce|olives|sardines?|anchov(y|ies)|tuna salad|salted|roasted nuts|peanut butter|almond butter|hummus|tofu|beer|wine|cider|jam|jelly|sausages?|meatballs?|gravy|wings|fried chicken|fried fish|handcutfries|tacos?|burritos?|quesadillas?|enchiladas?|sandwich(es)?|subs?|wraps?|gyros?|dumplings?|curry|stew|soup|chili|lasagna|risotto|fried rice|sushi|yogurt)\b/],
+  [4, /\b(sodas?|cola|coke|pepsi|sprite|fanta|dr\.? ?pepper|mountain dew|root beer|energy drinks?|red bull|monster|gatorade|powerade|sports drinks?|slushies?|slurpee|icee|frozen drinks?|frappuccino|frappe|mocha|caramel latte|caramel macchiato|white chocolate|muffins?|filet-o-fish|mcchicken|orange chicken|general tso'?s?|sesame chicken|sweet (and|&) sour|milkshakes?|shakes?|doritos|cheetos|pringles|takis|funyuns|candy|candies|gumm(y|ies)|skittles|m&ms?|snickers|oreos?|cookies?|brownies?|cakes?|cupcakes?|donuts?|doughnuts?|pastr(y|ies)|danish|cinnamon rolls?|pop-?tarts?|ice cream|frozen yogurt|sundaes?|blizzard|mcflurry|frosty|custard|concrete|soft serve|hot ?dogs?|corn ?dogs?|coneys?|franks?|frankfurters?|wieners?|bologna|salami|pepperoni|pastrami|corned beef|deli meat|lunch ?meat|spam|bacon|ham|sausages?|kielbasa|jerky|nuggets?|mcnuggets?|popcorn chicken|chicken (tenders|strips|fingers)|boneless wings|burgers?|cheeseburgers?|hamburgers?|whataburger|whopper|big mac|quarter pounder|baconator|sliders?|pizzas?|calzones?|stromboli|fries|frites|tater tots|hash browns?|onion rings|mozzarella sticks|croissan['’]?wich|mcgriddles?|hotcakes?|crunchwrap|chalupa|gordita|mcmuffin|biscuit sandwich|instant noodles|ramen noodles|cup noodles|mac(aroni)? (and|&|n) cheese|breakfast cereal|froot loops|frosted flakes|lucky charms|cheerios|cereal bars?|granola bars?|protein bars?|protein shakes?|margarine|creamer|whipped topping|cool whip|processed cheese|american cheese|cheese sauce|ketchup|bbq sauce|ranch|pancake syrup)\b/],
+  [3, /\b(chips|crisps|nachos|queso|cheeses?|cheddar|mozzarella|parmesan|feta|bread|toast|bagels?|baguette|croissants?|buns?|rolls?|tortillas?|pitas?|naan|sourdough|biscuits?|pancakes?|waffles?|french toast|pies?|patty|patties|loaf|pasta|spaghetti|noodles|smoked salmon|lox|nova|canned|tinned|pickles?|pickled|kimchi|sauerkraut|miso|soy sauce|olives|sardines?|anchov(y|ies)|tuna salad|salted|roasted nuts|peanut butter|almond butter|hummus|tofu|beer|wine|cider|jam|jelly|meatballs?|gravy|wings|fried chicken|fried fish|handcutfries|tacos?|burritos?|quesadillas?|enchiladas?|sandwich(es)?|subs?|wraps?|gyros?|dumplings?|curry|stew|soup|chili|lasagna|risotto|fried rice|sushi|yogurt)\b/],
   [2, /\b(olive oil|vegetable oil|coconut oil|oils?|butter|ghee|lard|sugar|honey|maple syrup|agave|salt|vinegar|cornstarch|flour)\b/],
   [1, /\b(apples?|bananas?|oranges?|grapes?|berr(y|ies)|strawberr(y|ies)|blueberr(y|ies)|melon|watermelon|pineapple|mango|papaya|pears?|peaches?|plums?|cherr(y|ies)|kiwi|lemons?|limes?|fruit|avocados?|plantains?|vegetables?|veggies|broccoli|spinach|kale|lettuce|salad greens|greens|carrots?|celery|cucumbers?|tomato(es)?|peppers?|onions?|garlic|mushrooms?|zucchini|squash|cabbage|cauliflower|green beans|peas|corn on the cob|sweet potato(es)?|potato(es)?|yams?|cassava|rice|brown rice|quinoa|oats|oatmeal|barley|beans|lentils|chickpeas|eggs?|chicken breast|grilled chicken|roast(ed)? chicken|chicken|turkey breast|steak|ribeye|sirloin|filet|strip|brisket|ground beef|beef|pork chop|pork|lamb|goat|oxtail|fish|salmon|tuna|cod|tilapia|sea bass|shrimp|crab|lobster|milk|plain yogurt|greek yogurt|nuts|almonds|walnuts|cashews|peanuts|seeds|water|black coffee|coffee|espresso|americano|latte|cappuccino|flat white|cortado|tea|herbs|spices)\b/],
 ];
@@ -464,7 +473,7 @@ function assessFromRecipe(recipes: DishRecipe[], quality: FoodQuality) {
   quality.recipe = { dishes: recipes.map((recipe) => recipe.dish), ingredients: text };
 }
 
-function assessFromName(name: string, quality: FoodQuality) {
+function assessFromName(name: string, quality: FoodQuality, ingredients = '') {
   if (quality.nova === null) {
     // Restaurant fries cut in-house skip the dextrose and coatings of frozen fries
     const text = name.replace(/\b(fresh|hand)[- ]cut fries\b/g, 'handcutfries');
@@ -510,14 +519,29 @@ function assessFromName(name: string, quality: FoodQuality) {
     }
   };
   for (const def of CONCERNS) {
-    if (concernMatches(def, def.names, name)) add(def.id);
+    if (!concernMatches(def, def.names, name)) continue;
+    // An ingredient list settles it: "burger" on a bun or a seasoning isn't meat. Cured meats are the
+    // exception, because their labels say "pork, salt" rather than "bacon".
+    const confirmed = (def.id === 'processed-meat' && MEAT_INGREDIENT.test(ingredients))
+      || (def.id === 'red-meat' && IMPORTED_RED_MEAT.test(ingredients));
+    if (ingredients && def.pattern && !confirmed) continue;
+    add(def.id);
   }
-  if (SUGARY_SODA.test(name) && !DIET_DRINK.test(name)) add('hfcs');
+  if (!ingredients && SUGARY_SODA.test(name) && !DIET_DRINK.test(name)) add('hfcs');
+}
+
+const RESTAURANT_PREFIXES = RESTAURANTS_TO_IGNORE.map((name) => `${name.toLowerCase()} `).sort((a, b) => b.length - a.length);
+
+/** "Burger King Side Salad" is judged as a side salad. */
+function withoutRestaurant(name: string): string {
+  const prefix = RESTAURANT_PREFIXES.find((candidate) => name.startsWith(candidate));
+  const dish = prefix && name.slice(prefix.length).trim();
+  return dish ? withoutRestaurant(dish) : name;
 }
 
 export function assessFoodQuality(input: FoodQualityInput): FoodQuality {
   const quality = emptyQuality();
-  const name = (input.name || '').toLowerCase();
+  const name = withoutRestaurant((input.name || '').toLowerCase());
   const ingredients = (input.ingredients || '').toLowerCase().replace(/\s+/g, ' ').trim();
   const labels = normalizeTags(input.labelTags);
   const additives = normalizeTags(input.additiveTags);
@@ -565,7 +589,7 @@ export function assessFoodQuality(input: FoodQualityInput): FoodQuality {
     }
   }
 
-  assessFromName(name, quality);
+  assessFromName(name, quality, ingredients.length >= 3 ? ingredients : '');
   finalizeConcerns(quality);
   return quality;
 }

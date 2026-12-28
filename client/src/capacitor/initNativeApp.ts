@@ -3,10 +3,33 @@ import { Capacitor } from '@capacitor/core';
 const KEYBOARD_OPEN_CLASS = 'keyboard-open';
 const KEYBOARD_HEIGHT_VAR = '--keyboard-height';
 
-function setKeyboardHeight(px: number): void {
+const isKeyboardOpen = () => document.body.classList.contains(KEYBOARD_OPEN_CLASS);
+
+/**
+ * iOS shrinks the page while the keyboard is up, and `svh` shrinks with it. Screen-tall sections use
+ * this height instead, so nothing below them moves when the keyboard opens or closes.
+ */
+function trackScreenHeight(onTurned: () => void): void {
+  let width = 0;
+  let height = 0;
+  const update = () => {
+    const typing = isKeyboardOpen() || isTextField(document.activeElement);
+    if (typing && window.innerWidth === width && window.innerHeight < height) return;
+    const turned = width > 0 && window.innerWidth !== width;
+    width = window.innerWidth;
+    height = window.innerHeight;
+    document.documentElement.style.setProperty('--screen-height', `${height}px`);
+    if (turned) onTurned();
+  };
+  update();
+  window.addEventListener('resize', update);
+}
+
+/** `px` is how much of the page the keyboard covers, which is 0 where the page shrinks to make room. */
+function setKeyboardHeight(px: number, open = px > 0): void {
   document.documentElement.style.setProperty(KEYBOARD_HEIGHT_VAR, `${Math.max(0, Math.round(px))}px`);
-  document.documentElement.classList.toggle(KEYBOARD_OPEN_CLASS, px > 0);
-  document.body.classList.toggle(KEYBOARD_OPEN_CLASS, px > 0);
+  document.documentElement.classList.toggle(KEYBOARD_OPEN_CLASS, open);
+  document.body.classList.toggle(KEYBOARD_OPEN_CLASS, open);
 }
 
 function clearKeyboardHeight(): void {
@@ -37,7 +60,8 @@ function onTextFieldFocus(handler: (field: HTMLElement) => void): void {
   );
 }
 
-function nearestScroller(el: HTMLElement): HTMLElement | Window {
+/** Null when the field sits in a fixed layer, such as a sheet: scrolling the page behind it wouldn't move it. */
+function nearestScroller(el: HTMLElement): HTMLElement | Window | null {
   let parent = el.parentElement;
   while (parent && parent !== document.body) {
     const style = window.getComputedStyle(parent);
@@ -45,6 +69,7 @@ function nearestScroller(el: HTMLElement): HTMLElement | Window {
     if (canScroll && parent.scrollHeight > parent.clientHeight + 8) {
       return parent;
     }
+    if (style.position === 'fixed') return null;
     parent = parent.parentElement;
   }
   return window;
@@ -61,28 +86,37 @@ function visibleKeyboardCover(reportedHeight = 0): number {
   return Math.max(fromViewport, css, reportedHeight > 60 ? reportedHeight : 0);
 }
 
-/** Keep the focused field visible above the keyboard. */
-function revealFocusedField(keyboardHeight = 0): void {
+/**
+ * Keep the focused field visible above the keyboard. iOS often moves the page further than it needs to,
+ * so with `startScroll` the page goes back there if the field can be seen from it.
+ */
+function revealFocusedField(keyboardHeight = 0, startScroll: number | null = null): void {
   const el = document.activeElement;
   if (!isTextField(el)) return;
 
   const run = () => {
     if (document.activeElement !== el) return;
     const rect = el.getBoundingClientRect();
+    // Keep the field's label in view too.
+    const label = (el as HTMLInputElement).labels?.[0]?.getBoundingClientRect();
+    const top = Math.min(rect.top, label?.top ?? rect.top);
     const cover = visibleKeyboardCover(keyboardHeight);
     const bottomLimit = window.innerHeight - cover - 20;
     const topLimit = 12;
-    if (rect.bottom <= bottomLimit && rect.top >= topLimit) return;
+    const scroller = nearestScroller(el);
+    if (startScroll !== null && scroller === window) {
+      const moved = window.scrollY - startScroll;
+      if (rect.bottom + moved <= bottomLimit && top + moved >= topLimit) {
+        if (moved !== 0) window.scrollTo(0, startScroll);
+        return;
+      }
+    }
+    if (rect.bottom <= bottomLimit && top >= topLimit) return;
 
     const overflowBottom = rect.bottom - bottomLimit;
-    const overflowTop = topLimit - rect.top;
+    const overflowTop = topLimit - top;
     const delta = overflowBottom > 0 ? overflowBottom + 28 : -(overflowTop + 16);
-    const scroller = nearestScroller(el);
-    if (scroller === window) {
-      window.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
-    } else {
-      scroller.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
-    }
+    scroller?.scrollBy({ top: delta, left: 0, behavior: 'smooth' });
   };
 
   // Two frames: the caller often just set --keyboard-height / .keyboard-open.
@@ -96,28 +130,48 @@ async function initKeyboardHandling(): Promise<void> {
   const { Keyboard, KeyboardResize } = await import('@capacitor/keyboard');
 
   // Native resizes the WKWebView on iOS. Android uses body. "ionic" is a no-op without <ion-app>.
-  const mode = Capacitor.getPlatform() === 'ios' ? KeyboardResize.Native : KeyboardResize.Body;
+  const isIos = Capacitor.getPlatform() === 'ios';
+  const mode = isIos ? KeyboardResize.Native : KeyboardResize.Body;
   await Keyboard.setResizeMode({ mode });
   await Keyboard.setAccessoryBarVisible({ isVisible: true });
   await Keyboard.setScroll({ isDisabled: false });
 
+  // iOS shrinks the page by the keyboard's height, so none of what's left is covered.
+  const coveredBy = (keyboardHeight: number) => (isIos ? 0 : keyboardHeight);
+  // Where the page was before the keyboard opened, and whether a sheet was open over it.
+  let pageScroll: number | null = null;
+  let inSheet = false;
+  // Turning the phone can report a keyboard when none is open.
+  const noKeyboard = (keyboardHeight: number) => (isIos && keyboardHeight < 100) || !isTextField(document.activeElement);
+
   await Keyboard.addListener('keyboardWillShow', (info) => {
-    setKeyboardHeight(info.keyboardHeight);
-    revealFocusedField(info.keyboardHeight);
+    if (noKeyboard(info.keyboardHeight)) return;
+    const covered = coveredBy(info.keyboardHeight);
+    setKeyboardHeight(covered, true);
+    if (!isIos) revealFocusedField(covered);
   });
   await Keyboard.addListener('keyboardDidShow', (info) => {
-    setKeyboardHeight(info.keyboardHeight);
-    revealFocusedField(info.keyboardHeight);
-    window.setTimeout(() => revealFocusedField(info.keyboardHeight), 280);
+    if (noKeyboard(info.keyboardHeight)) return;
+    const covered = coveredBy(info.keyboardHeight);
+    setKeyboardHeight(covered, true);
+    revealFocusedField(covered, pageScroll);
+    window.setTimeout(() => revealFocusedField(covered, pageScroll), 280);
   });
   await Keyboard.addListener('keyboardWillHide', () => {
     clearKeyboardHeight();
   });
   await Keyboard.addListener('keyboardDidHide', () => {
     clearKeyboardHeight();
+    // iOS can move the page behind an open sheet.
+    if (inSheet && pageScroll !== null) window.scrollTo(0, pageScroll);
+    pageScroll = null;
   });
 
-  onTextFieldFocus(() => {
+  onTextFieldFocus((field) => {
+    if (!isKeyboardOpen()) {
+      pageScroll = window.scrollY;
+      inSheet = !!field.closest('[role="dialog"]');
+    }
     const raw = getComputedStyle(document.documentElement).getPropertyValue(KEYBOARD_HEIGHT_VAR);
     const height = Number.parseFloat(raw) || 0;
     if (height > 0 || document.body.classList.contains(KEYBOARD_OPEN_CLASS)) {
@@ -126,7 +180,7 @@ async function initKeyboardHandling(): Promise<void> {
       window.setTimeout(() => {
         const cover = visibleKeyboardCover(0);
         if (cover > 0 || document.body.classList.contains(KEYBOARD_OPEN_CLASS)) {
-          revealFocusedField(cover);
+          revealFocusedField(cover, pageScroll);
         }
       }, 350);
     }
@@ -158,17 +212,33 @@ function initBrowserKeyboardHandling(): void {
   });
 }
 
+/** After the phone is turned, the menu can stay hidden and the page can slide under the clock. */
+async function settleAfterTurning(): Promise<void> {
+  if (isTextField(document.activeElement)) return;
+  clearKeyboardHeight();
+  try {
+    const { StatusBar } = await import('@capacitor/status-bar');
+    // The plugin only lays the page out again when this value changes.
+    await StatusBar.setOverlaysWebView({ overlay: true });
+    await StatusBar.setOverlaysWebView({ overlay: false });
+  } catch {
+    // Optional plugin
+  }
+}
+
 export async function initNativeApp(): Promise<void> {
   if (!Capacitor.isNativePlatform()) {
     initBrowserKeyboardHandling();
     return;
   }
 
+  trackScreenHeight(() => window.setTimeout(() => void settleAfterTurning(), 600));
+
   try {
     const { StatusBar, Style } = await import('@capacitor/status-bar');
     await StatusBar.setOverlaysWebView({ overlay: false });
     await StatusBar.setStyle({ style: Style.Light });
-    await StatusBar.setBackgroundColor({ color: '#fef3c7' });
+    await StatusBar.setBackgroundColor({ color: '#ffc81e' });
   } catch {
     // Optional plugin
   }

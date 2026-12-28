@@ -97,11 +97,11 @@ export function PWAUpdateNotification() {
 
   return (
     <div className="fixed bottom-20 left-4 right-4 md:left-auto md:right-4 md:w-96 z-50 animate-slide-up">
-      <Card className="p-4 bg-gradient-to-br from-amber-50 to-amber-100 shadow-lg border-2 border-brand-yellow">
+      <Card className="p-4 bg-card shadow-none border-2 border-line">
         <div className="flex items-start justify-between">
           <div className="flex-1 pr-4">
             <div className="flex items-center gap-2 mb-2">
-              <RefreshCw className="h-5 w-5 text-brand-yellow animate-spin-slow" />
+              <RefreshCw className="h-5 w-5 text-ink animate-spin-slow" />
               <h3 className="font-semibold text-gray-900">
                 Update Available!
               </h3>
@@ -112,7 +112,7 @@ export function PWAUpdateNotification() {
             <div className="flex gap-2">
               <Button
                 onClick={handleUpdate}
-                className="on-color bg-amber-700 hover:bg-amber-800 font-medium"
+                className="on-color bg-ink hover:bg-ink/90 font-medium"
                 size="sm"
               >
                 Update Now
@@ -128,7 +128,7 @@ export function PWAUpdateNotification() {
           </div>
           <button
             onClick={handleDismiss}
-            className="text-gray-500 hover:text-amber-600"
+            className="text-gray-500 hover:text-soft"
           >
             <X className="h-5 w-5" />
           </button>

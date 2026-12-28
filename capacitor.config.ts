@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'com.bytewise.nutritionist',
   appName: 'Bytewise',
   webDir: 'dist/public',
-  backgroundColor: '#fef3c7',
+  backgroundColor: '#ffc81e',
   
   // iOS-specific configuration optimized for App Store with Swift Package Manager
   ios: {
@@ -43,7 +43,7 @@ const config: CapacitorConfig = {
     
     StatusBar: {
       style: 'light',
-      backgroundColor: '#fef3c7',
+      backgroundColor: '#ffc81e',
       overlaysWebView: false
     },
     

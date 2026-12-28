@@ -135,10 +135,10 @@ export function ResetPassword() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-gradient-to-br from-amber-50 to-amber-100 backdrop-blur-md border-amber-200/40">
+      <Card className="w-full max-w-md bg-card border-line">
         <CardHeader className="text-center">
-          <div className="mx-auto p-3 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full w-fit mb-4">
-            <Lock className="w-8 h-8 text-gray-900" />
+          <div className="mx-auto p-3 bg-ink rounded-full w-fit mb-4">
+            <Lock className="w-8 h-8 text-white" />
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900">Reset Your Password</CardTitle>
           <CardDescription className="text-gray-700">Enter your new password below</CardDescription>
@@ -147,7 +147,7 @@ export function ResetPassword() {
         <CardContent>
           {checkingLink && (
             <div className="flex flex-col items-center gap-3 py-6 text-gray-700">
-              <Loader2 className="h-8 w-8 animate-spin text-amber-600" />
+              <Loader2 className="h-8 w-8 animate-spin text-soft" />
               <p className="text-sm">Confirming your reset link…</p>
             </div>
           )}
@@ -181,7 +181,7 @@ export function ResetPassword() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Enter new password (min 6 characters)"
-                    className="pl-10 pr-10 bg-amber-50/90 border-amber-400 text-gray-900 placeholder-gray-600 focus:border-amber-500 focus:ring-amber-500"
+                    className="pl-10 pr-10 bg-secondary border-line text-gray-900 placeholder-gray-600 focus:border-line focus:ring-ink/20"
                     required
                     minLength={6}
                     disabled={!sessionReady || loading}
@@ -210,7 +210,7 @@ export function ResetPassword() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter new password"
-                    className="pl-10 pr-10 bg-amber-50/90 border-amber-400 text-gray-900 placeholder-gray-600 focus:border-amber-500 focus:ring-amber-500"
+                    className="pl-10 pr-10 bg-secondary border-line text-gray-900 placeholder-gray-600 focus:border-line focus:ring-ink/20"
                     required
                     minLength={6}
                     disabled={!sessionReady || loading}
@@ -230,7 +230,7 @@ export function ResetPassword() {
               <Button
                 type="submit"
                 disabled={loading || !sessionReady || !newPassword || !confirmPassword}
-                className="on-color w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
+                className="on-color w-full bg-ink hover:bg-ink/90 shadow-none  transition-all duration-300 py-3 text-sm font-semibold"
               >
                 {loading ? (
                   <div className="flex items-center justify-center">

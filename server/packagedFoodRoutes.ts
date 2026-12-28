@@ -2,7 +2,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { barcodeCandidates, lookupBarcode, searchPackagedFoods } from "./services/packagedFoodService";
 
 // Both lookups call third-party APIs with shared quotas, so each client is throttled.
-function perClientLimit(maxPerMinute: number) {
+export function perClientLimit(maxPerMinute: number) {
   const hits = new Map<string, number[]>();
   return (req: Request, res: Response, next: NextFunction) => {
     const key = req.ip || "unknown";

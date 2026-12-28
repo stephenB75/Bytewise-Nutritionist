@@ -378,10 +378,10 @@ export const WaterCard = React.memo(function WaterCard({
   const averageGlasses = Math.round(totalGlasses / Math.max(filledDays.length, 1));
 
   return (
-    <Card className="bg-gradient-to-br from-amber-100 to-cyan-100 border-none p-6 transition-all duration-300 hover:from-amber-100 hover:to-cyan-200 shadow-lg hover:shadow-xl" data-testid="water-card">
+    <Card className="bg-card border-none p-6 transition-all duration-300 hover:bg-secondary shadow-none " data-testid="water-card">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-3">
-          <div className={`p-3 rounded-xl transition-all duration-300 ${isGoalReached ? 'bg-gradient-to-br from-cyan-500 to-blue-600' : 'bg-cyan-500/30'}`}>
+          <div className={`p-3 rounded-xl transition-all duration-300 ${isGoalReached ? 'bg-water' : 'bg-cyan-500/30'}`}>
             <Droplets className={`w-6 h-6 transition-colors duration-300 ${isGoalReached ? 'text-gray-900' : 'text-cyan-700'}`} />
           </div>
           <div>
@@ -405,11 +405,11 @@ export const WaterCard = React.memo(function WaterCard({
 
       <div className="relative h-3 bg-gray-300/60 rounded-full overflow-hidden mb-4 shadow-inner border border-gray-400/20">
         <div
-          className="absolute left-0 top-0 h-full bg-gradient-to-r from-cyan-600 to-blue-700 rounded-full transition-all duration-1000 shadow-sm"
+          className="absolute left-0 top-0 h-full bg-water rounded-full transition-all duration-1000 shadow-sm"
           style={{ width: `${percentage}%` }}
         />
         {percentage >= 100 && (
-          <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-emerald-500 rounded-full animate-pulse shadow-sm" />
+          <div className="absolute inset-0 bg-good rounded-full animate-pulse shadow-sm" />
         )}
       </div>
 
@@ -559,13 +559,13 @@ export const WaterCard = React.memo(function WaterCard({
                         aria-pressed={isSelected}
                         className={`aspect-square rounded-md flex flex-col items-center justify-center text-xs font-medium transition-all duration-200 min-h-[40px] p-0 ${
                           isSelected
-                            ? 'ring-2 ring-orange-500 ring-offset-1'
+                            ? 'ring-2 ring-ink/20 ring-offset-1'
                             : cell.isToday
                               ? 'ring-2 ring-cyan-500'
                               : ''
                         } ${
                           glassesOnDay >= DAILY_GOAL
-                            ? 'on-color bg-gradient-to-br from-cyan-700 to-blue-700'
+                            ? 'on-color bg-water'
                             : glassesOnDay > 0
                               ? 'bg-cyan-200 text-gray-800'
                               : cell.isToday

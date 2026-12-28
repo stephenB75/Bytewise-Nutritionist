@@ -110,7 +110,7 @@ function buildSuggestions(input: {
       priority: 100,
       Icon: Utensils,
       title: 'Log your first meal',
-      detail: 'Start with a balanced plate — protein, produce, and a whole-grain or starchy carb — so the journal can guide the rest of your day.',
+      detail: 'Start with a balanced plate of protein, produce, and a whole-grain or starchy carb, so the journal can guide the rest of your day.',
     });
   } else {
     if (proteinProgress < 0.55 && input.hour >= 12) {
@@ -175,7 +175,7 @@ function buildSuggestions(input: {
         priority: 60,
         Icon: Droplets,
         title: 'Drink more water',
-        detail: `Only ${waterGlasses} of ${WATER_GOAL_GLASSES} glasses logged. Pair water with your next meal — thirst is easy to mistake for hunger.`,
+        detail: `Only ${waterGlasses} of ${WATER_GOAL_GLASSES} glasses logged. Have some with your next meal.`,
       });
     }
 
@@ -196,7 +196,7 @@ function buildSuggestions(input: {
         priority: 40,
         Icon: Lightbulb,
         title: 'You’re on a solid track',
-        detail: `Calories and protein look balanced so far (${calories} cal, ${protein}g protein). Keep the next meal similar — protein + produce.`,
+        detail: `Calories and protein look balanced so far (${calories} cal, ${protein}g protein). Keep the next meal similar: protein and produce.`,
       });
     }
   }
@@ -208,7 +208,7 @@ function buildSuggestions(input: {
       priority: 10,
       Icon: Lightbulb,
       title: 'Keep plates simple',
-      detail: 'Aim for protein, colorful produce, and a smart carb at each meal — then log it so these tips stay personal.',
+      detail: 'Aim for protein, colorful produce, and a smart carb at each meal, then log it so these tips stay personal.',
     });
   }
 
@@ -220,13 +220,13 @@ function buildSuggestions(input: {
 
 export function JournalHealthSuggestions({
   meals = [],
-  dailyStats,
+  waterGlasses,
   calorieGoal = DEFAULT_CALORIE_GOAL,
   proteinGoal = DEFAULT_PROTEIN_GOAL,
   className = '',
 }: {
   meals?: LoggedMeal[];
-  dailyStats?: DailyTotals | null;
+  waterGlasses: number;
   calorieGoal?: number;
   proteinGoal?: number;
   className?: string;
@@ -234,26 +234,24 @@ export function JournalHealthSuggestions({
   const suggestions = useMemo(
     () => buildSuggestions({
       meals,
-      dailyStats,
+      dailyStats: { waterGlasses },
       calorieGoal,
       proteinGoal,
       hour: new Date().getHours(),
     }),
-    [meals, dailyStats, calorieGoal, proteinGoal],
+    [meals, waterGlasses, calorieGoal, proteinGoal],
   );
 
   return (
     <Card
-      className={`p-4 bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/60 shadow-md ${className}`}
+      className={`rounded-2xl p-4 bg-surface border-line shadow-none ${className}`}
       data-testid="journal-health-suggestions"
     >
       <div className="flex items-center gap-2 mb-3">
-        <div className="p-2 rounded-lg bg-lime-100">
-          <Lightbulb className="h-5 w-5 text-lime-700" />
-        </div>
+        <Lightbulb className="h-5 w-5 shrink-0 text-ink" />
         <div>
-          <h3 className="text-base font-bold text-gray-900">Health suggestions</h3>
-          <p className="text-xs text-gray-700">Based on what you’ve logged today · top 3</p>
+          <h3 className="font-display pt-1 text-lg font-semibold leading-tight text-ink">Suggestions for today</h3>
+          <p className="text-xs text-soft">Based on what you’ve logged so far</p>
         </div>
       </div>
 
@@ -261,14 +259,14 @@ export function JournalHealthSuggestions({
         {suggestions.map(({ id, title, detail, Icon }, index) => (
           <li
             key={id}
-            className="rounded-lg bg-white/75 border border-amber-200/50 p-3"
+            className="rounded-lg bg-page border border-line p-3"
             data-testid={`journal-health-suggestion-${index + 1}`}
           >
             <div className="flex gap-2.5">
-              <Icon className="h-4 w-4 shrink-0 text-lime-700 mt-0.5" />
+              <Icon className="h-4 w-4 shrink-0 text-ink mt-0.5" />
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-gray-900">{title}</p>
-                <p className="text-xs text-gray-700 mt-0.5 leading-relaxed">{detail}</p>
+                <p className="text-[15px] font-semibold text-ink">{title}</p>
+                <p className="text-sm text-soft mt-0.5">{detail}</p>
               </div>
             </div>
           </li>

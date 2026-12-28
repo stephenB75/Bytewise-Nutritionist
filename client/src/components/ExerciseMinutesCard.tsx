@@ -64,7 +64,7 @@ function MonthlyActivityChart({ days }: { days: ExerciseDay[] }) {
   const total = data.reduce((sum, day) => sum + day.minutes, 0);
   if (total === 0) {
     return (
-      <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50" data-testid="exercise-monthly-chart">
+      <div className="rounded-lg bg-white/70 p-3 border border-line" data-testid="exercise-monthly-chart">
         <p className="text-xs font-medium text-gray-600 mb-1">Last 30 days</p>
         <p className="text-sm text-gray-700">No exercise recorded in the last 30 days yet.</p>
       </div>
@@ -79,7 +79,7 @@ function MonthlyActivityChart({ days }: { days: ExerciseDay[] }) {
   const average = Math.round(total / data.length);
 
   return (
-    <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50" data-testid="exercise-monthly-chart">
+    <div className="rounded-lg bg-white/70 p-3 border border-line" data-testid="exercise-monthly-chart">
       <p className="text-xs font-medium text-gray-600 mb-2">Last 30 days (ring + workouts)</p>
       <div className="h-36" aria-label="Exercise minutes per day, last 30 days">
         <ResponsiveContainer width="100%" height="100%">
@@ -127,11 +127,11 @@ function MonthlyActivityChart({ days }: { days: ExerciseDay[] }) {
           <p className="text-[10px] font-medium text-lime-800">Peak · {peak.label}</p>
           <p className="text-sm font-bold text-gray-900">{formatMinutesShort(peak.minutes)}</p>
         </div>
-        <div className="rounded-md bg-orange-50 px-1.5 py-1.5">
-          <p className="text-[10px] font-medium text-orange-800">Low · {low.label}</p>
+        <div className="rounded-md bg-secondary px-1.5 py-1.5">
+          <p className="text-[10px] font-medium text-ink">Low · {low.label}</p>
           <p className="text-sm font-bold text-gray-900">{formatMinutesShort(low.minutes)}</p>
         </div>
-        <div className="rounded-md bg-amber-50 px-1.5 py-1.5">
+        <div className="rounded-md bg-secondary px-1.5 py-1.5">
           <p className="text-[10px] font-medium text-gray-700">Daily average</p>
           <p className="text-sm font-bold text-gray-900">{formatMinutesShort(average)}</p>
         </div>
@@ -341,7 +341,7 @@ export function ExerciseMinutesCard({ onConnect }: { onConnect?: () => void }) {
   const workoutItems = todayWorkouts?.items ?? [];
 
   return (
-    <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/60 p-4 shadow-md" data-testid="exercise-minutes-card">
+    <Card className="bg-card border-line p-4 shadow-none" data-testid="exercise-minutes-card">
       <div className="flex items-center gap-2 mb-3">
         <Timer className="h-5 w-5 shrink-0 text-lime-600" />
         <div className="min-w-0">
@@ -377,7 +377,7 @@ export function ExerciseMinutesCard({ onConnect }: { onConnect?: () => void }) {
       ) : (
         <div className="space-y-3">
           {state === 'needs-permission' && (
-            <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50 space-y-2">
+            <div className="rounded-lg bg-white/70 p-3 border border-line space-y-2">
               <p className="text-sm text-gray-700">
                 Allow Exercise minutes in Apple Health to keep this card updating with your green ring.
               </p>
@@ -393,7 +393,7 @@ export function ExerciseMinutesCard({ onConnect }: { onConnect?: () => void }) {
               </Button>
             </div>
           )}
-          <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50" data-testid="exercise-minutes-today-tally">
+          <div className="rounded-lg bg-white/70 p-3 border border-line" data-testid="exercise-minutes-today-tally">
             <p className="text-xs font-medium text-gray-600 mb-1">Today’s total (ring + workouts)</p>
             <div className="flex items-baseline justify-between gap-2">
               <p className="text-2xl font-bold text-gray-900" data-testid="exercise-today-total">
@@ -426,7 +426,7 @@ export function ExerciseMinutesCard({ onConnect }: { onConnect?: () => void }) {
             </div>
           </div>
 
-          <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50" data-testid="exercise-workout-list">
+          <div className="rounded-lg bg-white/70 p-3 border border-line" data-testid="exercise-workout-list">
             <div className="flex items-center gap-1.5 text-xs text-gray-600 mb-2">
               <Dumbbell className="h-3.5 w-3.5 text-emerald-600" />
               Today’s workouts
@@ -451,7 +451,7 @@ export function ExerciseMinutesCard({ onConnect }: { onConnect?: () => void }) {
             )}
           </div>
 
-          <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50">
+          <div className="rounded-lg bg-white/70 p-3 border border-line">
             <p className="text-xs font-medium text-gray-600 mb-2">Last 7 days (combined total)</p>
             <div className="flex items-end justify-between gap-1.5 h-24" aria-label="Total exercise minutes, last 7 days">
               {days.map((day, index) => {

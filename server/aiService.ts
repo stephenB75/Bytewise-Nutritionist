@@ -46,10 +46,11 @@ const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-fla
 
 /**
  * Analyze a food image using Google Gemini Vision API
- * @param imageUrl - URL of the uploaded food image
- * @returns Promise<FoodAnalysisResult>
+ * @param source - URL of an image in our storage, or the image itself (which is not stored)
  */
-export async function analyzeFoodImage(imageUrl: string): Promise<FoodAnalysisResult> {
+export async function analyzeFoodImage(
+  source: string | { data: Buffer; mimeType: string },
+): Promise<FoodAnalysisResult> {
   try {
 
     // Validate API credentials
@@ -62,88 +63,94 @@ export async function analyzeFoodImage(imageUrl: string): Promise<FoodAnalysisRe
     // Download the image from our storage and convert to base64
     let imageBuffer: Buffer;
     let imageMimeType = 'image/jpeg';
-    
-    try {
-      // Validate URL format before processing
-      if (!imageUrl || typeof imageUrl !== 'string') {
-        throw new Error('INVALID_INPUT: Image URL is required and must be a string');
-      }
 
-      // Check if it's a valid URL
-      let url: URL;
+    if (typeof source !== 'string') {
+      imageBuffer = source.data;
+      imageMimeType = source.mimeType;
+    } else {
+      const imageUrl = source;
       try {
-        url = new URL(imageUrl);
-      } catch (urlError) {
-        throw new Error(`INVALID_URL: The provided image URL is not valid. Expected format: https://example.com/path/to/image.jpg, got: ${imageUrl}`);
-      }
+        // Validate URL format before processing
+        if (!imageUrl || typeof imageUrl !== 'string') {
+          throw new Error('INVALID_INPUT: Image URL is required and must be a string');
+        }
 
-      // Extract object path from the Supabase Storage URL
-      const pathParts = url.pathname.split('/');
+        // Check if it's a valid URL
+        let url: URL;
+        try {
+          url = new URL(imageUrl);
+        } catch (urlError) {
+          throw new Error(`INVALID_URL: The provided image URL is not valid. Expected format: https://example.com/path/to/image.jpg, got: ${imageUrl}`);
+        }
+
+        // Extract object path from the Supabase Storage URL
+        const pathParts = url.pathname.split('/');
       
-      // For Supabase Storage URLs, find the object path
-      let objectPath: string;
+        // For Supabase Storage URLs, find the object path
+        let objectPath: string;
       
-      if (imageUrl.includes('supabase')) {
-        // Supabase Storage URL format: /storage/v1/object/public/bucket/path or /storage/v1/object/sign/bucket/path
-        const storageIndex = pathParts.findIndex(part => part === 'storage');
-        if (storageIndex !== -1 && pathParts.length > storageIndex + 5) {
-          // pathParts: ["", "storage", "v1", "object", "public|sign", "bucket-name", ...object-path]
-          // storageIndex points at "storage", so the bucket is storageIndex + 4.
-          objectPath = decodeURIComponent(pathParts.slice(storageIndex + 5).join('/'));
-          console.log(`🔍 Parsed Supabase URL - Path: ${objectPath}, Full pathname: ${url.pathname}`);
+        if (imageUrl.includes('supabase')) {
+          // Supabase Storage URL format: /storage/v1/object/public/bucket/path or /storage/v1/object/sign/bucket/path
+          const storageIndex = pathParts.findIndex(part => part === 'storage');
+          if (storageIndex !== -1 && pathParts.length > storageIndex + 5) {
+            // pathParts: ["", "storage", "v1", "object", "public|sign", "bucket-name", ...object-path]
+            // storageIndex points at "storage", so the bucket is storageIndex + 4.
+            objectPath = decodeURIComponent(pathParts.slice(storageIndex + 5).join('/'));
+            console.log(`🔍 Parsed Supabase URL - Path: ${objectPath}, Full pathname: ${url.pathname}`);
+          } else {
+            objectPath = pathParts.slice(-1)[0]; // Just the filename as fallback
+          }
         } else {
-          objectPath = pathParts.slice(-1)[0]; // Just the filename as fallback
-        }
-      } else {
-        // Default storage format
-        {
-          objectPath = pathParts.slice(-1)[0];
-        }
-      }
-      
-      if (objectPath) {
-        
-        // Get the file from Supabase Storage
-        const { supabaseStorageService } = await import('./supabaseStorage');
-        
-        // Check if file exists with retries - longer wait for upload completion
-        let exists = false;
-        let retryCount = 0;
-        const maxRetries = 8; // Increased retries
-        
-        while (!exists && retryCount < maxRetries) {
-          exists = await supabaseStorageService.objectExists(objectPath);
-          if (!exists) {
-            const waitTime = retryCount < 3 ? 2000 : 5000; // Longer waits for later attempts
-            await new Promise(resolve => setTimeout(resolve, waitTime));
-            retryCount++;
+          // Default storage format
+          {
+            objectPath = pathParts.slice(-1)[0];
           }
         }
-        
-        if (!exists) {
-          throw new Error('UPLOAD_ERROR: Image not found in storage after upload. Please wait a moment and try again.');
-        }
-        
-        // Download the image data using service method (cleaner encapsulation)
-        const { data, error } = await supabaseStorageService.supabase
-          .storage
-          .from(supabaseStorageService.bucketName)
-          .download(objectPath);
-          
-        if (error || !data) {
-          throw new Error(`DOWNLOAD_ERROR: Failed to download image: ${error?.message}`);
-        }
-        
-        imageBuffer = Buffer.from(await data.arrayBuffer());
-        if (data.type && data.type.startsWith('image/')) imageMimeType = data.type;
-        
-      } else {
-        throw new Error('INVALID_URL: Unable to parse storage URL');
-      }
       
-    } catch (storageError) {
-      console.error('❌ Storage error:', storageError);
-      throw new Error('STORAGE_ERROR: Unable to access uploaded image from storage.');
+        if (objectPath) {
+        
+          // Get the file from Supabase Storage
+          const { supabaseStorageService } = await import('./supabaseStorage');
+        
+          // Check if file exists with retries - longer wait for upload completion
+          let exists = false;
+          let retryCount = 0;
+          const maxRetries = 8; // Increased retries
+        
+          while (!exists && retryCount < maxRetries) {
+            exists = await supabaseStorageService.objectExists(objectPath);
+            if (!exists) {
+              const waitTime = retryCount < 3 ? 2000 : 5000; // Longer waits for later attempts
+              await new Promise(resolve => setTimeout(resolve, waitTime));
+              retryCount++;
+            }
+          }
+        
+          if (!exists) {
+            throw new Error('UPLOAD_ERROR: Image not found in storage after upload. Please wait a moment and try again.');
+          }
+        
+          // Download the image data using service method (cleaner encapsulation)
+          const { data, error } = await supabaseStorageService.supabase
+            .storage
+            .from(supabaseStorageService.bucketName)
+            .download(objectPath);
+          
+          if (error || !data) {
+            throw new Error(`DOWNLOAD_ERROR: Failed to download image: ${error?.message}`);
+          }
+        
+          imageBuffer = Buffer.from(await data.arrayBuffer());
+          if (data.type && data.type.startsWith('image/')) imageMimeType = data.type;
+        
+        } else {
+          throw new Error('INVALID_URL: Unable to parse storage URL');
+        }
+      
+      } catch (storageError) {
+        console.error('❌ Storage error:', storageError);
+        throw new Error('STORAGE_ERROR: Unable to access uploaded image from storage.');
+      }
     }
 
     // Create the prompt for food analysis

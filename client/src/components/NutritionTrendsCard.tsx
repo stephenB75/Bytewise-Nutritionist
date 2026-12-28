@@ -78,9 +78,9 @@ function average(values: number[]): number {
 
 function TrendArrow({ change }: { change: number | null }) {
   if (change === null) return <span className="w-4" />;
-  if (change > 10) return <ArrowUp className="h-4 w-4 text-green-700" aria-label="Trending up" />;
-  if (change < -10) return <ArrowDown className="h-4 w-4 text-red-700" aria-label="Trending down" />;
-  return <ArrowRight className="h-4 w-4 text-gray-600" aria-label="Steady" />;
+  if (change > 10) return <ArrowUp className="h-4 w-4 text-good" aria-label="Trending up" />;
+  if (change < -10) return <ArrowDown className="h-4 w-4 text-danger" aria-label="Trending down" />;
+  return <ArrowRight className="h-4 w-4 text-soft" aria-label="Steady" />;
 }
 
 export function NutritionTrendsCard({ meals, calorieGoal }: { meals: TrendMeal[]; calorieGoal: number }) {
@@ -113,22 +113,22 @@ export function NutritionTrendsCard({ meals, calorieGoal }: { meals: TrendMeal[]
   }, [meals, range, calorieGoal]);
 
   return (
-    <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/40 p-4 shadow-lg" data-testid="nutrition-trends-card">
+    <Card className="rounded-2xl border-line bg-surface p-4 shadow-none" data-testid="nutrition-trends-card">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-orange-700" />
-          Nutrition Trends
+        <h3 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-ink" />
+          Trends
         </h3>
-        <div className="flex shrink-0 rounded-md bg-amber-200/70 p-0.5" role="group" aria-label="Trend range">
+        <div className="flex shrink-0 rounded-md bg-secondary p-0.5" role="group" aria-label="Trend range">
           {([
-            { key: 7 as const, label: 'Weekly' },
-            { key: 30 as const, label: 'Monthly' },
+            { key: 7 as const, label: '7 days' },
+            { key: 30 as const, label: '30 days' },
           ]).map(option => (
             <button
               key={option.key}
               type="button"
               onClick={() => setRange(option.key)}
-              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option.key ? 'bg-orange-700 on-color' : 'bg-amber-100 text-gray-800'}`}
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option.key ? 'bg-ink on-color' : 'bg-secondary text-soft'}`}
               aria-pressed={range === option.key}
               data-testid={`button-trends-${option.key}d`}
             >
@@ -139,28 +139,28 @@ export function NutritionTrendsCard({ meals, calorieGoal }: { meals: TrendMeal[]
       </div>
 
       {loggedDays.length === 0 ? (
-        <p className="text-sm text-gray-700 bg-white/60 rounded-lg p-3" data-testid="text-trends-empty">
+        <p className="text-sm text-soft bg-page rounded-lg p-3" data-testid="text-trends-empty">
           Log meals on a few days to see your calorie and micronutrient trends here.
         </p>
       ) : (
         <>
-          <p className="text-sm font-semibold text-gray-900 mb-1">Calories per day</p>
+          <p className="text-sm font-semibold text-ink mb-1">Calories per day</p>
           <div className="h-40 -ml-2" data-testid="chart-calorie-trend">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={days} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#374151' }} tickLine={false} axisLine={false} interval={range === 7 ? 0 : 4} />
-                <YAxis tick={{ fontSize: 10, fill: '#374151' }} tickLine={false} axisLine={false} width={36} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: 'rgb(91 97 105)' }} tickLine={false} axisLine={false} interval={range === 7 ? 0 : 4} />
+                <YAxis tick={{ fontSize: 12, fill: 'rgb(91 97 105)' }} tickLine={false} axisLine={false} width={36} />
                 <Tooltip
-                  cursor={{ fill: 'rgba(251, 191, 36, 0.2)' }}
+                  cursor={{ fill: 'rgb(24 26 29 / 0.06)' }}
                   formatter={(value: number) => [`${value} cal`, 'Calories']}
                   labelFormatter={(label: string) => label}
                 />
-                <ReferenceLine y={calorieGoal} stroke="#c2410c" strokeDasharray="4 3" />
-                <Bar dataKey="calories" fill="#f97316" radius={[4, 4, 0, 0]} />
+                <ReferenceLine y={calorieGoal} stroke="rgb(24 26 29)" strokeDasharray="4 3" />
+                <Bar dataKey="calories" fill="rgb(255 200 30)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
-          <p className="text-xs text-gray-600 mb-3">Dashed line is your {calorieGoal} cal goal.</p>
+          <p className="text-xs text-soft mb-3">Dashed line is your {calorieGoal} cal goal.</p>
 
           <div className="grid grid-cols-3 gap-2 mb-4">
             {[
@@ -168,30 +168,30 @@ export function NutritionTrendsCard({ meals, calorieGoal }: { meals: TrendMeal[]
               { label: 'Days logged', value: `${loggedDays.length}/${range}` },
               { label: 'Near goal (±10%)', value: `${daysOnTarget}` },
             ].map(stat => (
-              <div key={stat.label} className="text-center p-2 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg">
-                <div className="text-sm font-bold text-gray-900">{stat.value}</div>
-                <div className="text-[11px] leading-tight text-gray-800">{stat.label}</div>
+              <div key={stat.label} className="text-center p-2 bg-secondary rounded-lg">
+                <div className="text-sm font-bold text-ink">{stat.value}</div>
+                <div className="text-xs leading-tight text-soft">{stat.label}</div>
               </div>
             ))}
           </div>
 
-          <p className="text-sm font-semibold text-gray-900 mb-2">Micronutrients (daily average, % of daily value)</p>
+          <p className="text-sm font-semibold text-ink mb-2">Vitamins and minerals, daily average</p>
           <ul className="space-y-2" data-testid="list-micronutrient-trends">
             {micros.map(micro => {
-              const barColor = micro.percent >= 100 ? 'bg-green-600' : micro.percent >= 50 ? 'bg-amber-500' : 'bg-red-500';
+              const barColor = micro.percent >= 100 ? 'bg-good' : micro.percent >= 50 ? 'bg-ink' : 'bg-danger';
               return (
                 <li key={micro.key} className="flex items-center gap-2 text-sm">
-                  <span className="w-24 shrink-0 text-gray-900">{micro.label}</span>
-                  <div className="h-2.5 flex-1 rounded-full bg-amber-200/80 overflow-hidden">
+                  <span className="w-24 shrink-0 text-ink">{micro.label}</span>
+                  <div className="h-2.5 flex-1 rounded-full bg-secondary overflow-hidden">
                     <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(micro.percent, 100)}%` }} />
                   </div>
-                  <span className="w-12 shrink-0 text-right font-medium text-gray-900">{micro.percent}%</span>
+                  <span className="w-12 shrink-0 text-right font-medium text-ink">{micro.percent}%</span>
                   <TrendArrow change={micro.change} />
                 </li>
               );
             })}
           </ul>
-          <p className="text-xs text-gray-600 mt-2">
+          <p className="text-xs text-soft mt-2">
             Averages use only days you logged food. Arrows compare the second half of the period with the first.
           </p>
         </>

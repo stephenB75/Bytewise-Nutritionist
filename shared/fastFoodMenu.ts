@@ -924,12 +924,21 @@ function leftoverFoodWords(query: string, restaurants: string[]): string[] {
   });
 }
 
+/** "fries" means the dish, even though Hwy 55 Burgers Shakes & Fries has it in its name. */
+function isDishName(query: string, places: string[]): boolean {
+  const dish = normalize(query);
+  if (!dish || !places.length || places.some((place) => normalize(place).startsWith(dish))) return false;
+  const servedAt = new Set(FAST_FOOD_ITEMS.filter((item) => ` ${normalize(item.name)} `.includes(` ${dish} `)).map((item) => item.restaurant));
+  return servedAt.size >= 5;
+}
+
 export function searchFastFood(
   query: string,
   category: FastFoodCategory | 'all' = 'all',
   restaurant: string | 'all' = 'all'
 ): FastFoodItem[] {
-  const placeHits = matchFastFoodRestaurants(query);
+  const matchedPlaces = matchFastFoodRestaurants(query);
+  const placeHits = isDishName(query, matchedPlaces) ? [] : matchedPlaces;
   const foodWords = leftoverFoodWords(query, placeHits);
   const uniqueWords = foodWords.length > 0
     ? foodWords

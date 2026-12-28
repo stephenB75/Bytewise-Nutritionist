@@ -3,7 +3,7 @@
  * acts as for anyone else. Runs the real routes against a fake Supabase that records who
  * each request was made as.
  *
- * Run: npx tsx --test server/authIsolation.test.ts
+ * Run: npx tsx server/authIsolation.test.ts
  */
 import assert from 'node:assert/strict';
 import http, { type Server } from 'node:http';

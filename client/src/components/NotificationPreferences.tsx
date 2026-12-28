@@ -1,8 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Bell } from 'lucide-react';
-import { Card } from '@/components/ui/card';
-import { toast } from '@/hooks/use-toast';
+import { useSnack } from '@/app/snack';
+import { Panel } from '@/app/ui';
 import {
   OS_NOTIFICATIONS_PREF_EVENT,
   areOsNotificationsEnabled,
@@ -15,21 +14,22 @@ import { refreshPushIfPermitted, unregisterPush } from '@/services/pushNotificat
 
 function permissionHint(permission: OsNotificationPermission, enabled: boolean): string {
   if (!usesNativeNotifications()) {
-    return 'On iPhone, banners appear in Notification Center. The bell inbox always stays in the app.';
+    return 'Alerts work in the iPhone app. Messages under the bell always stay in the app.';
   }
   if (!enabled) {
-    return 'OS banners and reminders are off. The bell inbox still keeps your in-app history.';
+    return 'Alerts and reminders are off. You can still read messages under the bell.';
   }
   if (permission === 'denied') {
-    return 'Allowed in Bytewise, but iOS is blocking alerts. Enable them in Settings → Notifications → Bytewise.';
+    return 'Your iPhone is blocking alerts. Turn them on in Settings, under Notifications, then Bytewise.';
   }
   if (permission === 'granted') {
-    return 'Banners, meal/water reminders, fasting alerts, and friend pushes are on.';
+    return "You'll get meal and water reminders, fasting alerts and news from friends.";
   }
-  return 'Turn on to allow banners and reminders. iOS may ask for permission.';
+  return 'Your iPhone will ask for permission.';
 }
 
 export function NotificationPreferences() {
+  const snack = useSnack();
   const [enabled, setEnabled] = useState(() => areOsNotificationsEnabled());
   const [permission, setPermission] = useState<OsNotificationPermission>('unavailable');
   const [busy, setBusy] = useState(false);
@@ -61,78 +61,39 @@ export function NotificationPreferences() {
 
       if (!next) {
         await unregisterPush();
-        toast({
-          title: 'App notifications off',
-          description: 'Banners and reminders stopped. Your bell inbox is unchanged.',
-          duration: 3000,
-        });
+        snack('Notifications are off.');
       } else if (result.needsSettings) {
-        toast({
-          title: 'Allow notifications in iOS Settings',
-          description: 'Settings → Notifications → Bytewise → Allow Notifications.',
-          variant: 'destructive',
-          duration: 6000,
-        });
+        snack('Turn on alerts for Bytewise in your iPhone settings.', { tone: 'error' });
       } else if (result.permission === 'granted' || result.permission === 'unavailable') {
         await refreshPushIfPermitted();
-        toast({
-          title: 'App notifications on',
-          description: usesNativeNotifications()
-            ? 'You’ll get iOS banners for goals, reminders, and friend updates.'
-            : 'Preference saved. Install the iOS app to get device banners.',
-          duration: 3000,
-        });
+        snack(usesNativeNotifications() ? 'Notifications are on.' : 'Saved. Alerts work in the iPhone app.');
       }
     } catch (error) {
       console.warn('Could not update notification preference:', error);
       setEnabled(previous);
-      toast({
-        title: 'Could not update notifications',
-        description: 'Please try again.',
-        variant: 'destructive',
-        duration: 3000,
-      });
+      snack("That couldn't be changed. Try again.", { tone: 'error' });
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <Card
-      className="bg-gradient-to-br from-amber-50 to-amber-100 backdrop-blur-md border-amber-200/40 overflow-hidden rounded-2xl shadow-2xl"
-      data-testid="notification-preferences"
-    >
-      <div className="flex items-center justify-between gap-3 p-4 sm:p-5">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200/80">
-            <Bell className="h-5 w-5 text-amber-900" />
-          </div>
-          <div className="min-w-0" style={{ fontFamily: "'Work Sans', sans-serif" }}>
-            <h3
-              className="text-lg font-semibold text-gray-900 sm:text-xl"
-              style={{ fontFamily: "'League Spartan', sans-serif" }}
-            >
-              App notifications
-            </h3>
-            <p className="mt-0.5 text-sm text-gray-700">
-              {permissionHint(permission, enabled)}
-            </p>
-            {Capacitor.isNativePlatform() && enabled && permission === 'denied' && (
-              <p className="mt-2 text-xs font-medium text-rose-700">
-                Open iOS Settings to finish enabling alerts.
-              </p>
-            )}
-          </div>
+    <Panel className="flex items-center justify-between gap-4 p-4" data-testid="notification-preferences">
+        <div className="min-w-0">
+          <h2 className="text-base font-medium">Notifications</h2>
+          <p className={`text-[15px] ${Capacitor.isNativePlatform() && enabled && permission === 'denied' ? 'text-danger' : 'text-soft'}`}>
+            {permissionHint(permission, enabled)}
+          </p>
         </div>
         <button
           type="button"
           role="switch"
           aria-checked={enabled}
-          aria-label="App notifications"
+          aria-label="Notifications"
           data-testid="app-os-alerts-switch"
           disabled={busy}
           onClick={() => void handleToggle(!enabled)}
-          className={`bw-toggle ${enabled ? 'bg-amber-600' : 'bg-amber-200'}`}
+          className={`bw-toggle ${enabled ? 'bg-ink' : 'bg-ink/25'}`}
           style={{
             width: 52,
             height: 32,
@@ -160,7 +121,6 @@ export function NotificationPreferences() {
             }}
           />
         </button>
-      </div>
-    </Card>
+    </Panel>
   );
 }

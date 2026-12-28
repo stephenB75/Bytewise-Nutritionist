@@ -41,6 +41,7 @@ import { getDatabaseUrl } from "./env";
 import {
   createMealViaSupabase,
   deleteMealViaSupabase,
+  updateMealViaSupabase,
   deleteAllUserDataViaSupabase,
   getUserMealsViaSupabase,
   getUserViaSupabase,
@@ -121,7 +122,7 @@ export interface IStorage {
   getUserMeals(userId: string, startDate?: Date, endDate?: Date): Promise<MealWithFoods[]>;
   getMealById(id: number): Promise<MealWithFoods | undefined>;
   createMeal(meal: InsertMeal): Promise<Meal>;
-  updateMeal(id: number, meal: Partial<InsertMeal>): Promise<Meal>;
+  updateMeal(id: number, userId: string, changes: Partial<InsertMeal>): Promise<Meal | undefined>;
   deleteMeal(id: number, userId?: string): Promise<void>;
   addMealFood(mealFood: InsertMealFood): Promise<MealFood>;
   removeMealFood(mealId: number, foodId?: number, recipeId?: number): Promise<void>;
@@ -718,13 +719,18 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async updateMeal(id: number, meal: Partial<InsertMeal>): Promise<Meal> {
-    const [updatedMeal] = await db
-      .update(meals)
-      .set(meal)
-      .where(eq(meals.id, id))
-      .returning();
-    return updatedMeal;
+  /** Resolves to undefined when the meal doesn't exist or belongs to someone else. */
+  async updateMeal(id: number, userId: string, changes: Partial<InsertMeal>): Promise<Meal | undefined> {
+    try {
+      const [updatedMeal] = await db
+        .update(meals)
+        .set(changes)
+        .where(and(eq(meals.id, id), eq(meals.userId, userId)))
+        .returning();
+      return updatedMeal;
+    } catch (error) {
+      return await updateMealViaSupabase(id, userId, changes) as any;
+    }
   }
 
   async deleteMeal(id: number, userId?: string): Promise<void> {

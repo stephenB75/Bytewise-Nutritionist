@@ -13,10 +13,11 @@ import { supabaseStorageService } from "./supabaseStorage";
 import express from "express";
 import { isSupabaseRateLimit } from "./authErrors";
 import { registerFriendsRoutes } from "./friendsRoutes";
-import { registerPackagedFoodRoutes } from "./packagedFoodRoutes";
+import { perClientLimit, registerPackagedFoodRoutes } from "./packagedFoodRoutes";
 import { registerNutritionInsightsRoutes } from "./nutritionInsights";
 import { registerPushRoutes } from "./pushNotifications";
 import { registerPlaceSuggestionRoutes, requireAdmin } from "./placeSuggestionRoutes";
+import { registerAccountRoutes } from "./accountRoutes";
 import { registerProfilePhotoRoutes } from "./profilePhotoRoutes";
 import { MAX_WATER_GLASSES, sanitizeWaterContainers } from "./supabaseData";
 import { readFileSync } from "fs";
@@ -39,6 +40,31 @@ const goalsSchema = z.object({
   dailyCarbGoal: goalSchema,
   dailyFatGoal: goalSchema,
   dailyWaterGoal: goalSchema,
+});
+
+const nutrientAmount = z.coerce.number().min(0).max(99999).transform(String).optional();
+const mealUpdateSchema = z.object({
+  name: z.string().trim().min(1).max(255).optional(),
+  mealType: z.enum(['breakfast', 'lunch', 'dinner', 'snack']).optional(),
+  // Meals are stored at noon UTC on the person's calendar day, the same as when they are logged.
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+    .transform((day) => new Date(`${day}T12:00:00.000Z`))
+    .refine((date) => !Number.isNaN(date.getTime()))
+    .optional(),
+  totalCalories: nutrientAmount,
+  totalProtein: nutrientAmount,
+  totalCarbs: nutrientAmount,
+  totalFat: nutrientAmount,
+  totalSugar: nutrientAmount,
+  totalFiber: nutrientAmount,
+  iron: nutrientAmount,
+  calcium: nutrientAmount,
+  zinc: nutrientAmount,
+  magnesium: nutrientAmount,
+  vitaminC: nutrientAmount,
+  vitaminD: nutrientAmount,
+  vitaminB12: nutrientAmount,
+  folate: nutrientAmount,
 });
 
 const fastingUpdateSchema = z.object({
@@ -1317,16 +1343,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mealDate = new Date(`${req.body.date}T12:00:00.000Z`);
       }
 
+      // Recipe totals cover every serving. App versions that don't send `servings` log the whole recipe.
+      const eaten = Number(req.body.servings);
+      const share = eaten > 0 ? eaten / Math.max(1, recipe.servings || 1) : 1;
+      const portion = (total: string | null) => (Number(total || 0) * share).toFixed(2);
+
       const meal = await storage.createMeal({
         userId,
         date: mealDate,
         mealType: req.body.mealType || 'meal',
         name: recipe.name,
-        totalCalories: recipe.totalCalories || '0',
-        totalProtein: recipe.totalProtein || '0',
-        totalCarbs: recipe.totalCarbs || '0',
-        totalFat: recipe.totalFat || '0',
-        totalSugar: recipe.totalSugar || '0',
+        totalCalories: portion(recipe.totalCalories),
+        totalProtein: portion(recipe.totalProtein),
+        totalCarbs: portion(recipe.totalCarbs),
+        totalFat: portion(recipe.totalFat),
+        totalSugar: portion(recipe.totalSugar),
       });
 
       res.json({ success: true, meal });
@@ -1404,6 +1435,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Reads the foods in a photo sent as the request body. The photo is passed to the vision model and not stored.
+  app.post(
+    '/api/ai/analyze-photo',
+    perClientLimit(10),
+    isAuthenticated,
+    express.raw({ type: ['image/jpeg', 'image/png', 'image/webp'], limit: '6mb' }),
+    async (req: Request, res: Response) => {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({ message: 'Send a JPEG, PNG or WebP photo.' });
+      }
+      const unavailable = 'Photo reading is unavailable right now. Try again later, or search for the food instead.';
+      try {
+        const { analyzeFoodImage } = await import('./aiService');
+        const result = await analyzeFoodImage({ data: req.body, mimeType: req.headers['content-type']!.split(';')[0] });
+        if (result.isFallback) return res.status(503).json({ message: unavailable });
+        res.json({ foods: result.identifiedFoods });
+      } catch (error) {
+        console.error('Photo analysis failed:', error);
+        if (String(error).includes('MISSING_CREDENTIALS')) return res.status(503).json({ message: unavailable });
+        res.status(502).json({ message: "That photo couldn't be read. Try again, or search for the food instead." });
+      }
+    },
+  );
 
   // AI food analysis endpoint
   app.post('/api/ai/analyze-food', isAuthenticated, async (req: Request, res: Response) => {
@@ -1697,6 +1752,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete individual meal endpoint
+  app.patch('/api/meals/:id', isAuthenticated, async (req: any, res: Response) => {
+    const mealId = Number(req.params.id);
+    const changes = mealUpdateSchema.safeParse(req.body);
+    if (!Number.isInteger(mealId) || !changes.success || Object.keys(changes.data).length === 0) {
+      res.status(400).json({ message: "Those meal changes aren't valid" });
+      return;
+    }
+
+    try {
+      const meal = await storage.updateMeal(mealId, req.user.id, changes.data);
+      if (!meal) {
+        res.status(404).json({ message: "Meal not found" });
+        return;
+      }
+      res.json({ success: true, meal });
+    } catch (error) {
+      console.error("Error updating meal:", error);
+      res.status(500).json({ message: "Failed to update meal" });
+    }
+  });
+
   app.delete('/api/meals/:id', isAuthenticated, async (req: any, res: Response) => {
     const userId = req.user?.id;
     const mealId = req.params.id;
@@ -1726,6 +1802,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   registerProfilePhotoRoutes(app);
+  registerAccountRoutes(app);
 
   // User data deletion endpoint
   app.delete('/api/user/delete-data', isAuthenticated, async (req: any, res: Response) => {

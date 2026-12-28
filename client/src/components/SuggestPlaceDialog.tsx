@@ -25,7 +25,7 @@ export type PlaceSuggestion = {
 };
 
 const STATUS_STYLE: Record<NonNullable<PlaceSuggestion['status']>, { label: string; className: string }> = {
-  pending: { label: 'Waiting for review', className: 'bg-amber-100 text-amber-900' },
+  pending: { label: 'Waiting for review', className: 'bg-secondary text-ink' },
   approved: { label: 'Added', className: 'bg-green-100 text-green-900' },
   rejected: { label: 'Not added', className: 'bg-gray-200 text-gray-800' },
 };
@@ -110,7 +110,7 @@ export function SuggestPlaceDialog({
         </DialogHeader>
 
         {!isAuthenticated ? (
-          <p className="rounded-lg bg-amber-50 p-3 text-sm text-gray-800" data-testid="suggest-place-signin">
+          <p className="rounded-lg bg-secondary p-3 text-sm text-gray-800" data-testid="suggest-place-signin">
             Create an account or sign in on Profile to suggest places, so we can let you know when yours is added.
           </p>
         ) : (

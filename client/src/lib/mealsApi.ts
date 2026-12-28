@@ -330,6 +330,14 @@ export async function syncGuestMeals(): Promise<number> {
   return saved;
 }
 
+/** Changes the given fields of a saved meal. */
+export async function updateLoggedMeal(mealId: number, changes: Partial<LogMealInput>): Promise<LoggedMeal> {
+  const response = await apiRequest('PATCH', `/api/meals/${mealId}`, changes);
+  const { meal } = await response.json();
+  window.dispatchEvent(new CustomEvent('reload-meal-data'));
+  return mapMeal(meal as Record<string, unknown>);
+}
+
 export async function deleteLoggedMeal(mealId: number): Promise<void> {
   const user = await getSessionUserOrNull();
   if (!user) {
