@@ -26,7 +26,7 @@ type StoredAnalyzer = {
 const STORAGE_KEY = 'bytewise_nutrition_analyzer';
 
 const TONE_STYLES = {
-  suggestion: { icon: Lightbulb, box: 'border-amber-300 bg-amber-50', iconColor: 'text-amber-700' },
+  suggestion: { icon: Lightbulb, box: 'border-line bg-secondary', iconColor: 'text-ink' },
   positive: { icon: CheckCircle2, box: 'border-green-300 bg-green-50', iconColor: 'text-green-700' },
   info: { icon: Info, box: 'border-sky-300 bg-sky-50', iconColor: 'text-sky-700' },
 } as const;
@@ -127,19 +127,19 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
   const generatedLabel = result?.generatedAt ? formatGeneratedAt(result.generatedAt) : '';
 
   return (
-    <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/40 p-4 shadow-lg" data-testid="ai-nutrition-analyzer">
+    <Card className="bg-card border-line p-4 shadow-none" data-testid="ai-nutrition-analyzer">
       <div className="flex items-center justify-between gap-2 mb-1">
         <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <Sparkles className="h-5 w-5 text-orange-700" />
+          <Sparkles className="h-5 w-5 text-ink" />
           AI Nutrition Analyzer
         </h3>
-        <div className="flex shrink-0 rounded-md bg-amber-200/70 p-0.5" role="group" aria-label="Meals to analyze">
+        <div className="flex shrink-0 rounded-md bg-secondary p-0.5" role="group" aria-label="Meals to analyze">
           {(['today', 'week'] as const).map(option => (
             <button
               key={option}
               type="button"
               onClick={() => setRange(option)}
-              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-orange-700 on-color' : 'bg-amber-100 text-gray-800'}`}
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-ink on-color' : 'bg-secondary text-gray-800'}`}
               aria-pressed={range === option}
               data-testid={`button-analyzer-${option}`}
             >
@@ -155,7 +155,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
       {!isSignedIn ? (
         <div className="rounded-lg bg-white/70 p-3 text-sm text-gray-800">
           Create a free account so your meals are saved, then the analyzer can look at them.
-          <Button size="sm" className="on-color mt-2 w-full bg-orange-700 hover:bg-orange-800" onClick={onCreateAccount}>
+          <Button size="sm" className="on-color mt-2 w-full bg-ink hover:bg-ink/90" onClick={onCreateAccount}>
             Create account
           </Button>
         </div>
@@ -165,7 +165,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
             <Button
               onClick={() => analyze.mutate(range)}
               disabled={analyze.isPending}
-              className="on-color w-full bg-orange-700 hover:bg-orange-800 disabled:opacity-75"
+              className="on-color w-full bg-ink hover:bg-ink/90 disabled:opacity-75"
               data-testid="button-analyze-meals"
             >
               {analyze.isPending ? (
@@ -191,7 +191,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
                   variant={stale ? 'default' : 'outline'}
                   onClick={() => analyze.mutate(range)}
                   disabled={analyze.isPending}
-                  className={stale ? 'on-color h-8 bg-orange-700 hover:bg-orange-800 text-xs' : 'h-8 text-xs border-amber-300 bg-white/80'}
+                  className={stale ? 'on-color h-8 bg-ink hover:bg-ink/90 text-xs' : 'h-8 text-xs border-line bg-white/80'}
                   data-testid="button-analyze-meals"
                 >
                   {analyze.isPending ? (
@@ -203,7 +203,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
               </div>
 
               {stale && (
-                <div className="text-xs font-medium text-gray-950 bg-amber-200/80 rounded-md px-2 py-1.5" data-testid="analyzer-stale-banner">
+                <div className="text-xs font-medium text-gray-950 bg-secondary rounded-md px-2 py-1.5" data-testid="analyzer-stale-banner">
                   You've logged food since this was saved. Keeping today's analysis — tap "Update from meals" if you want a new one.
                 </div>
               )}

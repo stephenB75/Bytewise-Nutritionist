@@ -496,7 +496,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
 
   return (
     <div className="space-y-6">
-            <div className="flex items-center gap-4 rounded-lg bg-white/70 border border-amber-200/60 p-4" data-testid="profile-photo-section">
+            <div className="flex items-center gap-4 rounded-lg bg-white/70 border border-line p-4" data-testid="profile-photo-section">
               <ProfileIcon iconNumber={user?.profileIcon || 1} imageUrl={profilePhoto.photoUrl} size="lg" />
               <div className="flex-1 min-w-0 space-y-2">
                 <h4 className="profile-section-title">Profile Photo</h4>
@@ -505,7 +505,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                   <Button
                     type="button"
                     size="sm"
-                    className="on-color bg-orange-700 hover:bg-orange-800 disabled:opacity-75"
+                    className="on-color bg-ink hover:bg-ink/90 disabled:opacity-75"
                     onClick={() => photoInputRef.current?.click()}
                     disabled={profilePhoto.upload.isPending}
                     data-testid="button-upload-profile-photo"
@@ -522,7 +522,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      className="border-amber-400/60 text-gray-700 bg-white/90 hover:bg-amber-50"
+                      className="border-line text-gray-700 bg-white/90 hover:bg-secondary"
                       onClick={removeProfilePhoto}
                       disabled={profilePhoto.remove.isPending}
                       data-testid="button-remove-profile-photo"
@@ -568,11 +568,11 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       lastName: lastName.trim()
                     }));
                   }}
-                  className="profile-input-field"
+                  className="bg-surface text-ink"
                   placeholder="Enter your full name"
                 />
               ) : (
-                <p className="profile-display-text">
+                <p className="text-ink">
                   {userInfo.name || 'Not provided'}
                 </p>
               )}
@@ -587,11 +587,11 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                 <Input
                   value={userInfo.phone}
                   onChange={(e) => setUserInfo(prev => ({ ...prev, phone: e.target.value }))}
-                  className="profile-input-field"
+                  className="bg-surface text-ink"
                   placeholder="Enter your phone number"
                 />
               ) : (
-                <p className="profile-display-text">
+                <p className="text-ink">
                   {userInfo.phone || 'Not provided'}
                 </p>
               )}
@@ -606,11 +606,11 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                 <Input
                   value={userInfo.location}
                   onChange={(e) => setUserInfo(prev => ({ ...prev, location: e.target.value }))}
-                  className="profile-input-field"
+                  className="bg-surface text-ink"
                   placeholder="Enter your location"
                 />
               ) : (
-                <p className="profile-display-text">
+                <p className="text-ink">
                   {userInfo.location || 'Not provided'}
                 </p>
               )}
@@ -626,10 +626,10 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                   type="date"
                   value={userInfo.birthDate}
                   onChange={(e) => setUserInfo(prev => ({ ...prev, birthDate: e.target.value }))}
-                  className="profile-input-field"
+                  className="bg-surface text-ink"
                 />
               ) : (
-                <p className="profile-display-text">
+                <p className="text-ink">
                   {userInfo.birthDate || 'Not provided'}
                 </p>
               )}
@@ -651,11 +651,11 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                 <Input
                   value={userInfo.height}
                   onChange={(e) => setUserInfo(prev => ({ ...prev, height: e.target.value }))}
-                  className="bg-white/80 border-amber-300 text-gray-900 placeholder-gray-500 w-full"
+                  className="bg-white/80 border-line text-gray-900 placeholder-gray-500 w-full"
                   placeholder="e.g., 5'8&quot; or 5 ft 8 in"
                 />
               ) : (
-                <p className="text-gray-700 bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg border border-amber-200/40 break-words">
+                <p className="text-gray-700 bg-card p-3 rounded-lg border border-line break-words">
                   {userInfo.height || 'Not provided'}
                 </p>
               )}
@@ -677,11 +677,11 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       weight: Number.isFinite(lbs) && lbs > 0 ? (lbs / 2.20462).toFixed(1) : '',
                     }));
                   }}
-                  className="bg-white/80 border-amber-300 text-gray-900 placeholder-gray-500 w-full"
+                  className="bg-white/80 border-line text-gray-900 placeholder-gray-500 w-full"
                   placeholder="Enter your weight in pounds"
                 />
               ) : (
-                <p className="text-gray-700 bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg border border-amber-200/40 break-words">
+                <p className="text-gray-700 bg-card p-3 rounded-lg border border-line break-words">
                   {userInfo.weight ? `${Math.round(parseFloat(userInfo.weight) * 2.20462)} lbs` : 'Not provided'}
                 </p>
               )}
@@ -700,14 +700,14 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                     const goal = parseInt(e.target.value, 10);
                     setUserInfo(prev => ({ ...prev, calorieGoal: Number.isNaN(goal) ? ('' as unknown as number) : goal }));
                   }}
-                  className="bg-white/80 border-amber-300 text-gray-900 placeholder-gray-500 w-full"
+                  className="bg-white/80 border-line text-gray-900 placeholder-gray-500 w-full"
                   placeholder="Enter your daily calorie goal"
                   min="1000"
                   max="5000"
                   step="50"
                 />
               ) : (
-                <p className="text-gray-700 bg-gradient-to-br from-amber-50 to-amber-100 p-3 rounded-lg border border-amber-200/40 break-words">
+                <p className="text-gray-700 bg-card p-3 rounded-lg border border-line break-words">
                   {userInfo.calorieGoal} calories/day
                 </p>
               )}
@@ -737,7 +737,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                     variant="outline"
                     size="sm"
                     onClick={() => setShowPasswordChange(true)}
-                    className="border-amber-300/60 text-amber-600 hover:bg-amber-200/30 hover:text-amber-700 hover:border-amber-400 bg-amber-50/70"
+                    className="border-line text-soft hover:bg-secondary hover:text-ink hover:border-line bg-secondary"
                   >
                     <Lock className="w-4 h-4 mr-2" />
                     Change Password
@@ -746,7 +746,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
               </div>
 
               {showPasswordChange && (
-                <div className="space-y-4 bg-amber-50 p-4 rounded-lg border border-amber-200">
+                <div className="space-y-4 bg-secondary p-4 rounded-lg border border-line">
                   <div className="space-y-2">
                     <label className="text-sm text-gray-700 font-medium flex items-center">
                       <Lock className="w-4 h-4 mr-2 text-purple-400" />
@@ -756,7 +756,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       type="password"
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="bg-white border-amber-200 text-gray-900"
+                      className="bg-white border-line text-gray-900"
                       placeholder="Enter your current password"
                     />
                   </div>
@@ -770,7 +770,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="bg-white border-amber-200 text-gray-900"
+                      className="bg-white border-line text-gray-900"
                       placeholder="Enter new password (min 6 characters)"
                     />
                   </div>
@@ -784,7 +784,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="bg-white border-amber-200 text-gray-900"
+                      className="bg-white border-line text-gray-900"
                       placeholder="Re-enter new password"
                     />
                   </div>
@@ -799,7 +799,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                         setNewPassword('');
                         setConfirmPassword('');
                       }}
-                      className="border-amber-400/50 text-gray-700 hover:border-amber-500 hover:text-gray-900 bg-amber-50/30"
+                      className="border-line text-gray-700 hover:border-line hover:text-gray-900 bg-secondary"
                     >
                       <X className="w-4 h-4 mr-2" />
                       Cancel
@@ -808,7 +808,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       size="sm"
                       onClick={handlePasswordChange}
                       disabled={changingPassword}
-                      className="on-color bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-800 hover:to-orange-800 shadow-lg"
+                      className="on-color bg-ink hover:bg-ink/90 shadow-none"
                     >
                       {changingPassword ? (
                         <>Changing Password...</>
@@ -834,7 +834,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                   variant="outline"
                   size="sm"
                   onClick={() => setShowPhotos(!showPhotos)}
-                  className="w-full sm:w-auto border-amber-400/60 text-gray-700 hover:border-blue-400 hover:text-blue-600 bg-white/90 hover:bg-blue-50/80"
+                  className="w-full sm:w-auto border-line text-gray-700 hover:border-blue-400 hover:text-blue-600 bg-white/90 hover:bg-blue-50/80"
                   data-testid="button-manage-photos"
                 >
                   <Camera className="w-4 h-4 mr-2" />
@@ -843,7 +843,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
               </div>
               
               {showPhotos && (
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-100 border border-blue-200/40 rounded-lg p-4">
+                <div className="bg-secondary border border-line rounded-lg p-4">
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <p className="text-sm text-gray-700">
@@ -938,7 +938,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                                       {photo.kind === 'profile' && !photo.isAvatar && (
                                         <button
                                           type="button"
-                                          className="mt-1 text-xs font-semibold text-orange-700 bg-[transparent] hover:underline disabled:opacity-60"
+                                          className="mt-1 text-xs font-semibold text-ink bg-[transparent] hover:underline disabled:opacity-60"
                                           onClick={() => setAsProfilePhoto(photo.id)}
                                           disabled={profilePhoto.choose.isPending}
                                           data-testid={`button-use-photo-${photo.id}`}
@@ -997,7 +997,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       variant="outline"
                       size="sm"
                       onClick={() => setIsEditing(false)}
-                      className="border-amber-400/50 text-gray-700 hover:border-amber-500 hover:text-gray-900 bg-amber-50/30"
+                      className="border-line text-gray-700 hover:border-line hover:text-gray-900 bg-secondary"
                     >
                       <X className="w-4 h-4 mr-2" />
                       Cancel
@@ -1006,7 +1006,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                       size="sm"
                       onClick={handleSave}
                       disabled={isSaving}
-                      className="on-color bg-gradient-to-r from-green-700 to-emerald-700 hover:from-green-800 hover:to-emerald-800 shadow-lg"
+                      className="on-color bg-ink hover:bg-ink/90 shadow-none"
                     >
                       {isSaving ? (
                         <>Saving...</>
@@ -1023,7 +1023,7 @@ export function UserSettingsManager({ onClose }: UserSettingsManagerProps) {
                     variant="outline"
                     size="sm"
                     onClick={() => setIsEditing(true)}
-                    className="border-amber-400/60 text-gray-700 hover:border-blue-400 hover:text-blue-600 bg-white/90 hover:bg-blue-50/80"
+                    className="border-line text-gray-700 hover:border-blue-400 hover:text-blue-600 bg-white/90 hover:bg-blue-50/80"
                   >
                     <Edit3 className="w-4 h-4 mr-2" />
                     Edit Profile

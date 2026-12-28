@@ -98,14 +98,14 @@ export function ProfileCompletionModal({ isOpen, onComplete, onDismiss }: Profil
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onDismiss?.(); }}>
-      <DialogContent className="sm:max-w-md bg-gradient-to-br from-amber-50 to-amber-100">
+      <DialogContent className="sm:max-w-md bg-card">
         <DialogHeader className="text-center pb-4">
           <div className="flex justify-center mb-4">
             <div className="relative">
               <ProfileIcon 
                 iconNumber={selectedIcon}
                 size="lg"
-                className="border-4 border-orange-400/50 shadow-lg"
+                className="border-4 border-line shadow-none"
               />
               {formData.gender && (
                 <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-green-500 rounded-full border-2 border-white dark:border-gray-900 flex items-center justify-center">
@@ -134,7 +134,7 @@ export function ProfileCompletionModal({ isOpen, onComplete, onDismiss }: Profil
                 value={formData.firstName}
                 onChange={(e) => setFormData(prev => ({ ...prev, firstName: e.target.value }))}
                 placeholder="Enter your first name"
-                className="mt-1 bg-white/80 border-amber-300"
+                className="mt-1 bg-white/80 border-line"
                 data-testid="input-firstName"
                 required
               />
@@ -150,7 +150,7 @@ export function ProfileCompletionModal({ isOpen, onComplete, onDismiss }: Profil
                 value={formData.lastName}
                 onChange={(e) => setFormData(prev => ({ ...prev, lastName: e.target.value }))}
                 placeholder="Enter your last name"
-                className="mt-1 bg-white/80 border-amber-300"
+                className="mt-1 bg-white/80 border-line"
                 data-testid="input-lastName"
                 required
               />
@@ -166,8 +166,8 @@ export function ProfileCompletionModal({ isOpen, onComplete, onDismiss }: Profil
                   onClick={() => setFormData(prev => ({ ...prev, gender: 'male' }))}
                   className={`flex items-center justify-center p-4 rounded-lg border-2 transition-all duration-200 ${
                     formData.gender === 'male'
-                      ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300'
-                      : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-orange-300 dark:hover:border-orange-400'
+                      ? 'border-line bg-secondary dark:bg-orange-900/20 text-ink dark:text-soft'
+                      : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-line dark:hover:border-line'
                   }`}
                   data-testid="button-select-male"
                 >
@@ -182,8 +182,8 @@ export function ProfileCompletionModal({ isOpen, onComplete, onDismiss }: Profil
                   onClick={() => setFormData(prev => ({ ...prev, gender: 'female' }))}
                   className={`flex items-center justify-center p-4 rounded-lg border-2 transition-all duration-200 ${
                     formData.gender === 'female'
-                      ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20 text-orange-700 dark:text-orange-300'
-                      : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-orange-300 dark:hover:border-orange-400'
+                      ? 'border-line bg-secondary dark:bg-orange-900/20 text-ink dark:text-soft'
+                      : 'border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:border-line dark:hover:border-line'
                   }`}
                   data-testid="button-select-female"
                 >
@@ -199,7 +199,7 @@ export function ProfileCompletionModal({ isOpen, onComplete, onDismiss }: Profil
           <Button 
             type="submit" 
             disabled={isSubmitting}
-            className="on-color w-full bg-orange-700 hover:bg-orange-800 font-medium py-3 mt-6"
+            className="on-color w-full bg-ink hover:bg-ink/90 font-medium py-3 mt-6"
             data-testid="button-complete-profile"
           >
             {isSubmitting ? (

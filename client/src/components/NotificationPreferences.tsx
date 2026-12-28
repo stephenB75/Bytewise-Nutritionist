@@ -99,13 +99,13 @@ export function NotificationPreferences() {
 
   return (
     <Card
-      className="bg-gradient-to-br from-amber-50 to-amber-100 backdrop-blur-md border-amber-200/40 overflow-hidden rounded-2xl shadow-2xl"
+      className="bg-card border-line overflow-hidden rounded-2xl shadow-none"
       data-testid="notification-preferences"
     >
       <div className="flex items-center justify-between gap-3 p-4 sm:p-5">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-200/80">
-            <Bell className="h-5 w-5 text-amber-900" />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary">
+            <Bell className="h-5 w-5 text-ink" />
           </div>
           <div className="min-w-0" style={{ fontFamily: "'Work Sans', sans-serif" }}>
             <h3
@@ -132,7 +132,7 @@ export function NotificationPreferences() {
           data-testid="app-os-alerts-switch"
           disabled={busy}
           onClick={() => void handleToggle(!enabled)}
-          className={`bw-toggle ${enabled ? 'bg-amber-600' : 'bg-amber-200'}`}
+          className={`bw-toggle ${enabled ? 'bg-ink' : 'bg-secondary'}`}
           style={{
             width: 52,
             height: 32,

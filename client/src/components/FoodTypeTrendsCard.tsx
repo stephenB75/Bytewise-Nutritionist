@@ -42,8 +42,8 @@ const BUCKETS: Array<{
   fill: string;
   Icon: typeof Sunrise;
 }> = [
-  { key: 'breakfast', label: 'Breakfast', color: 'text-amber-700', fill: '#f59e0b', Icon: Sunrise },
-  { key: 'lunch', label: 'Lunch', color: 'text-orange-700', fill: '#ea580c', Icon: Sun },
+  { key: 'breakfast', label: 'Breakfast', color: 'text-ink', fill: '#f59e0b', Icon: Sunrise },
+  { key: 'lunch', label: 'Lunch', color: 'text-ink', fill: '#ea580c', Icon: Sun },
   { key: 'dinner', label: 'Dinner', color: 'text-rose-700', fill: '#e11d48', Icon: Moon },
   { key: 'snack', label: 'Snack', color: 'text-emerald-700', fill: '#059669', Icon: Coffee },
   { key: 'other', label: 'Other', color: 'text-gray-700', fill: '#78716c', Icon: Utensils },
@@ -151,12 +151,12 @@ export function FoodTypeTrendsCard({ meals = [] }: { meals?: TrendMeal[] }) {
 
   return (
     <Card
-      className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/40 p-4 shadow-lg"
+      className="bg-card border-line p-4 shadow-none"
       data-testid="food-type-trends-card"
     >
       <div className="flex items-center justify-between gap-2 mb-3">
         <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <PieChart className="h-5 w-5 text-orange-700" />
+          <PieChart className="h-5 w-5 text-ink" />
           Food Type Trends
         </h3>
         {totals.count > 0 && (
@@ -202,7 +202,7 @@ export function FoodTypeTrendsCard({ meals = [] }: { meals?: TrendMeal[] }) {
                 <li key={row.key} className="flex items-center gap-2 text-sm">
                   <Icon className={`h-4 w-4 shrink-0 ${meta.color}`} />
                   <span className="w-20 shrink-0 text-gray-900">{row.label}</span>
-                  <div className="h-2.5 flex-1 rounded-full bg-amber-200/80 overflow-hidden">
+                  <div className="h-2.5 flex-1 rounded-full bg-secondary overflow-hidden">
                     <div
                       className="h-full rounded-full"
                       style={{ width: `${Math.min(row.percent, 100)}%`, backgroundColor: row.fill }}
@@ -256,7 +256,7 @@ export function FoodTypeTrendsCard({ meals = [] }: { meals?: TrendMeal[] }) {
                 ))}
               </ul>
             </div>
-            <ul className="mt-3 space-y-1.5 border-t border-amber-200 pt-2" data-testid="list-food-limit-counts">
+            <ul className="mt-3 space-y-1.5 border-t border-line pt-2" data-testid="list-food-limit-counts">
               {WATCH_ITEMS.map((item) => {
                 const count = watchCounts[item.id];
                 const aboveGuide = count > item.weeklyLimit;
@@ -264,7 +264,7 @@ export function FoodTypeTrendsCard({ meals = [] }: { meals?: TrendMeal[] }) {
                   <li key={item.id} className="flex items-baseline gap-2 text-xs" data-testid={`limit-count-${item.id}`}>
                     <span className="shrink-0 text-gray-900">{item.label}</span>
                     <span className="min-w-0 flex-1 truncate text-gray-600">{item.guide}</span>
-                    <span className={`w-7 shrink-0 text-right font-semibold tabular-nums ${aboveGuide ? 'text-amber-800' : 'text-gray-900'}`}>
+                    <span className={`w-7 shrink-0 text-right font-semibold tabular-nums ${aboveGuide ? 'text-ink' : 'text-gray-900'}`}>
                       {count}×
                     </span>
                   </li>

@@ -41,7 +41,7 @@ export function PlaceSuggestionsAdmin() {
   if (!isAdmin) return null;
 
   return (
-    <Card className="rounded-2xl border-[#1f4aa6]/20 bg-white/95 p-4 sm:p-6" data-testid="admin-place-suggestions">
+    <Card className="rounded-2xl border-line bg-white/95 p-4 sm:p-6" data-testid="admin-place-suggestions">
       <div className="mb-3 flex items-center gap-2">
         <ShieldCheck className="h-5 w-5 text-[#1f4aa6]" aria-hidden />
         <h3 className="text-lg font-bold text-gray-950">Place suggestions</h3>

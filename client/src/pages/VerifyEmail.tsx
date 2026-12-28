@@ -69,7 +69,7 @@ export default function VerifyEmail() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="max-w-md w-full bg-gradient-to-br from-amber-50 to-amber-100 backdrop-blur-md border-amber-200/40 p-8">
+      <Card className="max-w-md w-full bg-card border-line p-8">
         <div className="text-center space-y-6">
           {verificationStatus === 'verifying' && (
             <>
@@ -90,7 +90,7 @@ export default function VerifyEmail() {
               <p className="text-gray-700">{message}</p>
               <Button
                 onClick={() => setLocation('/')}
-                className="on-color bg-gradient-to-r from-green-700 to-emerald-700 hover:from-green-800 hover:to-emerald-800"
+                className="on-color bg-ink hover:bg-ink/90"
               >
                 Go to Home
               </Button>
@@ -107,7 +107,7 @@ export default function VerifyEmail() {
               <div className="space-y-3">
                 <Button
                   onClick={() => setLocation('/')}
-                  className="on-color w-full bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800"
+                  className="on-color w-full bg-ink hover:bg-ink/90"
                 >
                   Go to Home
                 </Button>

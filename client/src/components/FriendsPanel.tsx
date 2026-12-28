@@ -234,10 +234,10 @@ export function FriendsPanel() {
             placeholder="Their Bytewise account email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="bg-white border-amber-200 text-gray-900"
+            className="bg-white border-line text-gray-900"
             data-testid="input-friend-email"
           />
-          <Button type="submit" disabled={!email.trim() || invite.isPending} className="on-color shrink-0 bg-orange-700 hover:bg-orange-800 disabled:opacity-75">
+          <Button type="submit" disabled={!email.trim() || invite.isPending} className="on-color shrink-0 bg-ink hover:bg-ink/90 disabled:opacity-75">
             {invite.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
             <span className="ml-1.5">Invite</span>
           </Button>
@@ -259,11 +259,11 @@ export function FriendsPanel() {
         <section className="space-y-2">
           <p className="text-sm font-medium text-gray-900">Invites for you</p>
           {incoming.map(person => (
-            <div key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/80 border border-orange-200 p-3">
+            <div key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/80 border border-line p-3">
               <div className="min-w-0">
                 <p className="font-medium text-gray-950 truncate">{person.name}</p>
                 <p className="text-xs text-gray-600 truncate">{person.email}</p>
-                <p className="text-xs text-orange-800 mt-0.5">Wants to connect · {shortDate(person.since)}</p>
+                <p className="text-xs text-ink mt-0.5">Wants to connect · {shortDate(person.since)}</p>
               </div>
               <div className="flex gap-2 shrink-0">
                 <Button size="sm" className="on-color bg-green-700 hover:bg-green-800" onClick={() => respond.mutate({ id: person.connectionId, accept: true })}>
@@ -291,15 +291,15 @@ export function FriendsPanel() {
             {outgoing.length > 0 && (
               <div className="space-y-2">
                 <p className="flex items-center gap-2 text-sm font-medium text-gray-900">
-                  <Clock className="h-4 w-4 text-amber-700" /> Pending invites ({outgoing.length})
+                  <Clock className="h-4 w-4 text-ink" /> Pending invites ({outgoing.length})
                 </p>
                 <ul className="space-y-2">
                   {outgoing.map(person => (
-                    <li key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-dashed border-amber-300 p-3" data-testid={`friend-pending-${person.connectionId}`}>
+                    <li key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-dashed border-line p-3" data-testid={`friend-pending-${person.connectionId}`}>
                       <div className="min-w-0">
                         <p className="font-medium text-gray-900 truncate">{person.name}</p>
                         <p className="text-xs text-gray-600 truncate">{person.email}</p>
-                        <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">
+                        <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-ink">
                           <Clock className="h-3 w-3" />
                           Request sent {shortDate(person.since)} · Waiting for them to accept
                         </p>
@@ -316,11 +316,11 @@ export function FriendsPanel() {
             {friends.length > 0 && (
               <Collapsible open={friendsOpen} onOpenChange={setFriendsOpen} className="space-y-2">
                 <CollapsibleTrigger
-                  className="flex w-full items-center justify-between gap-2 rounded-lg bg-white/80 border border-amber-200 px-3 py-2.5 text-left"
+                  className="flex w-full items-center justify-between gap-2 rounded-lg bg-white/80 border border-line px-3 py-2.5 text-left"
                   data-testid="button-toggle-friends-list"
                 >
                   <span className="flex items-center gap-2 text-sm font-medium text-gray-900">
-                    <Users className="h-4 w-4 text-orange-700" />
+                    <Users className="h-4 w-4 text-ink" />
                     Your circle ({friends.length})
                   </span>
                   <ChevronDown className={`h-4 w-4 shrink-0 text-gray-700 transition-transform ${friendsOpen ? 'rotate-180' : ''}`} />
@@ -328,7 +328,7 @@ export function FriendsPanel() {
                 <CollapsibleContent>
                   <ul className="space-y-2 pt-1">
                     {friends.map(person => (
-                      <li key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/80 border border-amber-200 p-3" data-testid={`friend-accepted-${person.connectionId}`}>
+                      <li key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/80 border border-line p-3" data-testid={`friend-accepted-${person.connectionId}`}>
                         <div className="min-w-0">
                           <p className="font-medium text-gray-950 truncate">{person.name}</p>
                           <p className="text-xs text-gray-600 truncate">{person.email}</p>
@@ -359,21 +359,21 @@ export function FriendsPanel() {
       </section>
 
       {/* Share */}
-      <section className="space-y-3 rounded-xl bg-white/70 border border-amber-200 p-4">
+      <section className="space-y-3 rounded-xl bg-white/70 border border-line p-4">
         <p className="flex items-center gap-2 text-sm font-medium text-gray-900">
-          <Share2 className="h-4 w-4 text-orange-700" /> Share an activity
+          <Share2 className="h-4 w-4 text-ink" /> Share an activity
         </p>
         <p className="text-xs text-gray-600">
           Shows the {shareLimit} most recent shared posts. {PDF_DATA_HINT}
         </p>
         {atShareLimit && (
-          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 space-y-2" data-testid="share-limit-notice">
-            <p className="text-sm text-amber-950">{SHARE_LIMIT_HINT}</p>
-            <p className="text-xs text-amber-900">Delete one of your posts below to share something new.</p>
+          <div className="rounded-lg border border-line bg-secondary p-3 space-y-2" data-testid="share-limit-notice">
+            <p className="text-sm text-ink">{SHARE_LIMIT_HINT}</p>
+            <p className="text-xs text-ink">Delete one of your posts below to share something new.</p>
             {myShares.length > 0 && (
               <ul className="space-y-1.5 pt-1">
                 {myShares.map(activity => (
-                  <li key={activity.id} className="flex items-center justify-between gap-2 rounded-md bg-white border border-amber-100 px-2.5 py-1.5">
+                  <li key={activity.id} className="flex items-center justify-between gap-2 rounded-md bg-white border border-line px-2.5 py-1.5">
                     <div className="min-w-0">
                       <p className="text-xs font-medium text-gray-900 truncate">{activity.title}</p>
                       <p className="text-[11px] text-gray-600">{activityDate(activity.createdAt)}</p>
@@ -399,12 +399,12 @@ export function FriendsPanel() {
           value={note}
           onChange={(event) => setNote(event.target.value)}
           disabled={atShareLimit}
-          className="bg-white border-amber-200 text-gray-900"
+          className="bg-white border-line text-gray-900"
         />
         <Button
           onClick={() => share.mutate({ kind: 'summary' })}
           disabled={shareDisabled}
-          className="on-color w-full bg-orange-700 hover:bg-orange-800 disabled:opacity-75"
+          className="on-color w-full bg-ink hover:bg-ink/90 disabled:opacity-75"
           data-testid="button-share-summary"
         >
           <BarChart3 className="h-4 w-4 mr-2" /> Share today's summary
@@ -448,7 +448,7 @@ export function FriendsPanel() {
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-gray-700">Or share a meal from today</p>
             {todaysMeals.map(meal => (
-              <div key={meal.id} className="flex items-center justify-between gap-2 rounded-lg bg-white border border-amber-100 px-3 py-2">
+              <div key={meal.id} className="flex items-center justify-between gap-2 rounded-lg bg-white border border-line px-3 py-2">
                 <div className="min-w-0">
                   <p className="text-sm text-gray-900 truncate">{meal.name || meal.mealType}</p>
                   <p className="text-xs text-gray-600">{Math.round(Number(meal.totalCalories) || 0)} cal</p>
@@ -503,9 +503,9 @@ export function FriendsPanel() {
             {activities.map(activity => {
               const Icon = activity.details?.kind === 'fitness' ? HeartPulse : TYPE_ICONS[activity.type] || Share2;
               return (
-                <li key={activity.id} className="flex gap-3 rounded-lg bg-white/80 border border-amber-200 p-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-100">
-                    <Icon className="h-4 w-4 text-orange-700" />
+                <li key={activity.id} className="flex gap-3 rounded-lg bg-white/80 border border-line p-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
+                    <Icon className="h-4 w-4 text-ink" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-gray-950">

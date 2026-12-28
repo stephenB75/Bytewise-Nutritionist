@@ -867,56 +867,47 @@ const FastingTracker = React.memo(function FastingTracker() {
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
       case 'Beginner': return 'bg-blue-100 text-blue-800';
-      case 'Intermediate': return 'bg-orange-100 text-orange-800';
+      case 'Intermediate': return 'bg-secondary text-ink';
       case 'Advanced': return 'bg-red-100 text-red-800';
-      default: return 'bg-gradient-to-br from-amber-100 to-amber-200 text-gray-800';
+      default: return 'bg-secondary text-gray-800';
     }
   };
 
   const getProgressPercentage = () => {
-    if (!currentSession || timeRemaining === 0) return 100;
+    if (!currentSession) return 0;
+    if (timeRemaining === 0) return 100;
     const totalTime = selectedPlan.fastingHours * 60 * 60 * 1000;
     return Math.max(0, ((totalTime - timeRemaining) / totalTime) * 100);
   };
 
   return (
     <div className="space-y-8 pb-24 lg:pb-0" data-testid="fasting-tracker">
-      <div className="flex items-center gap-3 mb-8">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-r from-purple-400 to-purple-500 flex items-center justify-center">
-          <Clock className="w-5 h-5 text-white" />
-        </div>
-        <div>
-          <h2 className="text-2xl font-bold text-gray-900">Intermittent Fasting</h2>
-          <p className="text-gray-700">Track your fasting journey and optimize your health</p>
-        </div>
-      </div>
-
       <Tabs defaultValue="tracker" className="w-full">
         <TabsList className="grid w-full grid-cols-3 gap-2 h-12 bg-transparent border-0 shadow-none ring-0">
-          <TabsTrigger value="tracker" data-testid="tab-tracker" className="flex items-center justify-center gap-1 text-xs sm:text-sm text-gray-900 bg-white/60 border-0 shadow-none outline-none focus:outline-none ring-0 focus:ring-0 on-color-active data-[state=active]:bg-amber-700 data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-none data-[state=active]:border-0 active:scale-95 transition-all duration-150">
-            <Target className="w-3 h-3 sm:w-4 sm:h-4 text-gray-900" />
-            <span className="hidden xs:inline text-gray-900">Tracker</span>
-            <span className="xs:hidden text-gray-900">Track</span>
+          <TabsTrigger value="tracker" data-testid="tab-tracker" className="flex items-center justify-center gap-1 text-xs sm:text-sm text-gray-900 bg-surface border border-line shadow-none outline-none focus:outline-none ring-0 focus:ring-0 data-[state=active]:bg-ink data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-none active:scale-95 transition-all duration-150">
+            <Target className="w-3 h-3 sm:w-4 sm:h-4" />
+            <span className="hidden xs:inline">Tracker</span>
+            <span className="xs:hidden">Track</span>
           </TabsTrigger>
-          <TabsTrigger value="plans" data-testid="tab-plans" className="flex items-center justify-center gap-1 text-xs sm:text-sm text-gray-900 bg-white/60 border-0 shadow-none outline-none focus:outline-none ring-0 focus:ring-0 on-color-active data-[state=active]:bg-amber-700 data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-none data-[state=active]:border-0 active:scale-95 transition-all duration-150">
-            <Clock className="w-3 h-3 sm:w-4 sm:h-4 text-gray-900" />
+          <TabsTrigger value="plans" data-testid="tab-plans" className="flex items-center justify-center gap-1 text-xs sm:text-sm text-gray-900 bg-surface border border-line shadow-none outline-none focus:outline-none ring-0 focus:ring-0 data-[state=active]:bg-ink data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-none active:scale-95 transition-all duration-150">
+            <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
             Plans
           </TabsTrigger>
-          <TabsTrigger value="tips" data-testid="tab-tips" className="flex items-center justify-center gap-1 text-xs sm:text-sm text-gray-900 bg-white/60 border-0 shadow-none outline-none focus:outline-none ring-0 focus:ring-0 on-color-active data-[state=active]:bg-amber-700 data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-none data-[state=active]:border-0 active:scale-95 transition-all duration-150">
-            <Coffee className="w-3 h-3 sm:w-4 sm:h-4 text-gray-900" />
+          <TabsTrigger value="tips" data-testid="tab-tips" className="flex items-center justify-center gap-1 text-xs sm:text-sm text-gray-900 bg-surface border border-line shadow-none outline-none focus:outline-none ring-0 focus:ring-0 data-[state=active]:bg-ink data-[state=active]:font-semibold data-[state=active]:text-white data-[state=active]:shadow-none active:scale-95 transition-all duration-150">
+            <Coffee className="w-3 h-3 sm:w-4 sm:h-4" />
             Tips
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="tracker" className="space-y-8 mt-6">
           {/* Current Fasting Session */}
-          <Card data-testid="fasting-session-card" className="mb-8 bg-gradient-to-br from-amber-50 to-amber-100 border-none shadow-none">
+          <Card data-testid="fasting-session-card" className="mb-8 bg-card shadow-none">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-gray-900">
                     {isActive ? (
-                      <Flame className="w-5 h-5 text-orange-500" />
+                      <Flame className="w-5 h-5 text-soft" />
                     ) : (
                       <Moon className="w-5 h-5 text-blue-500" />
                     )}
@@ -933,11 +924,11 @@ const FastingTracker = React.memo(function FastingTracker() {
               {/* Timer Display */}
               <div className="text-center space-y-6 py-4">
                 <div className="text-4xl font-mono font-black text-gray-900">
-                  {formatTime(timeRemaining)}
+                  {formatTime(currentSession ? timeRemaining : selectedPlan.fastingHours * 60 * 60 * 1000)}
                 </div>
                 <Progress 
                   value={getProgressPercentage()} 
-                  className="h-3 [&>div]:bg-orange-500"
+                  className="h-3 [&>div]:bg-ink"
                   data-testid="fasting-progress"
                 />
                 <p className="text-sm text-gray-700">
@@ -985,7 +976,7 @@ const FastingTracker = React.memo(function FastingTracker() {
               </div>
 
               {/* Schedule Display */}
-              <div className="bg-amber-100/50 rounded-lg p-6 mt-6">
+              <div className="bg-secondary rounded-lg p-6 mt-6">
                 <h4 className="font-medium mb-3 flex items-center gap-2 text-gray-900">
                   <Sun className="w-4 h-4 text-gray-900" />
                   Suggested Schedule
@@ -1000,7 +991,7 @@ const FastingTracker = React.memo(function FastingTracker() {
           </div>
 
           {/* Fasting History */}
-          <Card className="mt-8 bg-gradient-to-br from-amber-50 to-amber-100 border-none shadow-none">
+          <Card className="mt-8 bg-card shadow-none">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-gray-900">
                 <TrendingUp className="w-5 h-5 text-gray-900" />
@@ -1033,13 +1024,13 @@ const FastingTracker = React.memo(function FastingTracker() {
                       return (
                         <div 
                           key={session.id || index}
-                          className="flex items-center justify-between p-3 bg-amber-100/50 rounded-lg"
+                          className="flex items-center justify-between p-3 bg-secondary rounded-lg"
                         >
                           <div className="flex items-center gap-3">
                             {wasCompleted ? (
                               <CheckCircle2 className="w-4 h-4 text-green-500" />
                             ) : (
-                              <AlertCircle className={`w-4 h-4 ${notEnded ? 'text-gray-500' : 'text-orange-500'}`} />
+                              <AlertCircle className={`w-4 h-4 ${notEnded ? 'text-gray-500' : 'text-soft'}`} />
                             )}
                             <div>
                               <p className="font-medium text-gray-900">{session.planName || `${Math.round(targetHours)}h Fasting Session`}</p>
@@ -1047,7 +1038,7 @@ const FastingTracker = React.memo(function FastingTracker() {
                                 {sessionDate ? new Date(sessionDate).toLocaleDateString() : 'N/A'}
                               </p>
                               {outcome === 'ended-early' && remainingHours > 0 && (
-                                <p className="text-xs text-orange-700 mt-1">
+                                <p className="text-xs text-ink mt-1">
                                   Ended {formatHours(remainingHours)} before the {targetHours}h goal
                                 </p>
                               )}
@@ -1066,7 +1057,7 @@ const FastingTracker = React.memo(function FastingTracker() {
                                   ? 'border-none bg-green-100 text-green-900'
                                   : notEnded
                                     ? 'border-none bg-gray-100 text-gray-800'
-                                    : 'border-none bg-orange-100 text-orange-900'
+                                    : 'border-none bg-secondary text-ink'
                               }
                               data-testid={`fasting-outcome-${outcome}`}
                             >
@@ -1096,8 +1087,8 @@ const FastingTracker = React.memo(function FastingTracker() {
             {FASTING_PLANS.map((plan) => (
               <Card 
                 key={plan.id}
-                className={`cursor-pointer transition-all bg-gradient-to-br from-amber-50 to-amber-100 border-none shadow-none ${
-                  selectedPlan.id === plan.id ? 'bg-gradient-to-br from-amber-100 to-amber-200' : ''
+                className={`cursor-pointer transition-all bg-card shadow-none ${
+                  selectedPlan.id === plan.id ? 'bg-secondary' : ''
                 }`}
                 onClick={() => setSelectedPlan(plan)}
                 data-testid={`plan-card-${plan.id}`}
@@ -1146,7 +1137,7 @@ const FastingTracker = React.memo(function FastingTracker() {
         </TabsContent>
 
         <TabsContent value="tips" className="space-y-6 mt-6">
-          <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-none shadow-none">
+          <Card className="bg-card shadow-none">
             <CardHeader className="pb-6">
               <CardTitle className="flex items-center gap-2 text-gray-900">
                 <Coffee className="w-5 h-5 text-gray-900" />
@@ -1158,13 +1149,13 @@ const FastingTracker = React.memo(function FastingTracker() {
             </CardHeader>
             <CardContent className="space-y-5 lg:grid lg:grid-cols-2 lg:gap-4 lg:space-y-0">
               {FASTING_TIPS.map((tip, index) => (
-                <div key={index} className="flex items-start gap-3 p-4 bg-amber-100/50 rounded-lg">
+                <div key={index} className="flex items-start gap-3 p-4 bg-secondary rounded-lg">
                   <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
                   <p className="text-sm leading-relaxed text-gray-900">{tip}</p>
                 </div>
               ))}
               
-              <Alert className="mt-6 bg-amber-100/50 border-none text-gray-900 lg:col-span-2">
+              <Alert className="mt-6 bg-secondary border-none text-gray-900 lg:col-span-2">
                 <AlertCircle className="h-4 w-4 text-gray-900" />
                 <AlertDescription className="text-gray-900">
                   <strong>Important:</strong> Consult with a healthcare provider before starting any fasting regimen, 

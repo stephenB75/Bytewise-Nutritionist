@@ -8,7 +8,7 @@ import { toast } from '@/hooks/use-toast';
 
 const READ_ITEMS = [
   { icon: Footprints, label: 'Steps', color: 'text-blue-600' },
-  { icon: Flame, label: 'Move calories', color: 'text-orange-600' },
+  { icon: Flame, label: 'Move calories', color: 'text-soft' },
   { icon: Activity, label: 'Walking & running distance', color: 'text-purple-600' },
   { icon: Timer, label: 'Exercise minutes', color: 'text-lime-600' },
   { icon: Moon, label: 'Sleep', color: 'text-indigo-600' },
@@ -104,7 +104,7 @@ export function AppleHealthIntegration() {
 
   return (
     <div className="space-y-4" data-testid="apple-health-section" style={{ fontFamily: "'Work Sans', sans-serif" }}>
-      <div className="flex items-center justify-between gap-3 rounded-xl bg-white/70 border border-amber-200/60 p-4">
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-white/70 border border-line p-4">
         <div className="flex items-center gap-3 min-w-0">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100">
             <Heart className="h-5 w-5 text-rose-600" />
@@ -128,7 +128,7 @@ export function AppleHealthIntegration() {
         <p className="mb-2 text-sm font-medium text-gray-900">Bytewise reads from Apple Health:</p>
         <ul className="grid gap-2 sm:grid-cols-3">
           {READ_ITEMS.map(({ icon: Icon, label, color }) => (
-            <li key={label} className="flex items-center gap-2 rounded-lg bg-white/60 border border-amber-200/50 px-3 py-2 text-sm text-gray-800">
+            <li key={label} className="flex items-center gap-2 rounded-lg bg-white/60 border border-line px-3 py-2 text-sm text-gray-800">
               <Icon className={`h-4 w-4 shrink-0 ${color}`} />
               {label}
             </li>

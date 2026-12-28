@@ -356,7 +356,7 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
       {/* Header */}
       <div className="flex items-center justify-center mb-8">
         <div className="text-center">
-          <div className="p-4 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-2xl mb-4 inline-block">
+          <div className="p-4 bg-ink rounded-2xl mb-4 inline-block">
             <User className="w-8 h-8 text-white" />
           </div>
           <h2 className="text-3xl font-bold text-gray-950 mb-2" style={{ fontFamily: "'League Spartan', sans-serif" }}>
@@ -371,18 +371,18 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
       </div>
 
       {/* Main Card */}
-      <Card className="bg-gradient-to-br from-amber-50 to-amber-100 backdrop-blur-md border-amber-200/40 p-8">
+      <Card className="bg-card border-line p-8">
         <div className="space-y-6">
           {/* Benefits */}
           <div className="text-center mb-6">
             <h3 className="text-xl font-bold text-gray-950 mb-2" style={{ fontFamily: "'League Spartan', sans-serif" }}>
-              Your <span className="bg-gradient-to-r from-orange-400 to-red-500 bg-clip-text text-transparent">Nutrition</span> Journey Awaits
+              Your Nutrition Journey Awaits
             </h3>
           </div>
           
           <div className="grid grid-cols-1 gap-3 mb-6">
-            <div className="flex items-center gap-3 p-4 bg-amber-100/50 rounded-xl border border-amber-200/40">
-              <div className="p-2 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-lg">
+            <div className="flex items-center gap-3 p-4 bg-secondary rounded-xl border border-line">
+              <div className="p-2 bg-ink rounded-lg">
                 <Zap className="w-4 h-4 text-white" />
               </div>
               <div>
@@ -391,8 +391,8 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
               </div>
             </div>
             
-            <div className="flex items-center gap-3 p-4 bg-amber-100/50 rounded-xl border border-amber-200/40">
-              <div className="p-2 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg">
+            <div className="flex items-center gap-3 p-4 bg-secondary rounded-xl border border-line">
+              <div className="p-2 bg-ink rounded-lg">
                 <Shield className="w-4 h-4 text-white" />
               </div>
               <div>
@@ -401,8 +401,8 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
               </div>
             </div>
             
-            <div className="flex items-center gap-3 p-4 bg-amber-100/50 rounded-xl border border-amber-200/40">
-              <div className="p-2 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg">
+            <div className="flex items-center gap-3 p-4 bg-secondary rounded-xl border border-line">
+              <div className="p-2 bg-ink rounded-lg">
                 <User className="w-4 h-4 text-white" />
               </div>
               <div>
@@ -436,7 +436,7 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Enter your email"
-                    className="pl-10 bg-white/60 border-amber-300/60 text-gray-950 placeholder-gray-600 focus:border-blue-500 focus:ring-blue-500"
+                    className="pl-10 bg-white/60 border-line text-gray-950 placeholder-gray-600 focus:border-blue-500 focus:ring-blue-500"
                     required
                   />
                 </div>
@@ -476,7 +476,7 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
                     value={password}
                     onChange={(e) => handlePasswordChange(e.target.value)}
                     placeholder="Enter your password"
-                    className="pl-10 pr-10 bg-white/60 border-amber-300/60 text-gray-950 placeholder-gray-600 focus:border-blue-500 focus:ring-blue-500"
+                    className="pl-10 pr-10 bg-white/60 border-line text-gray-950 placeholder-gray-600 focus:border-blue-500 focus:ring-blue-500"
                     required
                     autoComplete={isSignUp ? 'new-password' : 'current-password'}
                   />
@@ -527,9 +527,9 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
             {verificationRequired ? (
               <div className="space-y-4">
                 {/* Email Verification Required Message */}
-                <div className="p-4 bg-yellow-500/10 border border-yellow-500/20 rounded-xl">
+                <div className="p-4 bg-secondary0/10 border border-line rounded-xl">
                   <div className="flex items-start gap-3">
-                    <Mail className="w-5 h-5 text-yellow-400 mt-0.5 flex-shrink-0" />
+                    <Mail className="w-5 h-5 text-soft mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
                       <div className="font-semibold text-white text-sm mb-1">Email Verification Required</div>
                       <div className="text-xs text-gray-300 mb-3">
@@ -543,11 +543,11 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
                           disabled={loading}
                           variant="outline"
                           size="sm"
-                          className="text-xs border-yellow-500/30 text-yellow-400 hover:bg-yellow-500/10"
+                          className="text-xs border-line text-soft hover:bg-secondary0/10"
                         >
                           {loading ? (
                             <div className="flex items-center">
-                              <div className="w-3 h-3 border-2 border-yellow-400/30 border-t-yellow-400 rounded-full animate-spin mr-2" />
+                              <div className="w-3 h-3 border-2 border-line border-t-yellow-400 rounded-full animate-spin mr-2" />
                               Resending...
                             </div>
                           ) : (
@@ -577,7 +577,7 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
                   type="button"
                   onClick={handlePasswordReset}
                   disabled={loading || resetEmailSent}
-                  className="on-color w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
+                  className="on-color w-full bg-ink hover:bg-ink/90 shadow-none  transition-all duration-300 py-3 text-sm font-semibold"
                 >
                   {loading ? (
                     <div className="flex items-center justify-center">
@@ -612,7 +612,7 @@ export function SignOnModule({ onClose }: SignOnModuleProps) {
                 type="submit"
                 disabled={loading}
                 onClick={(e) => e.stopPropagation()}
-                className="on-color w-full bg-gradient-to-r from-blue-600 to-cyan-700 hover:from-blue-700 hover:to-cyan-800 shadow-lg hover:shadow-xl transition-all duration-300 py-3 text-sm font-semibold"
+                className="on-color w-full bg-ink hover:bg-ink/90 shadow-none  transition-all duration-300 py-3 text-sm font-semibold"
                 data-testid="button-submit"
               >
                 {loading ? (

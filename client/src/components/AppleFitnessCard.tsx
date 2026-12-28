@@ -27,19 +27,19 @@ function formatMinutes(total: number): string {
 
 function sleepRating(score: number): { label: string; className: string } {
   if (score >= 80) return { label: 'Good', className: 'text-green-700' };
-  if (score >= 60) return { label: 'Fair', className: 'text-amber-700' };
+  if (score >= 60) return { label: 'Fair', className: 'text-ink' };
   return { label: 'Poor', className: 'text-rose-700' };
 }
 
 function recoveryRating(score: number): { label: string; className: string } {
   if (score >= 80) return { label: 'Ready', className: 'text-green-700' };
-  if (score >= 60) return { label: 'OK', className: 'text-amber-700' };
+  if (score >= 60) return { label: 'OK', className: 'text-ink' };
   return { label: 'Low', className: 'text-rose-700' };
 }
 
 function stressRating(score: number): { label: string; className: string } {
   if (score <= 30) return { label: 'Low', className: 'text-green-700' };
-  if (score <= 55) return { label: 'Moderate', className: 'text-amber-700' };
+  if (score <= 55) return { label: 'Moderate', className: 'text-ink' };
   return { label: 'High', className: 'text-rose-700' };
 }
 
@@ -57,7 +57,7 @@ function MetricCell({
   rating: { label: string; className: string };
 }) {
   return (
-    <div className="rounded-lg bg-amber-50/80 border border-amber-200/40 px-2 py-2 text-center">
+    <div className="rounded-lg bg-secondary border border-line px-2 py-2 text-center">
       <div className="flex items-center justify-center gap-1 text-[10px] sm:text-xs text-gray-600 mb-0.5">
         <Icon className={`h-3 w-3 shrink-0 ${iconClass}`} aria-hidden />
         <span>{label}</span>
@@ -70,7 +70,7 @@ function MetricCell({
 
 function SleepTile({ sleep }: { sleep: SleepSummary | null }) {
   return (
-    <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50" data-testid="apple-fitness-sleep">
+    <div className="rounded-lg bg-white/70 p-3 border border-line" data-testid="apple-fitness-sleep">
       <div className="flex items-center gap-1.5 text-xs text-gray-600 mb-2">
         <Moon className="h-3.5 w-3.5 text-indigo-600" />
         Sleep last night
@@ -94,7 +94,7 @@ function SleepTile({ sleep }: { sleep: SleepSummary | null }) {
             />
             <MetricCell
               icon={Zap}
-              iconClass="text-orange-600"
+              iconClass="text-soft"
               label="Stress"
               value={sleep.stress}
               rating={stressRating(sleep.stress)}
@@ -119,8 +119,8 @@ function SleepTile({ sleep }: { sleep: SleepSummary | null }) {
 function bloodPressureCategory(systolic: number, diastolic: number): { label: string; className: string } {
   if (systolic > 180 || diastolic > 120) return { label: 'Very high', className: 'text-rose-800' };
   if (systolic >= 140 || diastolic >= 90) return { label: 'High (stage 2)', className: 'text-rose-700' };
-  if (systolic >= 130 || diastolic >= 80) return { label: 'High (stage 1)', className: 'text-orange-700' };
-  if (systolic >= 120) return { label: 'Elevated', className: 'text-amber-700' };
+  if (systolic >= 130 || diastolic >= 80) return { label: 'High (stage 1)', className: 'text-ink' };
+  if (systolic >= 120) return { label: 'Elevated', className: 'text-ink' };
   return { label: 'Normal', className: 'text-green-700' };
 }
 
@@ -135,7 +135,7 @@ function BloodPressureTile({ days }: { days: BloodPressureDay[] }) {
   const high = Math.max(...days.map((day) => day.systolic));
 
   return (
-    <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50" data-testid="apple-fitness-blood-pressure">
+    <div className="rounded-lg bg-white/70 p-3 border border-line" data-testid="apple-fitness-blood-pressure">
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-1.5 text-xs text-gray-600">
           <HeartPulse className="h-3.5 w-3.5 text-rose-600" />
@@ -287,7 +287,7 @@ export function AppleFitnessCard({ onConnect }: AppleFitnessCardProps) {
     Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios';
 
   return (
-    <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/60 p-4 shadow-md" data-testid="apple-fitness-card">
+    <Card className="bg-card border-line p-4 shadow-none" data-testid="apple-fitness-card">
       <div className="flex items-center gap-2 mb-3">
         <HeartPulse className="h-5 w-5 shrink-0 text-rose-600" />
         <div className="min-w-0">
@@ -322,21 +322,21 @@ export function AppleFitnessCard({ onConnect }: AppleFitnessCardProps) {
       ) : (
         <div className="space-y-2">
           <div className="grid grid-cols-3 gap-2">
-            <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50">
+            <div className="rounded-lg bg-white/70 p-3 border border-line">
               <div className="flex items-center gap-1.5 text-xs text-gray-600 mb-1">
                 <Footprints className="h-3.5 w-3.5 text-blue-600" />
                 Steps
               </div>
               <p className="text-lg font-bold text-gray-900">{summary?.steps ?? 0}</p>
             </div>
-            <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50">
+            <div className="rounded-lg bg-white/70 p-3 border border-line">
               <div className="flex items-center gap-1.5 text-xs text-gray-600 mb-1">
-                <Flame className="h-3.5 w-3.5 text-orange-600" />
+                <Flame className="h-3.5 w-3.5 text-soft" />
                 Move (cal)
               </div>
               <p className="text-lg font-bold text-gray-900">{summary?.activeCalories ?? 0}</p>
             </div>
-            <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50">
+            <div className="rounded-lg bg-white/70 p-3 border border-line">
               <div className="flex items-center gap-1.5 text-xs text-gray-600 mb-1">
                 <Activity className="h-3.5 w-3.5 text-purple-600" />
                 Distance
@@ -346,7 +346,7 @@ export function AppleFitnessCard({ onConnect }: AppleFitnessCardProps) {
           </div>
 
           {needsRecoveryPermission ? (
-            <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50 space-y-2">
+            <div className="rounded-lg bg-white/70 p-3 border border-line space-y-2">
               <p className="text-sm text-gray-700">
                 Allow Bytewise to read sleep from Apple Health to see your sleep score here. Exercise and workouts are on the Exercise card below.
               </p>
@@ -373,7 +373,7 @@ export function AppleFitnessCard({ onConnect }: AppleFitnessCardProps) {
           {bloodPressure.length > 0 ? (
             <BloodPressureTile days={bloodPressure} />
           ) : needsBloodPressurePermission && !needsRecoveryPermission ? (
-            <div className="rounded-lg bg-white/70 p-3 border border-amber-200/50 space-y-2">
+            <div className="rounded-lg bg-white/70 p-3 border border-line space-y-2">
               <p className="text-sm text-gray-700">
                 Allow Bytewise to read blood pressure from Apple Health to chart your readings here.
               </p>

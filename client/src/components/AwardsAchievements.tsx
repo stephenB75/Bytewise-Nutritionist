@@ -238,9 +238,9 @@ export function AwardsAchievements({ onClose }: AwardsAchievementsProps) {
   ];
 
   const difficultyColors = {
-    bronze: 'bg-amber-600/20 border-amber-500/30 text-amber-700',
+    bronze: 'bg-ink/20 border-line text-ink',
     silver: 'bg-gray-400/20 border-gray-400/30 text-gray-700',
-    gold: 'bg-orange-100/80 border-orange-400/50 text-orange-700',
+    gold: 'bg-secondary border-line text-ink',
     platinum: 'bg-[#1f4aa6]/20 border-[#1f4aa6]/30 text-[#1f4aa6]'
   };
 
@@ -574,19 +574,19 @@ export function AwardsAchievements({ onClose }: AwardsAchievementsProps) {
     <div className="space-y-6">
         {/* Stats Overview */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div className="text-center p-4 bg-gradient-to-br from-[#faed39]/10 to-[#faed39]/5 rounded-lg border border-[#faed39]/20">
-            <div className="text-2xl font-bold text-orange-600" style={{ fontFamily: "'League Spartan', sans-serif" }}>{userStats.totalPoints || 0}</div>
+          <div className="text-center p-4 bg-secondary rounded-lg border border-line">
+            <div className="text-2xl font-bold text-soft" style={{ fontFamily: "'League Spartan', sans-serif" }}>{userStats.totalPoints || 0}</div>
             <div className="text-sm text-gray-900" style={{ fontFamily: "'Work Sans', sans-serif" }}>Total Points</div>
           </div>
-          <div className="text-center p-4 bg-gradient-to-br from-[#45c73e]/10 to-[#45c73e]/5 rounded-lg border border-[#45c73e]/20">
+          <div className="text-center p-4 bg-secondary rounded-lg border border-line">
             <div className="text-2xl font-bold text-[#45c73e]" style={{ fontFamily: "'League Spartan', sans-serif" }}>{completedAchievements.length || 0}</div>
             <div className="text-sm text-gray-900" style={{ fontFamily: "'Work Sans', sans-serif" }}>Completed</div>
           </div>
-          <div className="text-center p-4 bg-gradient-to-br from-[#1f4aa6]/10 to-[#1f4aa6]/5 rounded-lg border border-[#1f4aa6]/20">
+          <div className="text-center p-4 bg-secondary rounded-lg border border-line">
             <div className="text-2xl font-bold text-[#1f4aa6]" style={{ fontFamily: "'League Spartan', sans-serif" }}>{userStats.currentStreak || 0}</div>
             <div className="text-sm text-gray-900" style={{ fontFamily: "'Work Sans', sans-serif" }}>Current Streak</div>
           </div>
-          <div className="text-center p-4 bg-gradient-to-br from-[#faed39]/10 to-[#1f4aa6]/10 rounded-lg border border-[#faed39]/20">
+          <div className="text-center p-4 bg-secondary rounded-lg border border-line">
             <div className="text-2xl font-bold text-gray-950" style={{ fontFamily: "'League Spartan', sans-serif" }}>Level {userStats.level}</div>
             <div className="text-sm text-gray-900" style={{ fontFamily: "'Work Sans', sans-serif" }}>Current Level</div>
           </div>
@@ -599,7 +599,7 @@ export function AwardsAchievements({ onClose }: AwardsAchievementsProps) {
           </div>
           <div className="relative w-full bg-blue-100 rounded-full h-3" style={{ backgroundColor: '#dbeafe' }}>
             <div 
-              className="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-300"
+              className="bg-ink h-3 rounded-full transition-all duration-300"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -614,11 +614,11 @@ export function AwardsAchievements({ onClose }: AwardsAchievementsProps) {
             // Define colors for each category
             const categoryColors = {
               all: { bg: 'from-purple-200 to-pink-200', icon: 'text-purple-700', active: 'from-purple-300 to-pink-300' },
-              daily: { bg: 'from-orange-200 to-yellow-200', icon: 'text-orange-700', active: 'from-orange-300 to-yellow-300' },
+              daily: { bg: 'from-orange-200 to-yellow-200', icon: 'text-ink', active: 'from-orange-300 to-yellow-300' },
               weekly: { bg: 'from-blue-200 to-cyan-200', icon: 'text-blue-700', active: 'from-blue-300 to-cyan-300' },
               monthly: { bg: 'from-green-200 to-emerald-200', icon: 'text-green-700', active: 'from-green-300 to-emerald-300' },
               milestone: { bg: 'from-red-200 to-rose-200', icon: 'text-red-700', active: 'from-red-300 to-rose-300' },
-              special: { bg: 'from-amber-200 to-orange-200', icon: 'text-amber-700', active: 'from-amber-300 to-orange-300' }
+              special: { bg: 'from-amber-200 to-orange-200', icon: 'text-ink', active: 'from-amber-300 to-orange-300' }
             };
             
             const colors = categoryColors[category.id as keyof typeof categoryColors];
@@ -629,10 +629,10 @@ export function AwardsAchievements({ onClose }: AwardsAchievementsProps) {
                 onClick={() => setSelectedCategory(category.id)}
                 className="cursor-pointer transition-all duration-300 transform hover:scale-105 flex flex-col items-center space-y-2"
               >
-                <div className={`p-4 rounded-2xl transition-all duration-300 shadow-lg ${
+                <div className={`p-4 rounded-2xl transition-all duration-300 shadow-none ${
                   isActive 
-                    ? `bg-gradient-to-br ${colors.active} shadow-xl transform scale-110`
-                    : `bg-gradient-to-br ${colors.bg} hover:shadow-xl hover:scale-105`
+                    ? `bg-gradient-to-br ${colors.active} shadow-none transform scale-110`
+                    : `bg-gradient-to-br ${colors.bg}  hover:scale-105`
                 }`}>
                   <IconComponent 
                     className={`w-8 h-8 transition-all duration-300 ${colors.icon}`}
@@ -683,7 +683,7 @@ export function AwardsAchievements({ onClose }: AwardsAchievementsProps) {
           }).map((achievement) => (
             <Card 
               key={achievement.id} 
-              className={`bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/40 p-6 transition-all duration-200 hover:from-amber-100 hover:to-amber-200 ${
+              className={`bg-card border-line p-6 transition-all duration-200 hover:bg-secondary ${
                 achievement.completed ? 'ring-2 ring-[#45c73e]/30' : ''
               }`}
             >
@@ -730,8 +730,8 @@ export function AwardsAchievements({ onClose }: AwardsAchievementsProps) {
                         <div 
                           className={`h-3 rounded-full transition-all duration-300 ${
                             achievement.completed 
-                              ? 'bg-gradient-to-r from-green-500 to-green-600' 
-                              : 'bg-gradient-to-r from-blue-500 to-blue-600'
+                              ? 'bg-good'
+                              : 'bg-ink'
                           }`}
                           style={{ width: `${achievement.completed ? 100 : Math.min(100, (achievement.progress / achievement.target) * 100)}%` }}
                         />

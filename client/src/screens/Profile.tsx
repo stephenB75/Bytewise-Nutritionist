@@ -1,0 +1,122 @@
+import { lazy, Suspense, type ReactNode } from 'react';
+import {
+  Bell, ChevronLeft, ChevronRight, Compass, Database, HeartPulse, Loader2, Trophy, UserRound, Users, Utensils, type LucideIcon,
+} from 'lucide-react';
+import { AppVersionInfo } from '@/components/AppVersionInfo';
+import { AppleHealthIntegration } from '@/components/AppleHealthIntegration';
+import { FriendsPanel } from '@/components/FriendsPanel';
+import { NotificationPreferences } from '@/components/NotificationPreferences';
+import { PlaceSuggestionsAdmin } from '@/components/PlaceSuggestionsAdmin';
+import { ProfileIcon } from '@/components/ProfileIcon';
+import { SignOnModule } from '@/components/SignOnModule';
+import { startAppTour } from '@/components/AppTour';
+import { Panel, ScreenBody, ScreenHeader } from '@/app/ui';
+import { useAuth } from '@/hooks/useAuth';
+import { useProfilePhoto } from '@/hooks/useProfilePhoto';
+
+const UserSettingsManager = lazy(() => import('@/components/UserSettingsManager').then((m) => ({ default: m.UserSettingsManager })));
+const AwardsAchievements = lazy(() => import('@/components/AwardsAchievements').then((m) => ({ default: m.AwardsAchievements })));
+const RecipeManager = lazy(() => import('@/components/RecipeManager').then((m) => ({ default: m.RecipeManager })));
+const DataManagementPanel = lazy(() => import('@/components/DataManagementPanel').then((m) => ({ default: m.DataManagementPanel })));
+
+export type ProfileSection =
+  | 'profile' | 'friends' | 'achievements' | 'recipes' | 'apple-health' | 'notifications' | 'data';
+
+const SECTIONS: Array<{ id: ProfileSection; title: string; icon: LucideIcon; content: () => ReactNode }> = [
+  { id: 'profile', title: 'Details and goals', icon: UserRound, content: () => <UserSettingsManager /> },
+  { id: 'friends', title: 'Friends and family', icon: Users, content: () => <FriendsPanel /> },
+  { id: 'achievements', title: 'Awards', icon: Trophy, content: () => <AwardsAchievements /> },
+  { id: 'recipes', title: 'Recipes', icon: Utensils, content: () => <RecipeManager /> },
+  { id: 'apple-health', title: 'Apple Health', icon: HeartPulse, content: () => <AppleHealthIntegration /> },
+  { id: 'notifications', title: 'Notifications', icon: Bell, content: () => <NotificationPreferences /> },
+  { id: 'data', title: 'Your data', icon: Database, content: () => <DataManagementPanel embedded /> },
+];
+
+const spinner = <Loader2 className="mx-auto my-10 h-6 w-6 animate-spin text-soft" aria-label="Loading" />;
+
+export function ProfileScreen({
+  section, onSection, friendsStatus,
+}: { section: ProfileSection | null; onSection: (section: ProfileSection | null) => void; friendsStatus?: string }) {
+  const { user, isLoading } = useAuth();
+  const { photoUrl } = useProfilePhoto();
+  const open = user ? SECTIONS.find(({ id }) => id === section) : undefined;
+
+  if (open) {
+    return (
+      <div data-page="profile">
+        <ScreenHeader
+          title={
+            <div className="-ml-3 flex items-center">
+              <button type="button" onClick={() => onSection(null)} className="flex h-11 w-11 items-center justify-center" aria-label="Back to Profile" data-testid="button-back-to-profile">
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <h1 className="font-display pt-1 text-2xl font-bold leading-none">{open.title}</h1>
+            </div>
+          }
+        />
+        <ScreenBody>
+          <div data-testid={`profile-section-${open.id}`}>
+            <Suspense fallback={spinner}>{open.content()}</Suspense>
+          </div>
+        </ScreenBody>
+      </div>
+    );
+  }
+
+  return (
+    <div data-page="profile">
+      <ScreenHeader title={user ? 'Profile' : 'Your account'}>
+        {user ? (
+          <div className="flex items-center gap-4 pt-2">
+            <ProfileIcon iconNumber={(user as any).profileIcon || 1} imageUrl={photoUrl} size="md" />
+            <div className="min-w-0">
+              <p className="font-display truncate pt-1 text-xl font-semibold leading-tight">
+                {[(user as any).firstName, (user as any).lastName].filter(Boolean).join(' ') || user.email?.split('@')[0]}
+              </p>
+              <p className="truncate text-sm">{user.email}</p>
+            </div>
+          </div>
+        ) : (
+          <p className="max-w-md pt-1 text-[15px]">With an account your meals are saved and follow you to any phone.</p>
+        )}
+      </ScreenHeader>
+      <ScreenBody>
+        {isLoading ? spinner : user ? (
+          <>
+            <Panel data-testid="profile-content">
+              <ul className="divide-y divide-line">
+                {SECTIONS.map(({ id, title, icon }) => (
+                  <li key={id}>
+                    <Row icon={icon} title={title} detail={id === 'friends' ? friendsStatus : undefined} onClick={() => onSection(id)} testId={`profile-row-${id}`} />
+                  </li>
+                ))}
+                <li>
+                  <Row icon={Compass} title="Take the tour" onClick={startAppTour} testId="tour-launch-button" />
+                </li>
+              </ul>
+            </Panel>
+            <PlaceSuggestionsAdmin />
+            <AppVersionInfo />
+          </>
+        ) : (
+          <Panel className="p-5" data-testid="profile-content">
+            <SignOnModule />
+          </Panel>
+        )}
+      </ScreenBody>
+    </div>
+  );
+}
+
+function Row({ icon: Icon, title, detail, onClick, testId }: { icon: LucideIcon; title: string; detail?: string; onClick: () => void; testId: string }) {
+  return (
+    <button type="button" onClick={onClick} className="flex min-h-[60px] w-full items-center gap-4 px-4 text-left active:bg-ink/5" data-testid={testId}>
+      <Icon className="h-5 w-5 shrink-0" aria-hidden />
+      <span className="min-w-0 flex-1">
+        <span className="block text-base">{title}</span>
+        {detail && <span className="block truncate text-sm text-soft">{detail}</span>}
+      </span>
+      <ChevronRight className="h-5 w-5 shrink-0 text-soft" aria-hidden />
+    </button>
+  );
+}

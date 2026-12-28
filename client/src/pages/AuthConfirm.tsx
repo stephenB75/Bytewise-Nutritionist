@@ -92,8 +92,8 @@ export default function AuthConfirm() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
-      <Card className="p-8 text-center bg-amber-50 border-amber-200">
-        <Loader2 className="h-10 w-10 animate-spin text-amber-600 mx-auto mb-3" />
+      <Card className="p-8 text-center bg-secondary border-line">
+        <Loader2 className="h-10 w-10 animate-spin text-soft mx-auto mb-3" />
         <p className="text-gray-800 text-sm">{message}</p>
       </Card>
     </div>

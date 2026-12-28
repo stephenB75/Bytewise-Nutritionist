@@ -3,7 +3,7 @@ import { APP_BUILD, APP_VERSION } from '@/lib/appVersion';
 export function AppVersionInfo({ compact = false }: { compact?: boolean }) {
   return (
     <div
-      className={compact ? 'text-center' : 'rounded-xl bg-white/70 px-4 py-3 ring-1 ring-amber-200'}
+      className={compact ? 'text-center' : 'rounded-xl bg-white/70 px-4 py-3 ring-1 ring-ink/20'}
       data-testid="app-version"
     >
       {!compact && <p className="mb-2 text-xs font-semibold text-gray-800">App version</p>}

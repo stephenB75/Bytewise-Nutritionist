@@ -244,7 +244,7 @@ export function JournalHealthSuggestions({
 
   return (
     <Card
-      className={`p-4 bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/60 shadow-md ${className}`}
+      className={`p-4 bg-card border-line shadow-none ${className}`}
       data-testid="journal-health-suggestions"
     >
       <div className="flex items-center gap-2 mb-3">
@@ -261,7 +261,7 @@ export function JournalHealthSuggestions({
         {suggestions.map(({ id, title, detail, Icon }, index) => (
           <li
             key={id}
-            className="rounded-lg bg-white/75 border border-amber-200/50 p-3"
+            className="rounded-lg bg-white/75 border border-line p-3"
             data-testid={`journal-health-suggestion-${index + 1}`}
           >
             <div className="flex gap-2.5">

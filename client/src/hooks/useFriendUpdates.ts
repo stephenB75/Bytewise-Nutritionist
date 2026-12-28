@@ -55,7 +55,7 @@ export function useFriendUpdates(
     // On the first run on a device, past acceptances aren't replayed, but pending invites are still
     // announced because they need action.
     const announce = (type: 'success' | 'info', title: string, message: string) => {
-      // Bell + (on native) iOS banner happen in ModernFoodLayout.addNotification.
+      // Bell + (on native) iOS banner happen in useNotifications.
       notify(type, title, message);
       // Web has no OS banner — keep the in-app toast there only.
       if (!usesNativeNotifications()) {

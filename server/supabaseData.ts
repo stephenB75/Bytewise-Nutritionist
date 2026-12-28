@@ -249,6 +249,31 @@ export async function getUserViaSupabase(userId: string) {
   return mapUserRow(data);
 }
 
+function mapMealRow(data: any) {
+  return {
+    id: data.id,
+    userId: data.user_id,
+    name: data.name,
+    mealType: data.meal_type,
+    date: new Date(data.date),
+    totalCalories: String(data.total_calories ?? 0),
+    totalProtein: String(data.total_protein ?? 0),
+    totalCarbs: String(data.total_carbs ?? 0),
+    totalFat: String(data.total_fat ?? 0),
+    totalSugar: String(data.total_sugar ?? 0),
+    totalFiber: String(data.total_fiber ?? 0),
+    iron: String(data.iron ?? 0),
+    calcium: String(data.calcium ?? 0),
+    zinc: String(data.zinc ?? 0),
+    magnesium: String(data.magnesium ?? 0),
+    vitaminC: String(data.vitamin_c ?? 0),
+    vitaminD: String(data.vitamin_d ?? 0),
+    vitaminB12: String(data.vitamin_b12 ?? 0),
+    folate: String(data.folate ?? 0),
+    createdAt: data.created_at ? new Date(data.created_at) : new Date(),
+  };
+}
+
 export async function createMealViaSupabase(meal: Record<string, any>) {
   const date = toIsoDate(meal.date);
   const { data, error } = await supabaseAdmin
@@ -280,28 +305,7 @@ export async function createMealViaSupabase(meal: Record<string, any>) {
     throw error;
   }
 
-  return {
-    id: data.id,
-    userId: data.user_id,
-    name: data.name,
-    mealType: data.meal_type,
-    date: new Date(data.date),
-    totalCalories: String(data.total_calories ?? 0),
-    totalProtein: String(data.total_protein ?? 0),
-    totalCarbs: String(data.total_carbs ?? 0),
-    totalFat: String(data.total_fat ?? 0),
-    totalSugar: String(data.total_sugar ?? 0),
-    totalFiber: String(data.total_fiber ?? 0),
-    iron: String(data.iron ?? 0),
-    calcium: String(data.calcium ?? 0),
-    zinc: String(data.zinc ?? 0),
-    magnesium: String(data.magnesium ?? 0),
-    vitaminC: String(data.vitamin_c ?? 0),
-    vitaminD: String(data.vitamin_d ?? 0),
-    vitaminB12: String(data.vitamin_b12 ?? 0),
-    folate: String(data.folate ?? 0),
-    createdAt: data.created_at ? new Date(data.created_at) : new Date(),
-  };
+  return mapMealRow(data);
 }
 
 // Meals go before recipes: meal_foods.recipe_id doesn't cascade. meal_foods and recipe_ingredients
@@ -329,6 +333,46 @@ export async function deleteAllUserDataViaSupabase(userId: string): Promise<{ co
     counts[table] = count ?? 0;
   }
   return { counts };
+}
+
+const MEAL_COLUMNS: Record<string, string> = {
+  name: 'name',
+  mealType: 'meal_type',
+  date: 'date',
+  totalCalories: 'total_calories',
+  totalProtein: 'total_protein',
+  totalCarbs: 'total_carbs',
+  totalFat: 'total_fat',
+  totalSugar: 'total_sugar',
+  totalFiber: 'total_fiber',
+  iron: 'iron',
+  calcium: 'calcium',
+  zinc: 'zinc',
+  magnesium: 'magnesium',
+  vitaminC: 'vitamin_c',
+  vitaminD: 'vitamin_d',
+  vitaminB12: 'vitamin_b12',
+  folate: 'folate',
+};
+
+/** Changes only the given fields, and only on a meal that belongs to this user. */
+export async function updateMealViaSupabase(id: number, userId: string, changes: Record<string, any>) {
+  const columns: Record<string, unknown> = {};
+  for (const [field, column] of Object.entries(MEAL_COLUMNS)) {
+    const value = changes[field];
+    if (value !== undefined) columns[column] = value instanceof Date ? value.toISOString() : value;
+  }
+  const { data, error } = await supabaseAdmin
+    .from('meals')
+    .update(columns)
+    .eq('id', id)
+    .eq('user_id', userId)
+    .select('*')
+    .maybeSingle();
+  if (error) {
+    throw error;
+  }
+  return data ? mapMealRow(data) : undefined;
 }
 
 export async function deleteMealViaSupabase(id: number, userId?: string) {

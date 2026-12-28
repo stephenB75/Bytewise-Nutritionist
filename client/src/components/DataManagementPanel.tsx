@@ -112,8 +112,8 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
       <div className="flex flex-col gap-6">
         {!embedded && (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#faed39] to-[#1f4aa6]">
-              <Database className="h-6 w-6 text-gray-900" />
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-ink">
+              <Database className="h-6 w-6 text-white" />
             </div>
             <div className="min-w-0">
               <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: "'League Spartan', sans-serif" }}>Data Management</h2>
@@ -122,7 +122,7 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
           </div>
         )}
 
-        <Card className="flex flex-col gap-4 bg-gradient-to-br from-amber-50 to-amber-100 backdrop-blur-md border-amber-200/40 p-4 sm:p-6">
+        <Card className="flex flex-col gap-4 bg-card border-line p-4 sm:p-6">
           <h3 className="text-xl font-semibold text-gray-950" style={{ fontFamily: "'League Spartan', sans-serif" }}>
             Data overview
           </h3>
@@ -135,7 +135,7 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-amber-200 bg-white/90 px-4 py-3"
+                className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl border border-line bg-white/90 px-4 py-3"
               >
                 <div className="min-w-0 text-sm text-gray-800" style={{ fontFamily: "'Work Sans', sans-serif" }}>
                   {stat.label}
@@ -146,7 +146,7 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
               </div>
             ))}
 
-            <div className="flex w-full flex-col gap-3 rounded-xl border border-amber-300/50 bg-amber-100/80 p-4">
+            <div className="flex w-full flex-col gap-3 rounded-xl border border-line bg-secondary p-4">
               <div className="flex items-start gap-3">
                 <Cloud className="mt-0.5 h-5 w-5 shrink-0 text-[#1f4aa6]" />
                 <div className="min-w-0">
@@ -187,7 +187,7 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
                         onClick={handleExportData}
                         disabled={isExporting}
                         size="lg"
-                        className="on-color w-full bg-gradient-to-r from-amber-700 to-orange-700 hover:from-amber-800 hover:to-orange-800 shadow-xl rounded-2xl px-8 py-4 transition-all duration-300 font-semibold"
+                        className="on-color w-full bg-ink hover:bg-ink/90 shadow-none rounded-2xl px-8 py-4 transition-all duration-300 font-semibold"
                         data-testid="button-download-pdf"
                       >
                         {isExporting ? (
@@ -205,7 +205,7 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
                     </div>
                   </div>
 
-                  <Separator className="bg-amber-300/40" />
+                  <Separator className="bg-secondary" />
 
                   {/* Danger Zone */}
                   <div className="p-6 bg-red-50 rounded-2xl border border-red-200">
@@ -228,7 +228,7 @@ export function DataManagementPanel({ embedded = false }: { embedded?: boolean }
                         onClick={handleDeleteAllData}
                         variant="destructive"
                         size="lg"
-                        className="on-color w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 shadow-xl rounded-2xl px-8 py-4 transition-all duration-300 font-semibold"
+                        className="on-color w-full bg-danger hover:bg-danger/90 shadow-none rounded-2xl px-8 py-4 transition-all duration-300 font-semibold"
                       >
                         <Trash2 className="w-5 h-5 mr-3" strokeWidth={2.5} />
                         Delete All Data

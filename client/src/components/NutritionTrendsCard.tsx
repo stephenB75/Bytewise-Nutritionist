@@ -113,13 +113,13 @@ export function NutritionTrendsCard({ meals, calorieGoal }: { meals: TrendMeal[]
   }, [meals, range, calorieGoal]);
 
   return (
-    <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/40 p-4 shadow-lg" data-testid="nutrition-trends-card">
+    <Card className="bg-card border-line p-4 shadow-none" data-testid="nutrition-trends-card">
       <div className="flex items-center justify-between gap-2 mb-3">
         <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-orange-700" />
+          <TrendingUp className="h-5 w-5 text-ink" />
           Nutrition Trends
         </h3>
-        <div className="flex shrink-0 rounded-md bg-amber-200/70 p-0.5" role="group" aria-label="Trend range">
+        <div className="flex shrink-0 rounded-md bg-secondary p-0.5" role="group" aria-label="Trend range">
           {([
             { key: 7 as const, label: 'Weekly' },
             { key: 30 as const, label: 'Monthly' },
@@ -128,7 +128,7 @@ export function NutritionTrendsCard({ meals, calorieGoal }: { meals: TrendMeal[]
               key={option.key}
               type="button"
               onClick={() => setRange(option.key)}
-              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option.key ? 'bg-orange-700 on-color' : 'bg-amber-100 text-gray-800'}`}
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option.key ? 'bg-ink on-color' : 'bg-secondary text-gray-800'}`}
               aria-pressed={range === option.key}
               data-testid={`button-trends-${option.key}d`}
             >
@@ -168,7 +168,7 @@ export function NutritionTrendsCard({ meals, calorieGoal }: { meals: TrendMeal[]
               { label: 'Days logged', value: `${loggedDays.length}/${range}` },
               { label: 'Near goal (±10%)', value: `${daysOnTarget}` },
             ].map(stat => (
-              <div key={stat.label} className="text-center p-2 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg">
+              <div key={stat.label} className="text-center p-2 bg-secondary rounded-lg">
                 <div className="text-sm font-bold text-gray-900">{stat.value}</div>
                 <div className="text-[11px] leading-tight text-gray-800">{stat.label}</div>
               </div>
@@ -178,11 +178,11 @@ export function NutritionTrendsCard({ meals, calorieGoal }: { meals: TrendMeal[]
           <p className="text-sm font-semibold text-gray-900 mb-2">Micronutrients (daily average, % of daily value)</p>
           <ul className="space-y-2" data-testid="list-micronutrient-trends">
             {micros.map(micro => {
-              const barColor = micro.percent >= 100 ? 'bg-green-600' : micro.percent >= 50 ? 'bg-amber-500' : 'bg-red-500';
+              const barColor = micro.percent >= 100 ? 'bg-green-600' : micro.percent >= 50 ? 'bg-ink' : 'bg-red-500';
               return (
                 <li key={micro.key} className="flex items-center gap-2 text-sm">
                   <span className="w-24 shrink-0 text-gray-900">{micro.label}</span>
-                  <div className="h-2.5 flex-1 rounded-full bg-amber-200/80 overflow-hidden">
+                  <div className="h-2.5 flex-1 rounded-full bg-secondary overflow-hidden">
                     <div className={`h-full rounded-full ${barColor}`} style={{ width: `${Math.min(micro.percent, 100)}%` }} />
                   </div>
                   <span className="w-12 shrink-0 text-right font-medium text-gray-900">{micro.percent}%</span>

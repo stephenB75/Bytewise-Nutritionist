@@ -168,7 +168,7 @@ export async function initNativeApp(): Promise<void> {
     const { StatusBar, Style } = await import('@capacitor/status-bar');
     await StatusBar.setOverlaysWebView({ overlay: false });
     await StatusBar.setStyle({ style: Style.Light });
-    await StatusBar.setBackgroundColor({ color: '#fef3c7' });
+    await StatusBar.setBackgroundColor({ color: '#ffc81e' });
   } catch {
     // Optional plugin
   }

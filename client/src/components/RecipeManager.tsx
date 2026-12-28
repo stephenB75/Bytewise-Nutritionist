@@ -123,7 +123,7 @@ export function RecipeManager() {
         <Button
           size="sm"
           onClick={() => setShowForm((open) => !open)}
-          className="on-color bg-amber-700 hover:bg-amber-800"
+          className="on-color bg-ink hover:bg-ink/90"
         >
           <Plus className="w-4 h-4 mr-1" />
           {showForm ? 'Cancel' : 'New Recipe'}
@@ -131,7 +131,7 @@ export function RecipeManager() {
       </div>
 
       {showForm ? (
-        <Card className="p-4 bg-white/70 border-amber-200 space-y-3">
+        <Card className="p-4 bg-white/70 border-line space-y-3">
           <Input
             placeholder="Recipe name"
             value={form.name}
@@ -197,7 +197,7 @@ export function RecipeManager() {
           <Button
             onClick={() => createRecipe.mutate()}
             disabled={!form.name.trim() || createRecipe.isPending}
-            className="on-color w-full bg-amber-700 hover:bg-amber-800"
+            className="on-color w-full bg-ink hover:bg-ink/90"
             data-testid="button-save-recipe"
           >
             Save Recipe
@@ -208,14 +208,14 @@ export function RecipeManager() {
       {isLoading ? (
         <p className="text-sm text-gray-600">Loading recipes...</p>
       ) : recipes.length === 0 ? (
-        <Card className="p-6 text-center bg-amber-50 border-amber-200">
-          <BookOpen className="w-10 h-10 mx-auto mb-2 text-amber-600" />
+        <Card className="p-6 text-center bg-secondary border-line">
+          <BookOpen className="w-10 h-10 mx-auto mb-2 text-soft" />
           <p className="text-sm text-gray-700">Save a recipe to log it later in one tap.</p>
         </Card>
       ) : (
         <div className="space-y-3">
           {recipes.map((recipe) => (
-            <Card key={recipe.id} className="p-4 bg-white/70 border-amber-200">
+            <Card key={recipe.id} className="p-4 bg-white/70 border-line">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h5 className="font-semibold text-gray-900">{recipe.name}</h5>
@@ -232,7 +232,7 @@ export function RecipeManager() {
                     size="sm"
                     onClick={() => logRecipe.mutate(recipe.id)}
                     disabled={logRecipe.isPending}
-                    className="on-color bg-orange-700 hover:bg-orange-800"
+                    className="on-color bg-ink hover:bg-ink/90"
                   >
                     <Utensils className="w-3 h-3 mr-1" />
                     Log

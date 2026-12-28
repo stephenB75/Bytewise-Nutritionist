@@ -422,19 +422,19 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
   }, [sessions, range]);
 
   return (
-    <Card className="bg-gradient-to-br from-amber-50 to-amber-100 border-amber-200/40 p-4 shadow-lg" data-testid="fasting-trends-card">
+    <Card className="bg-card border-line p-4 shadow-none" data-testid="fasting-trends-card">
       <div className="flex items-center justify-between gap-2 mb-3">
         <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
-          <TrendingUp className="h-5 w-5 text-orange-700" />
+          <TrendingUp className="h-5 w-5 text-ink" />
           Fasting Trends Observed
         </h3>
-        <div className="flex shrink-0 rounded-md bg-amber-200/70 p-0.5" role="group" aria-label="Trend range">
+        <div className="flex shrink-0 rounded-md bg-secondary p-0.5" role="group" aria-label="Trend range">
           {([7, 30] as const).map(option => (
             <button
               key={option}
               type="button"
               onClick={() => setRange(option)}
-              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-orange-700 on-color' : 'bg-amber-100 text-gray-800'}`}
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-ink on-color' : 'bg-secondary text-gray-800'}`}
               aria-pressed={range === option}
               data-testid={`button-fasting-trends-${option}d`}
             >
@@ -482,7 +482,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
           <div className="grid grid-cols-3 gap-2 mt-3" data-testid="fasting-outcome-counts">
             {[
               { label: 'Completed', hint: 'Reached the goal', value: outcomeCounts.completed, className: 'bg-green-100 text-green-900' },
-              { label: 'Ended early', hint: 'Stopped before goal', value: outcomeCounts.endedEarly, className: 'bg-orange-100 text-orange-900' },
+              { label: 'Ended early', hint: 'Stopped before goal', value: outcomeCounts.endedEarly, className: 'bg-secondary text-ink' },
               { label: 'Not ended', hint: 'No end recorded', value: outcomeCounts.notEnded, className: 'bg-gray-100 text-gray-800' },
             ].map(item => (
               <div key={item.label} className={`rounded-lg p-2 text-center ${item.className}`}>
@@ -563,7 +563,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
                           <div className={`${TIME_COLUMNS} text-right text-xs font-semibold tabular-nums text-gray-900 whitespace-nowrap`}>
                             <ClockTime hours={p.startClock} />
                             {p.outcome === 'not-ended' ? (
-                              <span className="text-amber-800">No end</span>
+                              <span className="text-ink">No end</span>
                             ) : (
                               <ClockTime hours={p.endClock} />
                             )}
@@ -599,7 +599,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
               { label: 'Goals completed', value: `${completionRate}%` },
               { label: 'Current streak', value: streak ? `${streak}d` : '—' },
             ].map(stat => (
-              <div key={stat.label} className="text-center p-2 bg-gradient-to-br from-amber-100 to-amber-200 rounded-lg">
+              <div key={stat.label} className="text-center p-2 bg-secondary rounded-lg">
                 <div className="text-sm font-bold text-gray-900">{stat.value}</div>
                 <div className="text-[11px] leading-tight text-gray-800">{stat.label}</div>
               </div>
