@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useSnack } from '@/app/snack';
+import { PrivacyPolicyLink } from '@/components/PrivacyPolicy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
@@ -165,10 +166,10 @@ export function SignOnModule() {
         {(mode === 'reset' || mode === 'verify') && <TextButton onClick={() => go('signin')} testId="link-back-to-signin">Back to sign in</TextButton>}
       </div>
 
-      <p className="border-t border-line pt-4 text-sm text-soft">
+      <div className="border-t border-line pt-4 text-sm text-soft">
         Friends only see what you choose to share. Food photos and AI questions are sent to Google's Gemini to be analyzed.
-        You can delete your account at any time in Profile.
-      </p>
+        You can delete your account at any time in Profile. <PrivacyPolicyLink />
+      </div>
     </form>
   );
 }

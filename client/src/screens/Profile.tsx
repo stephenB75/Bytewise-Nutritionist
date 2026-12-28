@@ -7,6 +7,7 @@ import { AppleHealthIntegration } from '@/components/AppleHealthIntegration';
 import { FriendsPanel } from '@/components/FriendsPanel';
 import { NotificationPreferences } from '@/components/NotificationPreferences';
 import { PlaceSuggestionsAdmin } from '@/components/PlaceSuggestionsAdmin';
+import { PrivacyPolicyLink } from '@/components/PrivacyPolicy';
 import { ProfileIcon } from '@/components/ProfileIcon';
 import { SignOnModule } from '@/components/SignOnModule';
 import { startAppTour } from '@/components/AppTour';
@@ -100,6 +101,7 @@ export function ProfileScreen({
               </ul>
             </Panel>
             <PlaceSuggestionsAdmin />
+            <div className="text-center text-[15px]"><PrivacyPolicyLink /></div>
             <AppVersionInfo />
           </>
         ) : (

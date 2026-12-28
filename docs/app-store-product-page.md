@@ -61,7 +61,7 @@ On iPhone, connect Apple Health to show steps, move calories, distance, sleep sc
 FRIENDS & FAMILY
 Share activity summaries with people you invite. Keep up to four posts and pull them into your progress report.
 
-Privacy-minded: your activity from Apple Health stays on your iPhone; nutrition data follows your account settings. Create a free account to sync across devices.
+Privacy-minded: your Apple Health activity stays on your iPhone unless you share a day with friends; nutrition data follows your account settings. Create a free account to sync across devices.
 
 Download Bytewise and build a clearer picture of how you eat, fast, and move.
 ```
@@ -101,7 +101,7 @@ calorie,nutrition,fasting,macros,meal tracker,diet,apple health,food log,intermi
 |-------|-----|
 | Marketing | https://www.bytewisenutritionist.com |
 | Support | https://www.bytewisenutritionist.com |
-| Privacy Policy | https://www.bytewisenutritionist.com (host your privacy page; contact privacy@bytewisenutritionist.com) |
+| Privacy Policy | https://www.bytewisenutritionist.com/privacy |
 
 Support email (App Review / users): `support@bytewisenutritionist.com`  
 Privacy email: `privacy@bytewisenutritionist.com`

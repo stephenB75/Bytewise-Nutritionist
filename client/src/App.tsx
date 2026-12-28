@@ -7,6 +7,7 @@ import AppShell from './app/AppShell';
 import VerifyEmail from './pages/VerifyEmail';
 import { ResetPassword } from './pages/ResetPassword';
 import AuthConfirm from './pages/AuthConfirm';
+import PrivacyPolicyPage from '@/components/PrivacyPolicy';
 import { useSessionManager } from '@/hooks/useSessionManager';
 import { PWAUpdateNotification } from '@/components/PWAUpdateNotification';
 
@@ -45,6 +46,7 @@ function AppContent() {
           <Route path="/verify-email" component={VerifyEmail} />
           <Route path="/auth/confirm" component={AuthConfirm} />
           <Route path="/reset-password" component={ResetPassword} />
+          <Route path="/privacy" component={PrivacyPolicyPage} />
           <Route component={AppShell} />
         </Switch>
       </main>

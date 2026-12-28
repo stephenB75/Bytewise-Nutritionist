@@ -15,6 +15,7 @@ import {
 } from '@/features/food/food';
 import { lookUpBarcode, searchPackagedFoods } from '@/features/food/packagedFoods';
 import { foodsFromPhoto } from '@/features/food/photo';
+import { useAiPermission } from '@/components/AiPermission';
 import { FoodMarkers } from '@/components/FoodQualityTags';
 import { qualityFromName } from '@/utils/foodWatch';
 import { calculateFood, type LoggedMeal } from '@/lib/mealsApi';
@@ -94,6 +95,7 @@ function AddFood({
   const [problem, setProblem] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
   const photoInput = useRef<HTMLInputElement>(null);
+  const { withPermission, permissionSheet } = useAiPermission();
   // A slow scan or photo must not take over once the person has moved on.
   const latestTask = useRef(0);
 
@@ -281,7 +283,7 @@ function AddFood({
               <Shortcut
                 icon={Camera}
                 label="Photo"
-                onClick={() => (signedIn ? photoInput.current?.click() : onNeedAccount())}
+                onClick={() => (signedIn ? withPermission(() => photoInput.current?.click()) : onNeedAccount())}
                 testId="button-photo"
               />
               <Shortcut icon={Store} label="Restaurants" onClick={() => setView({ kind: 'restaurants', place: null })} testId="button-restaurants" />
@@ -314,6 +316,7 @@ function AddFood({
           />
         )}
       </div>
+      {permissionSheet}
       {scanning && <BarcodeCamera onDetected={onBarcode} onClose={() => setScanning(false)} />}
     </>
   );

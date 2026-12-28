@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { CheckCircle2, Info, Lightbulb, Loader2, RefreshCw, Sparkles } from 'lucide-react';
+import { useAiPermission } from '@/components/AiPermission';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { apiRequest } from '@/lib/queryClient';
@@ -123,6 +124,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
     },
   });
 
+  const { withPermission, permissionSheet } = useAiPermission();
   const result = results[range];
   const generatedLabel = result?.generatedAt ? formatGeneratedAt(result.generatedAt) : '';
 
@@ -149,7 +151,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
         </div>
       </div>
       <p className="text-sm text-soft mb-3">
-        Get a few observations on what you've logged.
+        Get a few observations on what you've logged. Your meals and totals go to Google Gemini.
       </p>
 
       {!isSignedIn ? (
@@ -163,7 +165,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
         <>
           {!result && (
             <Button
-              onClick={() => analyze.mutate(range)}
+              onClick={() => withPermission(() => analyze.mutate(range))}
               disabled={analyze.isPending}
               className="on-color w-full bg-ink hover:bg-ink/90 disabled:opacity-75"
               data-testid="button-analyze-meals"
@@ -189,7 +191,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
                 <Button
                   size="sm"
                   variant={stale ? 'default' : 'outline'}
-                  onClick={() => analyze.mutate(range)}
+                  onClick={() => withPermission(() => analyze.mutate(range))}
                   disabled={analyze.isPending}
                   className={stale ? 'on-color h-8 bg-ink hover:bg-ink/90 text-xs' : 'h-8 text-xs border-line bg-page'}
                   data-testid="button-analyze-meals"
@@ -231,6 +233,7 @@ export function AINutritionAnalyzer({ isSignedIn, onCreateAccount }: { isSignedI
           )}
         </>
       )}
+      {permissionSheet}
     </Card>
   );
 }

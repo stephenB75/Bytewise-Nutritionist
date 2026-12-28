@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useSnack } from '@/app/snack';
 import { FullSheet, Panel } from '@/app/ui';
+import { AI_PERMISSION_KEY } from '@/components/AiPermission';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { apiRequest } from '@/lib/queryClient';
@@ -20,7 +21,7 @@ export function AccountSection() {
     // Needs the session, so it comes before signing out.
     await unregisterPush().catch(() => undefined);
     await supabase.auth.signOut().catch(() => undefined);
-    ['supabase.auth.token', 'bytewise-auth', 'weeklyMeals', 'dailyStats', 'fastingStatus'].forEach((key) => localStorage.removeItem(key));
+    ['supabase.auth.token', 'bytewise-auth', 'weeklyMeals', 'dailyStats', 'fastingStatus', AI_PERMISSION_KEY].forEach((key) => localStorage.removeItem(key));
     sessionStorage.clear();
     window.location.href = '/';
   };
