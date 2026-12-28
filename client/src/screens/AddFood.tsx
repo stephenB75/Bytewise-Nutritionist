@@ -578,8 +578,8 @@ function ManualFood({ slot: initialSlot, onSave }: { slot: Slot; onSave: (values
         </label>
         <div className="grid grid-cols-3 gap-2">
           {(['protein', 'carbs', 'fat'] as const).map((key) => (
-            <label key={key} className="text-sm font-medium capitalize text-soft">
-              {key}, g
+            <label key={key} className="text-sm font-medium text-soft">
+              {key[0].toUpperCase() + key.slice(1)}, g
               <Input
                 inputMode="decimal"
                 value={numbers[key]}
