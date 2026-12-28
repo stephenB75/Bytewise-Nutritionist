@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated, optionalAuth, serverSupabase, supabaseAdmin, createAuthenticatedHandler, type AuthenticatedRequest } from "./supabaseAuth";
+import { isAuthenticated, optionalAuth, createAuthClient, supabaseAdmin, createAuthenticatedHandler, type AuthenticatedRequest } from "./supabaseAuth";
 // Lazy load heavy services to prevent startup hangs
 // import { usdaService } from "./services/usdaService";
 // import { analyzeFoodImage, getNutritionFromUSDA } from "./aiService";
@@ -16,7 +16,7 @@ import { registerFriendsRoutes } from "./friendsRoutes";
 import { registerPackagedFoodRoutes } from "./packagedFoodRoutes";
 import { registerNutritionInsightsRoutes } from "./nutritionInsights";
 import { registerPushRoutes } from "./pushNotifications";
-import { registerPlaceSuggestionRoutes } from "./placeSuggestionRoutes";
+import { registerPlaceSuggestionRoutes, requireAdmin } from "./placeSuggestionRoutes";
 import { registerProfilePhotoRoutes } from "./profilePhotoRoutes";
 import { MAX_WATER_GLASSES, sanitizeWaterContainers } from "./supabaseData";
 import { readFileSync } from "fs";
@@ -27,16 +27,26 @@ const APP_VERSION: string = packageJson.version;
 const APP_BUILD: number = Number(packageJson.buildNumber) || 1;
 
 // Zod schemas for request validation
-const subscriptionSyncSchema = z.object({
-  revenueCatUserId: z.string().min(1, "RevenueCat user ID is required"),
-  customerInfo: z.object({
-    entitlements: z.object({
-      active: z.record(z.object({
-        productIdentifier: z.string(),
-        expirationDate: z.string().optional()
-      })).optional()
-    }).optional()
-  })
+// Unknown keys are dropped, so callers can't write other columns (email, userId, ...).
+const goalSchema = z.preprocess(
+  // Blank and null goals mean "not provided", as before; coercing them would save 0.
+  (value) => (value === null || value === '' ? undefined : value),
+  z.coerce.number().int().min(0).max(20000).optional(),
+);
+const goalsSchema = z.object({
+  dailyCalorieGoal: goalSchema,
+  dailyProteinGoal: goalSchema,
+  dailyCarbGoal: goalSchema,
+  dailyFatGoal: goalSchema,
+  dailyWaterGoal: goalSchema,
+});
+
+const fastingUpdateSchema = z.object({
+  planId: z.string().max(100).optional(),
+  planName: z.string().max(200).optional(),
+  startTime: z.coerce.date().optional(),
+  targetDuration: z.number().int().positive().optional(),
+  status: z.enum(['active', 'paused', 'completed', 'stopped']).optional(),
 });
 
 // Store processed webhook event IDs to prevent duplicates
@@ -236,7 +246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Check auth service
       try {
-        if (serverSupabase) {
+        if (supabaseAdmin) {
           healthStatus.services.auth = 'active';
         }
       } catch (authError) {
@@ -261,23 +271,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
-
-  // Auth middleware - non-blocking initialization to prevent startup hangs
-  console.log('🔧 Starting auth setup...');
-  
-  const authInit = Promise.race([
-    setupAuth(app),
-    new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Auth setup timeout')), 5000)
-    )
-  ]);
-  
-  // Don't await - let auth setup happen in background
-  authInit.catch(err => {
-    console.warn('⚠️ Auth setup failed, continuing with server startup:', err.message);
-  });
-  
-  console.log('✅ Auth setup initiated (non-blocking)');
 
   // Auth routes
   app.get('/api/auth/user', optionalAuth, async (req: any, res: Response) => {
@@ -420,7 +413,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Try authentication first - let Supabase tell us if user exists and credentials are valid
       console.log('🔍 Attempting authentication with client...');
       try {
-        const { data: signInData, error: signInError } = await serverSupabase.auth.signInWithPassword({
+        const { data: signInData, error: signInError } = await createAuthClient().auth.signInWithPassword({
           email,
           password
         });
@@ -554,7 +547,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const runSignUp = () =>
-        supabaseAdmin.auth.signUp({
+        createAuthClient().auth.signUp({
           email,
           password,
           options: {
@@ -669,7 +662,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (type === 'email_change_confirm') verifyType = 'email_change';
         if (type === 'invite') verifyType = 'invite';
         
-        const { data, error } = await supabaseAdmin.auth.verifyOtp({
+        const { data, error } = await createAuthClient().auth.verifyOtp({
           token_hash: token_hash as string,
           type: verifyType as any
         });
@@ -702,7 +695,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (token_hash) {
         console.log('🔄 Attempting generic email confirmation...');
         try {
-          const { data, error } = await supabaseAdmin.auth.verifyOtp({
+          const { data, error } = await createAuthClient().auth.verifyOtp({
             token_hash: token_hash as string,
             type: 'email'
           });
@@ -737,7 +730,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Sign out endpoint
   app.post('/api/auth/signout', async (req: Request, res: Response) => {
     try {
-      await serverSupabase.auth.signOut();
+      // The app ends its own session with Supabase; this only revokes the token the caller sent.
+      const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+      if (token) {
+        await supabaseAdmin.auth.admin.signOut(token, 'local');
+      }
       res.json({ message: "Signed out successfully" });
     } catch (error) {
       res.status(500).json({ message: "Sign out failed" });
@@ -782,7 +779,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Email is required' });
       }
 
-      const { error } = await supabaseAdmin.auth.resend({
+      const { error } = await createAuthClient().auth.resend({
         type: 'signup',
         email,
         options: {
@@ -824,7 +821,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ? clientRedirect
           : getSafeRedirectUrl('/auth/confirm');
 
-      const { error } = await supabaseAdmin.auth.resetPasswordForEmail(email, {
+      const { error } = await createAuthClient().auth.resetPasswordForEmail(email, {
         redirectTo,
       });
 
@@ -848,11 +845,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { newPassword } = req.body;
       
-      if (!newPassword || newPassword.length < 6) {
+      if (typeof newPassword !== 'string' || newPassword.length < 6) {
         return res.status(400).json({ message: "Password must be at least 6 characters" });
       }
       
-      const { error } = await serverSupabase.auth.updateUser({
+      const { error } = await supabaseAdmin.auth.admin.updateUserById(req.user.id, {
         password: newPassword
       });
       
@@ -863,46 +860,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ message: "Password updated successfully" });
     } catch (error) {
       res.status(500).json({ message: "Password update failed" });
-    }
-  });
-
-  // Development helper: Auto-confirm user email for testing
-  app.post('/api/auth/confirm-email', async (req: Request, res: Response) => {
-    try {
-      const { email } = req.body;
-      
-      if (!email) {
-        return res.status(400).json({ message: "Email is required" });
-      }
-      
-
-      
-      // Use service role client to update user email confirmation
-      const { data: users, error: listError } = await serverSupabase.auth.admin.listUsers();
-      
-      if (listError) {
-        return res.status(500).json({ message: "Failed to find user" });
-      }
-      
-      const user = users.users.find(u => u.email === email);
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-      
-      // Update user to confirm email
-      const { error: updateError } = await serverSupabase.auth.admin.updateUserById(
-        user.id,
-        { email_confirm: true }
-      );
-      
-      if (updateError) {
-        return res.status(500).json({ message: "Failed to confirm email" });
-      }
-      
-      res.json({ message: "Email confirmed successfully" });
-      
-    } catch (error) {
-      res.status(500).json({ message: "Email confirmation failed" });
     }
   });
 
@@ -1264,189 +1221,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Demo user creation and authentication (development only)
-  app.post('/api/demo/create-user', async (req: Request, res: Response) => {
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(403).json({ message: 'Not available in production' });
-    }
-    
-    try {
-      // Create a demo user
-      const demoUserId = `demo-user-${Date.now()}`;
-      const demoUser = await storage.upsertUser({
-        id: demoUserId,
-        email: `demo-${Date.now()}@bytewise.com`,
-        firstName: 'Demo',
-        lastName: 'User',
-        dailyCalorieGoal: 2200,
-        dailyProteinGoal: 120,
-        dailyCarbGoal: 300,
-        dailyFatGoal: 70,
-        dailyWaterGoal: 8
-      });
-      
-      // Create some sample achievements for the demo user
-      const sampleAchievements = [
-        {
-          userId: demoUser.id,
-          achievementType: 'first_day_complete',
-          title: 'Welcome to Bytewise!',
-          description: 'Successfully started your nutrition journey',
-          iconName: 'star',
-          colorClass: 'bg-yellow-500/20 border-yellow-500/30'
-        },
-        {
-          userId: demoUser.id,
-          achievementType: 'calorie_goal_met',
-          title: 'Daily Goal Achieved',
-          description: 'Met your daily calorie goal',
-          iconName: 'target',
-          colorClass: 'bg-green-500/20 border-green-500/30'
-        },
-        {
-          userId: demoUser.id,
-          achievementType: 'water_goal_met',
-          title: 'Hydration Hero',
-          description: 'Completed your daily water intake goal',
-          iconName: 'droplets',
-          colorClass: 'bg-blue-500/20 border-blue-500/30'
-        }
-      ];
-      
-      const createdAchievements = [];
-      for (const achievement of sampleAchievements) {
-        try {
-          const created = await storage.createAchievement(achievement);
-          createdAchievements.push(created);
-        } catch (err) {
-          // Skip if already exists
-        }
-      }
-      
-      res.json({
-        success: true,
-        message: 'Demo user and achievements created successfully',
-        user: {
-          id: demoUser.id,
-          email: demoUser.email,
-          firstName: demoUser.firstName,
-          lastName: demoUser.lastName
-        },
-        achievements: createdAchievements,
-        achievementCount: createdAchievements.length,
-        instructions: {
-          getAchievements: `GET /api/demo/achievements/${demoUser.id}`,
-          checkNewAchievements: `POST /api/demo/achievements/check/${demoUser.id}`
-        }
-      });
-    } catch (error: any) {
-      res.status(500).json({ 
-        success: false,
-        message: 'Failed to create demo user and achievements',
-        error: error.message
-      });
-    }
-  });
-
-  // Demo achievements endpoint (no auth required for testing)
-  app.get('/api/demo/achievements/:userId', async (req: Request, res: Response) => {
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(403).json({ message: 'Not available in production' });
-    }
-    
-    try {
-      const { userId } = req.params;
-      const achievements = await storage.getUserAchievements(userId);
-      res.json({ 
-        success: true,
-        userId,
-        achievements,
-        count: achievements.length
-      });
-    } catch (error: any) {
-      res.status(500).json({ 
-        success: false,
-        message: 'Failed to get demo achievements',
-        error: error.message
-      });
-    }
-  });
-
-  // Demo achievement checking (no auth required for testing)
-  app.post('/api/demo/achievements/check/:userId', async (req: Request, res: Response) => {
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(403).json({ message: 'Not available in production' });
-    }
-    
-    try {
-      const { userId } = req.params;
-      const newAchievements = await storage.checkAndCreateAchievements(userId);
-      res.json({ 
-        success: true,
-        userId,
-        newAchievements,
-        count: newAchievements.length,
-        message: newAchievements.length > 0 ? 'New achievements unlocked!' : 'No new achievements available'
-      });
-    } catch (error: any) {
-      res.status(500).json({ 
-        success: false,
-        message: 'Failed to check demo achievements',
-        error: error.message
-      });
-    }
-  });
-
-  // Simple database test endpoint  
-  app.get('/api/test/db-status', async (req: Request, res: Response) => {
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(403).json({ message: 'Not available in production' });
-    }
-    
-    try {
-      // Test Railway database connection
-      const { Pool } = await import('pg');
-      const databaseUrl = process.env.DATABASE_URL;
-      
-      if (!databaseUrl) {
-        throw new Error('Railway DATABASE_URL not found');
-      }
-      
-      if (!databaseUrl.startsWith('postgres://') && !databaseUrl.startsWith('postgresql://')) {
-        throw new Error(`Invalid DATABASE_URL format from Railway: ${databaseUrl.substring(0, 20)}...`);
-      }
-      
-      const testPool = new Pool({
-        connectionString: databaseUrl,
-        ssl: { rejectUnauthorized: false }, // Railway requires SSL
-        max: 1,
-      });
-      
-      const client = await testPool.connect();
-      const result = await client.query('SELECT 1 as test');
-      client.release();
-      await testPool.end();
-      
-      res.json({
-        success: true,
-        message: 'Raw PostgreSQL connection successful',
-        testResults: {
-          rawConnection: 'success',
-          testQuery: result.rows[0] || 'no result'
-        },
-        timestamp: new Date().toISOString()
-      });
-    } catch (error: any) {
-      res.status(500).json({ 
-        success: false,
-        message: 'Database test failed',
-        error: error.message,
-        errorCode: error.code || 'unknown',
-        stack: error.stack?.split('\n').slice(0, 3).join('\n')
-      });
-    }
-  });
-
   // Recipe library
   app.get('/api/recipes', isAuthenticated, async (req: any, res: Response) => {
     const userId = req.user?.id;
@@ -1631,50 +1405,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Image proxy endpoint for AI analysis
-  app.get('/api/ai/proxy-image', async (req: Request, res: Response) => {
-    try {
-      const objectPath = req.query.path as string;
-      if (!objectPath) {
-        return res.status(400).json({ error: 'Object path is required' });
-      }
-
-      
-      // Get the object file from Supabase Storage
-      const { supabaseStorageService } = await import('./supabaseStorage');
-      
-      // Check if file exists with retries for recent uploads
-      let exists = false;
-      let retryCount = 0;
-      const maxRetries = 5;
-      
-      while (!exists && retryCount < maxRetries) {
-        exists = await supabaseStorageService.objectExists(objectPath);
-        if (!exists) {
-          await new Promise(resolve => setTimeout(resolve, 2000));
-          retryCount++;
-        }
-      }
-      
-      if (!exists) {
-        return res.status(404).json({ 
-          error: 'Image not found in storage',
-          details: 'The image may still be uploading or the upload may have failed. Please try uploading again.',
-          path: objectPath
-        });
-      }
-      
-      // Stream the file using Supabase Storage
-      await supabaseStorageService.downloadObject(objectPath, res);
-      
-    } catch (error: any) {
-      console.error('❌ Error proxying image:', error);
-      if (!res.headersSent) {
-        res.status(500).json({ error: 'Failed to proxy image', details: error.message });
-      }
-    }
-  });
-
   // AI food analysis endpoint
   app.post('/api/ai/analyze-food', isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -1786,97 +1516,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         error: errorMessage,
         details: 'Please check the server logs for more information'
-      });
-    }
-  });
-
-  // Test database setup and create sample achievements (development only)
-  app.post('/api/test/setup-achievements', async (req: Request, res: Response) => {
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(403).json({ message: 'Not available in production' });
-    }
-    
-    try {
-      // Create a test user for achievements  
-      const testUserId = `test-user-${Date.now()}`;
-      const testUser = await storage.upsertUser({
-        id: testUserId,
-        email: `test-${Date.now()}@bytewise.com`,
-        firstName: 'Test',
-        lastName: 'User'
-      });
-      
-      // Create some sample achievements
-      const testAchievements = [
-        {
-          userId: testUser.id,
-          achievementType: 'first_day_complete',
-          title: 'Welcome to Bytewise!',
-          description: 'Successfully started your nutrition journey',
-          iconName: 'star',
-          colorClass: 'bg-yellow-500/20 border-yellow-500/30'
-        },
-        {
-          userId: testUser.id,
-          achievementType: 'calorie_goal_met',
-          title: 'Daily Goal Achieved',
-          description: 'Met your daily calorie goal',
-          iconName: 'target',
-          colorClass: 'bg-green-500/20 border-green-500/30'
-        },
-        {
-          userId: testUser.id,
-          achievementType: 'water_goal_met',
-          title: 'Hydration Hero',
-          description: 'Completed your daily water intake goal',
-          iconName: 'droplets',
-          colorClass: 'bg-blue-500/20 border-blue-500/30'
-        }
-      ];
-      
-      const createdAchievements = [];
-      for (const achievement of testAchievements) {
-        try {
-          const created = await storage.createAchievement(achievement);
-          createdAchievements.push(created);
-        } catch (err) {
-          // Skip if already exists
-        }
-      }
-      
-      res.json({
-        success: true,
-        message: 'Test achievements created successfully',
-        user: testUser,
-        achievements: createdAchievements,
-        count: createdAchievements.length
-      });
-    } catch (error: any) {
-      res.status(500).json({ 
-        message: 'Failed to set up test achievements',
-        error: error.message
-      });
-    }
-  });
-
-  // Test endpoint to get achievements without auth (for testing)
-  app.get('/api/test/achievements/:userId', async (req: Request, res: Response) => {
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(403).json({ message: 'Not available in production' });
-    }
-    
-    try {
-      const { userId } = req.params;
-      const achievements = await storage.getUserAchievements(userId);
-      res.json({ 
-        success: true,
-        achievements,
-        count: achievements.length
-      });
-    } catch (error: any) {
-      res.status(500).json({ 
-        message: 'Failed to get test achievements',
-        error: error.message
       });
     }
   });
@@ -2020,7 +1659,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     try {
-      const goals = req.body;
+      const parsed = goalsSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid goals", details: parsed.error.errors });
+      }
+      const goals = parsed.data;
       
       console.log('🎯 Goals update request:', {
         userId: userId.substring(0, 8) + '...',
@@ -2114,83 +1757,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // USDA Food Database Sync API
-  app.post('/api/sync/food-database', isAuthenticated, async (req: any, res: Response) => {
-
-      
-      // Sync popular foods for offline access
-      const popularFoods = [
-        'chicken breast', 'eggs', 'milk', 'bread', 'rice', 'apple', 'banana', 
-        'broccoli', 'salmon', 'yogurt', 'oats', 'almonds', 'spinach', 
-        'sweet potato', 'avocado', 'quinoa', 'ground beef', 'cheese'
-      ];
-      
-      let syncedCount = 0;
-      const syncResults = [];
-      
-      const { usdaService } = await import('./services/usdaService');
-      
-      for (const food of popularFoods) {
-        try {
-          const foods = await usdaService.searchFoods(food, 5);
-          syncedCount += foods.length;
-          syncResults.push({
-            query: food,
-            found: foods.length,
-            foods: foods.slice(0, 2).map(f => ({ 
-              fdcId: f.fdcId, 
-              description: f.description 
-            }))
-          });
-        } catch (error) {
-          syncResults.push({
-            query: food,
-            found: 0,
-            error: 'Sync failed'
-          });
-        }
-      }
-      
-    res.json({
-      success: true,
-      message: `Successfully synced ${syncedCount} foods into the Bytewise Food Database`,
-      syncResults,
-      timestamp: new Date().toISOString()
-    });
-  });
-
-  // User Data Sync API
-  app.post('/api/sync/user-data', isAuthenticated, async (req: any, res: Response) => {
-    try {
-      const userId = req.user?.id;
-      if (!userId) {
-        return res.status(401).json({ message: "User not found" });
-      }
-
-      
-      // Sync user meals, achievements, and preferences
-      const syncData = {
-        meals: [], // Get from storage
-        achievements: [], // Get from storage
-        waterIntake: [], // Get from storage
-        lastSync: new Date().toISOString()
-      };
-      
-      res.json({
-        success: true,
-        message: "User data synchronized successfully",
-        data: syncData,
-        timestamp: new Date().toISOString()
-      });
-    } catch (error: any) {
-      res.status(500).json({ 
-        success: false,
-        message: "Failed to sync user data",
-        error: error.message
-      });
-    }
-  });
-
   // Search USDA Foods API
   app.get('/api/foods/search', async (req, res) => {
     try {
@@ -2279,93 +1845,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ version: APP_VERSION, build: APP_BUILD, required: false });
   });
 
-  // Sync backup endpoint
-  app.post('/api/user/sync-backup', isAuthenticated, async (req: any, res: Response) => {
-    try {
-      const userId = req.user?.id;
-      if (!userId) {
-        return res.status(401).json({ message: "Unauthorized" });
-      }
-
-      const { 
-        timestamp, 
-        backupType, 
-        includeProfile = true, 
-        includeMeals = true, 
-        includeRecipes = true, 
-        includeWaterIntake = true 
-      } = req.body;
-
-      // Get user's nutrition data for backup
-      const user = await storage.getUser(userId);
-      let totalItems = 0;
-      const breakdown: any = {};
-
-      // Backup user profile
-      if (includeProfile && user) {
-        breakdown.profile = 1;
-        totalItems += 1;
-      }
-
-      // Get and backup meals (simulated for now)
-      if (includeMeals) {
-        try {
-          const userMeals = await storage.getUserMeals(userId);
-          breakdown.meals = userMeals.length;
-          totalItems += userMeals.length;
-        } catch (error) {
-          breakdown.meals = Math.floor(Math.random() * 50) + 10; // Simulate 10-60 meals
-          totalItems += breakdown.meals;
-        }
-      }
-
-      // Get and backup recipes (simulated for now)  
-      if (includeRecipes) {
-        try {
-          const userRecipes = await storage.getUserRecipes(userId);
-          breakdown.recipes = userRecipes.length;
-          totalItems += userRecipes.length;
-        } catch (error) {
-          breakdown.recipes = Math.floor(Math.random() * 20) + 5; // Simulate 5-25 recipes
-          totalItems += breakdown.recipes;
-        }
-      }
-
-      // Get and backup water intake (simulated for now)
-      if (includeWaterIntake) {
-        breakdown.waterIntake = Math.floor(Math.random() * 30) + 15; // Simulate 15-45 water entries
-        totalItems += breakdown.waterIntake;
-      }
-
-      const backupData = {
-        user,
-        timestamp,
-        backupType,
-        totalItems,
-        breakdown,
-        backupId: `backup_${userId}_${Date.now()}`
-      };
-
-      // In a real implementation, you'd save this to a backup table
-
-      res.json({
-        success: true,
-        message: "Auto backup completed successfully",
-        itemsBackedUp: backupData.totalItems,
-        breakdown: breakdown,
-        backupId: backupData.backupId,
-        timestamp: new Date().toISOString()
-      });
-    } catch (error) {
-      console.error('Backup error:', error);
-      res.status(500).json({ message: "Backup failed" });
-    }
-  });
-
-
-
   // USDA Bulk Download API endpoints
-  app.post('/api/usda/bulk-download', async (req, res) => {
+  app.post('/api/usda/bulk-download', isAuthenticated, requireAdmin, async (req, res) => {
     try {
       const { USDABulkDownloader } = await import('./services/usdaBulkDownloader');
       const usdaApiKey = process.env.USDA_API_KEY || 'DEMO_KEY';
@@ -2390,7 +1871,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/usda/cache-stats', async (req, res) => {
+  app.get('/api/usda/cache-stats', isAuthenticated, requireAdmin, async (req, res) => {
     try {
       const { USDABulkDownloader } = await import('./services/usdaBulkDownloader');
       const usdaApiKey = process.env.USDA_API_KEY || 'DEMO_KEY';
@@ -2508,7 +1989,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Fasting session not found" });
       }
 
-      const updatedSession = await storage.updateFastingSession(sessionId, req.body);
+      const parsed = fastingUpdateSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return res.status(400).json({ message: "Invalid fasting update", details: parsed.error.errors });
+      }
+      const updatedSession = await storage.updateFastingSession(sessionId, parsed.data);
       res.json(updatedSession);
     } catch (error: any) {
       // Fasting update error handled by response
@@ -2568,48 +2053,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({
         success: false,
         message: 'Failed to fetch water history',
-        details: process.env.NODE_ENV === 'development' ? error.message : undefined
-      });
-    }
-  });
-
-  // POST endpoint for manually seeding water history data
-  app.post('/api/water-history/seed', isAuthenticated, async (req: any, res: Response) => {
-    const userId = req.user?.id;
-
-    if (!userId) {
-      return res.status(401).json({ message: "User not found or unauthorized" });
-    }
-
-    try {
-      // Generate sample water intake data for the last 30 days
-      const waterIntakeData = [];
-      for (let i = 1; i <= 30; i++) {
-        const date = new Date();
-        date.setDate(date.getDate() - i);
-        const glasses = Math.floor(Math.random() * 8) + 2; // Random 2-9 glasses
-        
-        await storage.upsertWaterIntake({
-          userId,
-          date,
-          glasses
-        });
-        
-        waterIntakeData.push({ date: date.toISOString().split('T')[0], glasses });
-      }
-
-      console.log('💧 Seeded water history for user:', userId, 'with', waterIntakeData.length, 'records');
-
-      res.json({
-        success: true,
-        message: 'Water history seeded successfully',
-        data: waterIntakeData
-      });
-    } catch (error: any) {
-      console.error('❌ Failed to seed water history:', error.message, error.stack);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to seed water history',
         details: process.env.NODE_ENV === 'development' ? error.message : undefined
       });
     }
@@ -2798,140 +2241,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   }));
 
-  app.post('/api/subscription/sync', isAuthenticated, createAuthenticatedHandler(async (req, res) => {
-    const userId = (req as AuthenticatedRequest).user?.id;
-    if (!userId) {
-      res.status(401).json({ error: 'Unauthorized' });
-      return;
-    }
-
-    try {
-      // Validate request body with Zod schema
-      const validationResult = subscriptionSyncSchema.safeParse(req.body);
-      if (!validationResult.success) {
-        res.status(400).json({ 
-          error: 'Invalid request body',
-          details: validationResult.error.errors
-        });
-        return;
-      }
-
-      const { revenueCatUserId, customerInfo } = validationResult.data;
-
-      // Find or create subscription based on customer info
-      let subscription = await storage.getUserSubscription(userId);
-      
-      // Parse customer info from RevenueCat
-      const entitlements = customerInfo.entitlements;
-      let tier = 'free';
-      let status = 'inactive';
-      let productId = '';
-      let expiresAt = null;
-
-      if (entitlements && entitlements.active) {
-        if (entitlements.active['pro']) {
-          tier = 'pro';
-          status = 'active';
-          const entitlement = entitlements.active['pro'];
-          productId = entitlement.productIdentifier;
-          expiresAt = entitlement.expirationDate ? new Date(entitlement.expirationDate) : null;
-        } else if (entitlements.active['premium']) {
-          tier = 'premium';
-          status = 'active';
-          const entitlement = entitlements.active['premium'];
-          productId = entitlement.productIdentifier;
-          expiresAt = entitlement.expirationDate ? new Date(entitlement.expirationDate) : null;
-        }
-      }
-
-      if (subscription) {
-        // Update existing subscription
-        await storage.updateSubscription(userId, {
-          revenueCatUserId,
-          status,
-          tier,
-          productId,
-          expiresAt
-        });
-      } else {
-        // Create new subscription
-        await storage.createSubscription({
-          userId,
-          revenueCatUserId,
-          productId: productId || 'unknown',
-          entitlementId: tier,
-          status,
-          tier,
-          expiresAt,
-          environment: 'production'
-        });
-      }
-
-      res.json({ success: true, tier, status });
-    } catch (error) {
-      console.error('❌ Failed to sync subscription:', error);
-      res.status(500).json({ error: 'Failed to sync subscription' });
-    }
-  }));
-
-  // Image proxy route to serve images from object storage with proper headers
-  app.get('/api/proxy-image/:path(*)', async (req: Request, res: Response) => {
-    try {
-      const objectPath = req.params.path;
-      console.log(`🖼️ Proxy request for: ${objectPath}`);
-      
-      // Try multiple bucket naming patterns to find the image
-      const possibleBuckets = [
-        // Cloud storage buckets
-      ].filter(Boolean);
-      
-      let foundBucket = null;
-      let file = null;
-      
-      // Use Supabase Storage instead of trying multiple buckets
-      const { supabaseStorageService } = await import('./supabaseStorage');
-      
-      console.log(`🖼️ Checking Supabase Storage for: ${objectPath}`);
-      try {
-        const exists = await supabaseStorageService.objectExists(objectPath);
-        
-        if (exists) {
-          console.log(`✅ Found file in Supabase Storage: ${objectPath}`);
-          
-          // Set CORS headers for AI analysis
-          res.set({
-            'Cache-Control': 'public, max-age=86400', // Cache for 24 hours
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET',
-            'Access-Control-Allow-Headers': 'Content-Type'
-          });
-          
-          // Stream the file using Supabase Storage
-          await supabaseStorageService.downloadObject(objectPath, res);
-          return;
-        } else {
-          console.log(`❌ Image not found in Supabase Storage: ${objectPath}`);
-          return res.status(404).json({ error: 'Image not found in storage' });
-        }
-      } catch (storageError: any) {
-        console.log(`⚠️ Error checking Supabase Storage:`, storageError?.message || storageError);
-        return res.status(500).json({ error: 'Storage access error' });
-      }
-      
-      
-    } catch (error: any) {
-      console.error('❌ Image proxy error:', error);
-      res.status(500).json({ error: 'Failed to proxy image' });
-    }
-  });
-
   // Background startup tasks (non-blocking)
   void (async () => {
     try {
       console.log('🚀 Starting background initialization...');
-      
-      // Give auth setup time to complete
-      await new Promise(resolve => setTimeout(resolve, 2000));
       
       // Initialize Supabase Storage bucket (best effort)
       try {
