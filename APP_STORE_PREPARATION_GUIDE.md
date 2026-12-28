@@ -23,7 +23,7 @@
 ### 2. ✅ Categories & Ratings
 - **Primary Category**: Health & Fitness
 - **Secondary Category**: Food & Drink
-- **Age Rating**: 4+ (Food/nutrition apps are all-ages appropriate)
+- **Age Rating**: 18+ (the app is for adults only)
 
 ### 3. 📝 App Store Metadata (Ready for Optimization)
 

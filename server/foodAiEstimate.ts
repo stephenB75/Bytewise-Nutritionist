@@ -4,7 +4,7 @@ import { z } from 'zod';
 // Last resort for foods missing from the curated database, the fast food menus and USDA
 // (common for regional and home-style dishes). The calculator route needs no sign-in, so
 // calls are capped per device and overall to protect the Gemini quota.
-const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-flash-latest']
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest']
   .filter((m, i, all): m is string => !!m && all.indexOf(m) === i);
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 3000;

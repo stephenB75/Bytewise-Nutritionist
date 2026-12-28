@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { useSnack } from '@/app/snack';
+import { PrivacyPolicyLink } from '@/components/PrivacyPolicy';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
@@ -32,6 +33,7 @@ export function SignOnModule() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -96,7 +98,7 @@ export function SignOnModule() {
   };
 
   const action = { signin: 'Sign in', signup: 'Create account', reset: 'Email me a link', verify: 'Send it again' }[mode];
-  const ready = !!email.trim() && (mode === 'signin' ? !!password : mode === 'signup' ? passwordReady : true);
+  const ready = !!email.trim() && (mode === 'signin' ? !!password : mode === 'signup' ? passwordReady && adult : true);
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -147,6 +149,13 @@ export function SignOnModule() {
         </div>
       )}
 
+      {mode === 'signup' && (
+        <label className="flex min-h-[44px] items-center gap-3 text-[15px]">
+          <input type="checkbox" checked={adult} onChange={(event) => setAdult(event.target.checked)} className="h-5 w-5 shrink-0 accent-ink" data-testid="checkbox-adult" />
+          I'm 18 or older
+        </label>
+      )}
+
       {error && <p className="text-[15px] text-danger" role="alert" data-testid="auth-error">{error}</p>}
 
       <Button type="submit" disabled={busy || !ready} variant={mode === 'verify' ? 'outline' : 'default'}
@@ -165,10 +174,10 @@ export function SignOnModule() {
         {(mode === 'reset' || mode === 'verify') && <TextButton onClick={() => go('signin')} testId="link-back-to-signin">Back to sign in</TextButton>}
       </div>
 
-      <p className="border-t border-line pt-4 text-sm text-soft">
+      <div className="border-t border-line pt-4 text-sm text-soft">
         Friends only see what you choose to share. Food photos and AI questions are sent to Google's Gemini to be analyzed.
-        You can delete your account at any time in Profile.
-      </p>
+        You can delete your account at any time in Profile. <PrivacyPolicyLink />
+      </div>
     </form>
   );
 }

@@ -3,6 +3,7 @@ import { Download, Loader2 } from 'lucide-react';
 import { useMeals } from '@/app/data';
 import { useSnack } from '@/app/snack';
 import { Panel } from '@/app/ui';
+import { hasAiPermission, withdrawAiPermission } from '@/components/AiPermission';
 import { Button } from '@/components/ui/button';
 import { refreshAppData } from '@/lib/appRefresh';
 import { apiRequest } from '@/lib/queryClient';
@@ -18,6 +19,7 @@ export function YourDataSection() {
   const [exporting, setExporting] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [aiAllowed, setAiAllowed] = useState(hasAiPermission);
   const days = new Set(meals.map((meal: any) => String(meal.date).slice(0, 10))).size;
 
   const download = async () => {
@@ -61,6 +63,19 @@ export function YourDataSection() {
         <Button onClick={() => void download()} disabled={exporting} className="mt-4 h-12 w-full text-base font-semibold" data-testid="button-download-pdf">
           {exporting ? <Loader2 className="animate-spin" /> : <Download />} {exporting ? 'Making your report' : 'Download report'}
         </Button>
+      </Panel>
+      <Panel className="p-4">
+        <h2 className="font-display text-lg font-semibold">Google's AI</h2>
+        <p className="mt-1 text-[15px] text-soft" data-testid="text-ai-permission">
+          {aiAllowed
+            ? 'You allowed food photos and logged meals to be sent to Google Gemini when you use an AI feature.'
+            : "Your photos and logged meals aren't sent. You'll be asked if you use an AI feature."}
+        </p>
+        {aiAllowed && (
+          <Button variant="outline" className="mt-4 h-12 w-full text-base" onClick={() => { withdrawAiPermission(); setAiAllowed(false); }} data-testid="button-withdraw-ai">
+            Stop allowing this
+          </Button>
+        )}
       </Panel>
       <Panel className="p-4">
         <h2 className="font-display text-lg font-semibold">Start over</h2>

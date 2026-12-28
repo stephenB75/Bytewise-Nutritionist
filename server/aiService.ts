@@ -41,7 +41,7 @@ export interface FoodAnalysisResult {
 
 export type FallbackReason = 'quota' | 'access' | 'image' | 'unreadable';
 
-const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-2.5-flash', 'gemini-flash-latest']
+const GEMINI_MODELS = [process.env.GEMINI_MODEL, 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest']
   .filter((m, i, all): m is string => !!m && all.indexOf(m) === i);
 
 /**
