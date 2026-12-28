@@ -2,6 +2,7 @@ import { assessFoodQuality } from '@shared/foodQuality';
 
 /** FDA Daily Value for dietary fiber (2,000-calorie diet). */
 export const FIBER_DAILY_GOAL_G = 28;
+export const SUGAR_DAILY_LIMIT_G = 50;
 
 export type WatchId = 'processed-meat' | 'red-meat' | 'alcohol';
 

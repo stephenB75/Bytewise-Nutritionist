@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { AINutritionAnalyzer } from '@/components/AINutritionAnalyzer';
 import { FoodTypeTrendsCard } from '@/components/FoodTypeTrendsCard';
 import { JournalHealthSuggestions } from '@/components/JournalHealthSuggestions';
@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { sumMeals, type Goals } from '@/app/data';
 import { Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import { dayName, MealRow, shiftDate } from '@/screens/Today';
+import { WeekCard } from '@/screens/WeekCard';
 import type { LoggedMeal } from '@/lib/mealsApi';
 import { getLocalDateKey, getWeekDates, parseDateKey } from '@/utils/dateUtils';
 
@@ -28,12 +29,18 @@ type Props = {
 export function JournalScreen({ today, meals, goals, signedIn, onOpenDay, onEdit, onCreateAccount }: Props) {
   const [query, setQuery] = useState('');
   const [daysShown, setDaysShown] = useState(DAYS_AT_FIRST);
+  const [weeksBack, setWeeksBack] = useState(0);
   const byDay = useMemo(() => {
     const days = new Map<string, LoggedMeal[]>();
     for (const meal of meals) days.set(meal.date, [...(days.get(meal.date) ?? []), meal]);
     return Array.from(days).sort(([a], [b]) => b.localeCompare(a));
   }, [meals]);
   const recentMeals = useMemo(() => meals.filter((meal) => meal.date >= shiftDate(today, -31)), [meals, today]);
+  const week = getWeekDates(parseDateKey(shiftDate(today, -7 * weeksBack))).map((day) => getLocalDateKey(day));
+  const weekMeals = meals.filter((meal) => meal.date >= week[0] && meal.date <= week[6] && meal.date <= today);
+  const shortDate = (date: string) => parseDateKey(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const weekTitle = weeksBack === 0 ? 'This week' : weeksBack === 1 ? 'Last week' : `${shortDate(week[0])} to ${shortDate(week[6])}`;
+  const firstDay = byDay[byDay.length - 1]?.[0];
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const found = words.length
     ? byDay.flatMap(([, dayMeals]) => dayMeals)
@@ -48,7 +55,16 @@ export function JournalScreen({ today, meals, goals, signedIn, onOpenDay, onEdit
   return (
     <div data-page="journal">
       <ScreenHeader title="Journal">
-        <WeekBars today={today} byDay={byDay} goal={goals.calories} onOpenDay={onOpenDay} />
+        <WeekBars
+          title={weekTitle}
+          week={week}
+          today={today}
+          meals={weekMeals}
+          goal={goals.calories}
+          onOpenDay={onOpenDay}
+          onEarlier={firstDay && firstDay < week[0] ? () => setWeeksBack(weeksBack + 1) : undefined}
+          onLater={weeksBack > 0 ? () => setWeeksBack(weeksBack - 1) : undefined}
+        />
       </ScreenHeader>
       <ScreenBody>
         <div className="relative" data-testid="journal-search">
@@ -80,6 +96,9 @@ export function JournalScreen({ today, meals, goals, signedIn, onOpenDay, onEdit
           <>
             {byDay.length === 0 && (
               <p className="text-[15px] text-soft">Days you log will be listed here.</p>
+            )}
+            {byDay.length > 0 && (
+              <WeekCard title={weekTitle} meals={weekMeals} goals={goals} finished={weeksBack > 0} />
             )}
             {byDay.length > 0 && (
               <Panel>
@@ -127,22 +146,39 @@ export function JournalScreen({ today, meals, goals, signedIn, onOpenDay, onEdit
 
 /** Sunday to Saturday calories against the daily goal. Tap a day to open it. */
 function WeekBars({
-  today, byDay, goal, onOpenDay,
-}: { today: string; byDay: Array<[string, LoggedMeal[]]>; goal: number; onOpenDay: (date: string) => void }) {
-  const totals = new Map(byDay.map(([date, dayMeals]) => [date, sumMeals(dayMeals).calories]));
-  const week = getWeekDates(parseDateKey(today)).map((day) => getLocalDateKey(day));
-  const logged = week.filter((date) => totals.has(date) && date <= today);
-  const average = logged.length ? logged.reduce((sum, date) => sum + totals.get(date)!, 0) / logged.length : 0;
+  title, week, today, meals, goal, onOpenDay, onEarlier, onLater,
+}: {
+  title: string;
+  week: string[];
+  today: string;
+  meals: LoggedMeal[];
+  goal: number;
+  onOpenDay: (date: string) => void;
+  onEarlier?: () => void;
+  onLater?: () => void;
+}) {
+  const totals = new Map<string, number>();
+  for (const meal of meals) totals.set(meal.date, (totals.get(meal.date) ?? 0) + meal.calories);
+  const average = totals.size ? sumMeals(meals).calories / totals.size : 0;
   const top = Math.max(goal * 1.15, ...week.map((date) => totals.get(date) ?? 0));
 
   return (
     <div className="pt-2" data-testid="weekly-progress">
-      <p className="text-[15px]">
-        {logged.length
-          ? <><span className="font-display text-2xl font-bold">{whole(average)}</span> cal a day this week</>
-          : 'Nothing logged yet this week'}
-      </p>
-      <div className="relative mt-3 flex h-28 items-end gap-2">
+      <div className="flex items-center gap-1">
+        <p className="min-w-0 flex-1 text-[15px]">
+          <span className="block font-medium" data-testid="text-week">{title}</span>
+          {totals.size
+            ? <><span className="font-display text-2xl font-bold">{whole(average)}</span> cal per logged day</>
+            : 'Nothing logged'}
+        </p>
+        <button type="button" onClick={onEarlier} disabled={!onEarlier} aria-label="Earlier week" className="flex h-11 w-11 items-center justify-center disabled:opacity-25" data-testid="button-earlier-week">
+          <ChevronLeft className="h-6 w-6" />
+        </button>
+        <button type="button" onClick={onLater} disabled={!onLater} aria-label="Later week" className="flex h-11 w-11 items-center justify-center disabled:opacity-25" data-testid="button-later-week">
+          <ChevronRight className="h-6 w-6" />
+        </button>
+      </div>
+      <div className="relative mt-6 flex h-28 items-end gap-2">
         <div className="absolute inset-x-0 border-t border-dashed border-ink/60" style={{ bottom: `${(goal / top) * 100}%` }}>
           <span className="absolute -top-5 right-0 text-xs">Goal {whole(goal)}</span>
         </div>

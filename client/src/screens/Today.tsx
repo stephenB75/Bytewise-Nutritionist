@@ -7,6 +7,7 @@ import { useDay, type Goals, type RunningFast } from '@/app/data';
 import { FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import { SLOT_LABEL, SLOTS, slotOf, splitMealName, formatQuantity, type Slot } from '@/features/food/food';
 import type { LoggedMeal } from '@/lib/mealsApi';
+import { FIBER_DAILY_GOAL_G, SUGAR_DAILY_LIMIT_G } from '@/utils/foodWatch';
 import { getLocalDateKey, parseDateKey } from '@/utils/dateUtils';
 
 const whole = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -324,7 +325,8 @@ function FastRow({ fast, onOpen }: { fast: RunningFast | null; onOpen: () => voi
 }
 
 const DAILY_AMOUNTS = [
-  { key: 'fiber', label: 'Fiber', goal: 28, unit: 'g' },
+  { key: 'fiber', label: 'Fiber', goal: FIBER_DAILY_GOAL_G, unit: 'g' },
+  { key: 'sugar', label: 'Sugar', goal: SUGAR_DAILY_LIMIT_G, unit: 'g', limit: true },
   { key: 'vitaminC', label: 'Vitamin C', goal: 90, unit: 'mg' },
   { key: 'vitaminD', label: 'Vitamin D', goal: 20, unit: 'μg' },
   { key: 'vitaminB12', label: 'Vitamin B12', goal: 2.4, unit: 'μg' },
@@ -346,21 +348,21 @@ function Micronutrients({ totals }: { totals: ReturnType<typeof useDay>['totals'
         className="flex min-h-[60px] w-full items-center px-4 text-left"
         data-testid="button-micronutrients"
       >
-        <span className="font-display flex-1 pt-1 text-lg font-semibold">Vitamins, minerals and fiber</span>
+        <span className="font-display flex-1 pt-1 text-lg font-semibold">Fiber, sugar and vitamins</span>
         <ChevronDown className={`h-5 w-5 text-soft transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       {open && (
         <dl className="grid gap-x-8 gap-y-3 px-4 pb-4 sm:grid-cols-2">
-          {DAILY_AMOUNTS.map(({ key, label, goal, unit }) => (
+          {DAILY_AMOUNTS.map(({ key, label, goal, unit, ...rest }) => (
             <div key={key}>
               <div className="flex justify-between text-[15px]">
                 <dt>{label}</dt>
                 <dd className="tabular-nums text-soft">
-                  {Math.round(totals[key] * 10) / 10} of {goal} {unit}
+                  {Math.round(totals[key] * 10) / 10} of {goal} {unit}{'limit' in rest && ' limit'}
                 </dd>
               </div>
               <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-ink/10">
-                <div className="h-full rounded-full bg-good" style={{ width: `${Math.min(100, (totals[key] / goal) * 100)}%` }} />
+                <div className={`h-full rounded-full ${'limit' in rest ? (totals[key] > goal ? 'bg-danger' : 'bg-ink') : 'bg-good'}`} style={{ width: `${Math.min(100, (totals[key] / goal) * 100)}%` }} />
               </div>
             </div>
           ))}
