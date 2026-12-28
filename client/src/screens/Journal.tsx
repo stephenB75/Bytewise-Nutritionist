@@ -20,13 +20,14 @@ type Props = {
   today: string;
   meals: LoggedMeal[];
   goals: Goals;
+  waterGlasses: number;
   signedIn: boolean;
   onOpenDay: (date: string) => void;
   onEdit: (meal: LoggedMeal) => void;
   onCreateAccount: () => void;
 };
 
-export function JournalScreen({ today, meals, goals, signedIn, onOpenDay, onEdit, onCreateAccount }: Props) {
+export function JournalScreen({ today, meals, goals, waterGlasses, signedIn, onOpenDay, onEdit, onCreateAccount }: Props) {
   const [query, setQuery] = useState('');
   const [daysShown, setDaysShown] = useState(DAYS_AT_FIRST);
   const [weeksBack, setWeeksBack] = useState(0);
@@ -37,7 +38,11 @@ export function JournalScreen({ today, meals, goals, signedIn, onOpenDay, onEdit
   }, [meals]);
   const recentMeals = useMemo(() => meals.filter((meal) => meal.date >= shiftDate(today, -31)), [meals, today]);
   const week = getWeekDates(parseDateKey(shiftDate(today, -7 * weeksBack))).map((day) => getLocalDateKey(day));
-  const weekMeals = meals.filter((meal) => meal.date >= week[0] && meal.date <= week[6] && meal.date <= today);
+  const [weekStart, weekEnd] = [week[0], week[6]];
+  const weekMeals = useMemo(
+    () => meals.filter((meal) => meal.date >= weekStart && meal.date <= weekEnd && meal.date <= today),
+    [meals, weekStart, weekEnd, today],
+  );
   const shortDate = (date: string) => parseDateKey(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const weekTitle = weeksBack === 0 ? 'This week' : weeksBack === 1 ? 'Last week' : `${shortDate(week[0])} to ${shortDate(week[6])}`;
   const firstDay = byDay[byDay.length - 1]?.[0];
@@ -98,7 +103,10 @@ export function JournalScreen({ today, meals, goals, signedIn, onOpenDay, onEdit
               <p className="text-[15px] text-soft">Days you log will be listed here.</p>
             )}
             {byDay.length > 0 && (
-              <WeekCard title={weekTitle} meals={weekMeals} goals={goals} finished={weeksBack > 0} />
+              <>
+                <WeekCard title={weekTitle} meals={weekMeals} goals={goals} finished={weeksBack > 0} />
+                <FoodTypeTrendsCard meals={weekMeals} daysElapsed={week.filter((date) => date <= today).length} />
+              </>
             )}
             {byDay.length > 0 && (
               <Panel>
@@ -133,10 +141,9 @@ export function JournalScreen({ today, meals, goals, signedIn, onOpenDay, onEdit
                 )}
               </Panel>
             )}
-            <AINutritionAnalyzer isSignedIn={signedIn} onCreateAccount={onCreateAccount} />
-            <JournalHealthSuggestions meals={recentMeals} calorieGoal={goals.calories} proteinGoal={goals.protein} />
+            <JournalHealthSuggestions meals={recentMeals} waterGlasses={waterGlasses} calorieGoal={goals.calories} proteinGoal={goals.protein} />
             <NutritionTrendsCard meals={recentMeals} calorieGoal={goals.calories} />
-            <FoodTypeTrendsCard meals={recentMeals} />
+            <AINutritionAnalyzer isSignedIn={signedIn} onCreateAccount={onCreateAccount} />
           </>
         )}
       </ScreenBody>

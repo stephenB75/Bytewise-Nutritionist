@@ -2,13 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Bell, BookOpen, House, Plus, Timer, UserRound, X, type LucideIcon } from 'lucide-react';
 import { AppTour, startAppTour, TOUR_STORAGE_KEY } from '@/components/AppTour';
 import { ConfettiCelebration } from '@/components/ConfettiCelebration';
-import { FastingTracker } from '@/components/FastingTracker';
 import { ProfileCompletionModal } from '@/components/ProfileCompletionModal';
 import { SaveAccountPrompt } from '@/components/SaveAccountPrompt';
 import { Button } from '@/components/ui/button';
 import { useGoals, useMeals, useRunningFast, useToday, useWater } from '@/app/data';
 import { SnackProvider, useSnack } from '@/app/snack';
-import { FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
+import { FullSheet, Panel } from '@/app/ui';
 import { useNotifications, type AppNotification, type Notify } from '@/app/useNotifications';
 import type { Slot } from '@/features/food/food';
 import { useAuth } from '@/hooks/useAuth';
@@ -19,6 +18,7 @@ import { saveUserProfile, type LoggedMeal } from '@/lib/mealsApi';
 import { queryClient } from '@/lib/queryClient';
 import { AddFoodSheet } from '@/screens/AddFood';
 import { EditMealSheet } from '@/screens/EditMeal';
+import { FastingScreen } from '@/screens/Fasting';
 import { JournalScreen } from '@/screens/Journal';
 import { ProfileScreen, type ProfileSection } from '@/screens/Profile';
 import { TodayScreen } from '@/screens/Today';
@@ -171,6 +171,7 @@ function Shell() {
           today={today}
           meals={meals}
           goals={goals}
+          waterGlasses={water.glasses}
           signedIn={!!user}
           onEdit={setEditing}
           onOpenDay={(day) => {
@@ -180,14 +181,7 @@ function Shell() {
           onCreateAccount={() => openTab('profile')}
         />
       )}
-      {tab === 'fasting' && (
-        <div data-page="fasting">
-          <ScreenHeader title="Fasting" />
-          <ScreenBody>
-            <div data-testid="fasting-tracker"><FastingTracker /></div>
-          </ScreenBody>
-        </div>
-      )}
+      {tab === 'fasting' && <FastingScreen />}
       {tab === 'profile' && (
         <ProfileScreen
           section={section}

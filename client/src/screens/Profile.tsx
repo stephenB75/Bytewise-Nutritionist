@@ -1,6 +1,6 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
-  Bell, ChevronLeft, ChevronRight, Compass, Database, HeartPulse, Loader2, Trophy, UserRound, Users, Utensils, type LucideIcon,
+  Bell, ChevronLeft, ChevronRight, Compass, Database, HeartPulse, KeyRound, Loader2, Target, Trophy, UserRound, Users, Utensils, type LucideIcon,
 } from 'lucide-react';
 import { AppVersionInfo } from '@/components/AppVersionInfo';
 import { AppleHealthIntegration } from '@/components/AppleHealthIntegration';
@@ -11,25 +11,28 @@ import { ProfileIcon } from '@/components/ProfileIcon';
 import { SignOnModule } from '@/components/SignOnModule';
 import { startAppTour } from '@/components/AppTour';
 import { Panel, ScreenBody, ScreenHeader } from '@/app/ui';
+import { AccountSection } from '@/screens/profile/Account';
+import { AwardsSection, useAwardsSummary } from '@/screens/profile/Awards';
+import { DetailsSection } from '@/screens/profile/Details';
+import { GoalsSection } from '@/screens/profile/Goals';
+import { RecipesSection } from '@/screens/profile/Recipes';
+import { YourDataSection } from '@/screens/profile/YourData';
 import { useAuth } from '@/hooks/useAuth';
 import { useProfilePhoto } from '@/hooks/useProfilePhoto';
 
-const UserSettingsManager = lazy(() => import('@/components/UserSettingsManager').then((m) => ({ default: m.UserSettingsManager })));
-const AwardsAchievements = lazy(() => import('@/components/AwardsAchievements').then((m) => ({ default: m.AwardsAchievements })));
-const RecipeManager = lazy(() => import('@/components/RecipeManager').then((m) => ({ default: m.RecipeManager })));
-const DataManagementPanel = lazy(() => import('@/components/DataManagementPanel').then((m) => ({ default: m.DataManagementPanel })));
-
 export type ProfileSection =
-  | 'profile' | 'friends' | 'achievements' | 'recipes' | 'apple-health' | 'notifications' | 'data';
+  | 'profile' | 'goals' | 'account' | 'friends' | 'achievements' | 'recipes' | 'apple-health' | 'notifications' | 'data';
 
 const SECTIONS: Array<{ id: ProfileSection; title: string; icon: LucideIcon; content: () => ReactNode }> = [
-  { id: 'profile', title: 'Details and goals', icon: UserRound, content: () => <UserSettingsManager /> },
+  { id: 'profile', title: 'Your details', icon: UserRound, content: () => <DetailsSection /> },
+  { id: 'goals', title: 'Goals', icon: Target, content: () => <GoalsSection /> },
   { id: 'friends', title: 'Friends and family', icon: Users, content: () => <FriendsPanel /> },
-  { id: 'achievements', title: 'Awards', icon: Trophy, content: () => <AwardsAchievements /> },
-  { id: 'recipes', title: 'Recipes', icon: Utensils, content: () => <RecipeManager /> },
+  { id: 'achievements', title: 'Awards', icon: Trophy, content: () => <AwardsSection /> },
+  { id: 'recipes', title: 'Recipes', icon: Utensils, content: () => <RecipesSection /> },
   { id: 'apple-health', title: 'Apple Health', icon: HeartPulse, content: () => <AppleHealthIntegration /> },
   { id: 'notifications', title: 'Notifications', icon: Bell, content: () => <NotificationPreferences /> },
-  { id: 'data', title: 'Your data', icon: Database, content: () => <DataManagementPanel embedded /> },
+  { id: 'data', title: 'Your data', icon: Database, content: () => <YourDataSection /> },
+  { id: 'account', title: 'Account', icon: KeyRound, content: () => <AccountSection /> },
 ];
 
 const spinner = <Loader2 className="mx-auto my-10 h-6 w-6 animate-spin text-soft" aria-label="Loading" />;
@@ -39,6 +42,7 @@ export function ProfileScreen({
 }: { section: ProfileSection | null; onSection: (section: ProfileSection | null) => void; friendsStatus?: string }) {
   const { user, isLoading } = useAuth();
   const { photoUrl } = useProfilePhoto();
+  const awards = useAwardsSummary();
   const open = user ? SECTIONS.find(({ id }) => id === section) : undefined;
 
   if (open) {
@@ -56,7 +60,7 @@ export function ProfileScreen({
         />
         <ScreenBody>
           <div data-testid={`profile-section-${open.id}`}>
-            <Suspense fallback={spinner}>{open.content()}</Suspense>
+            {open.content()}
           </div>
         </ScreenBody>
       </div>
@@ -87,7 +91,7 @@ export function ProfileScreen({
               <ul className="divide-y divide-line">
                 {SECTIONS.map(({ id, title, icon }) => (
                   <li key={id}>
-                    <Row icon={icon} title={title} detail={id === 'friends' ? friendsStatus : undefined} onClick={() => onSection(id)} testId={`profile-row-${id}`} />
+                    <Row icon={icon} title={title} detail={id === 'friends' ? friendsStatus : id === 'achievements' ? awards : undefined} onClick={() => onSection(id)} testId={`profile-row-${id}`} />
                   </li>
                 ))}
                 <li>

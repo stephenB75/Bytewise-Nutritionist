@@ -17,6 +17,7 @@ import { perClientLimit, registerPackagedFoodRoutes } from "./packagedFoodRoutes
 import { registerNutritionInsightsRoutes } from "./nutritionInsights";
 import { registerPushRoutes } from "./pushNotifications";
 import { registerPlaceSuggestionRoutes, requireAdmin } from "./placeSuggestionRoutes";
+import { registerAccountRoutes } from "./accountRoutes";
 import { registerProfilePhotoRoutes } from "./profilePhotoRoutes";
 import { MAX_WATER_GLASSES, sanitizeWaterContainers } from "./supabaseData";
 import { readFileSync } from "fs";
@@ -1342,16 +1343,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mealDate = new Date(`${req.body.date}T12:00:00.000Z`);
       }
 
+      // Recipe totals cover every serving. App versions that don't send `servings` log the whole recipe.
+      const eaten = Number(req.body.servings);
+      const share = eaten > 0 ? eaten / Math.max(1, recipe.servings || 1) : 1;
+      const portion = (total: string | null) => (Number(total || 0) * share).toFixed(2);
+
       const meal = await storage.createMeal({
         userId,
         date: mealDate,
         mealType: req.body.mealType || 'meal',
         name: recipe.name,
-        totalCalories: recipe.totalCalories || '0',
-        totalProtein: recipe.totalProtein || '0',
-        totalCarbs: recipe.totalCarbs || '0',
-        totalFat: recipe.totalFat || '0',
-        totalSugar: recipe.totalSugar || '0',
+        totalCalories: portion(recipe.totalCalories),
+        totalProtein: portion(recipe.totalProtein),
+        totalCarbs: portion(recipe.totalCarbs),
+        totalFat: portion(recipe.totalFat),
+        totalSugar: portion(recipe.totalSugar),
       });
 
       res.json({ success: true, meal });
@@ -1796,6 +1802,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   registerProfilePhotoRoutes(app);
+  registerAccountRoutes(app);
 
   // User data deletion endpoint
   app.delete('/api/user/delete-data', isAuthenticated, async (req: any, res: Response) => {

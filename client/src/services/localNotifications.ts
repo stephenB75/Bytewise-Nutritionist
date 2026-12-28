@@ -28,17 +28,6 @@ export const APP_ALERT_EVENT = 'bytewise-app-alert';
 const NOTIFICATION_SOUND = 'notification.wav';
 
 const SIGNIFICANT_FASTING_HOURS = [12, 16, 18, 20, 24, 36, 48, 72];
-const FASTING_MILESTONE_COPY: Record<number, { title: string; body: string }> = {
-  12: { title: 'Half-Day Champion! 🌟', body: '12 hours down. Your body is in fat-burning mode.' },
-  16: { title: '16-Hour Hero! 🏆', body: 'Classic 16:8 complete. Time to break your fast if this was your plan.' },
-  18: { title: '18-Hour Warrior! ⚔️', body: '18 hours in. Mental clarity should be at its peak.' },
-  20: { title: '20-Hour Legend! 👑', body: 'Warrior level reached. Deep ketosis is underway.' },
-  24: { title: '24-Hour Master! 🌟', body: 'A full day of fasting. Peak autophagy unlocked.' },
-  36: { title: '36-Hour Champion! 💎', body: 'Extended fast in progress. Cellular renewal is in full swing.' },
-  48: { title: '48-Hour Legend! 🦅', body: 'Two full days. Extraordinary discipline.' },
-  72: { title: '72-Hour Master! 🏔️', body: 'Three days complete. Maximum fasting benefits unlocked.' },
-};
-
 type TabId = 'home' | 'nutrition' | 'fasting' | 'daily' | 'profile';
 
 type TapHandler = (tab?: TabId) => void;
@@ -256,11 +245,11 @@ export async function scheduleFastingMilestoneNotifications(startAt: Date, targe
 
     await plugin.schedule({
       notifications: upcoming.map(({ hours, at }) => {
-        const copy = FASTING_MILESTONE_COPY[hours] || {
-          title: `${hours}-Hour Milestone!`,
-          body: `You've completed ${hours} hours of fasting.`,
-        };
-        return buildNotification(fastingMilestoneId(hours), copy.title, copy.body, at, 'fasting');
+        const title = `${hours} hours fasted`;
+        const body = startAt.getTime() + hours * 3_600_000 >= endAt - 1_000
+          ? 'You reached your goal.'
+          : 'Keep drinking water, and stop if you feel unwell.';
+        return buildNotification(fastingMilestoneId(hours), title, body, at, 'fasting');
       }),
     });
   } catch (error) {

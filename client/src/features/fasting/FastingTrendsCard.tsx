@@ -271,13 +271,13 @@ function streakDays(days: DayPoint[]): number {
 
 function TrendArrow({ change }: { change: number | null }) {
   if (change === null) return <span className="w-4" />;
-  if (change > 10) return <ArrowUp className="h-4 w-4 text-green-700" aria-label="Trending up" />;
-  if (change < -10) return <ArrowDown className="h-4 w-4 text-red-700" aria-label="Trending down" />;
-  return <ArrowRight className="h-4 w-4 text-gray-600" aria-label="Steady" />;
+  if (change > 10) return <ArrowUp className="h-4 w-4 text-good" aria-label="Trending up" />;
+  if (change < -10) return <ArrowDown className="h-4 w-4 text-danger" aria-label="Trending down" />;
+  return <ArrowRight className="h-4 w-4 text-soft" aria-label="Steady" />;
 }
 
-const COMPLETED_COLOR = '#16a34a';
-const EARLY_COLOR = '#f97316';
+const COMPLETED_COLOR = '#16794a';
+const EARLY_COLOR = '#ffc81e';
 function formatHours(hours: number): string {
   if (hours <= 0) return '0h';
   const h = Math.floor(hours);
@@ -381,9 +381,9 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
       }
 
       if (completionRate >= 70) {
-        observations.push(`You finished ${completionRate}% of your goals — strong follow-through.`);
+        observations.push(`You finished ${completionRate}% of your goals.`);
       } else if (outcomeCounts.endedEarly > outcomeCounts.completed) {
-        observations.push('Most fasts ended before the goal — a shorter plan may fit your rhythm better.');
+        observations.push('Most fasts ended before the goal. A shorter plan may suit you better.');
       }
 
       if (outcomeCounts.notEnded > 0) {
@@ -393,13 +393,13 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
       }
 
       if (streak >= 3) {
-        observations.push(`${streak}-day streak of logging a fast — consistency is building.`);
+        observations.push(`${streak}-day streak of fasting.`);
       }
 
       if (longestFast >= 16) {
         observations.push(`Longest fast in this window: ${formatHours(longestFast)}.`);
       } else if (longestFast > 0 && longestFast < 12) {
-        observations.push('Most fasts stayed under 12 hours — try stretching one window when you feel ready.');
+        observations.push('Your fasts so far stayed under 12 hours.');
       }
     }
 
@@ -422,11 +422,11 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
   }, [sessions, range]);
 
   return (
-    <Card className="bg-card border-line p-4 shadow-none" data-testid="fasting-trends-card">
+    <Card className="rounded-2xl border-line bg-surface p-4 shadow-none" data-testid="fasting-trends-card">
       <div className="flex items-center justify-between gap-2 mb-3">
-        <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+        <h3 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
           <TrendingUp className="h-5 w-5 text-ink" />
-          Fasting Trends Observed
+          Trends
         </h3>
         <div className="flex shrink-0 rounded-md bg-secondary p-0.5" role="group" aria-label="Trend range">
           {([7, 30] as const).map(option => (
@@ -434,7 +434,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
               key={option}
               type="button"
               onClick={() => setRange(option)}
-              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-ink on-color' : 'bg-secondary text-gray-800'}`}
+              className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-ink on-color' : 'bg-secondary text-soft'}`}
               aria-pressed={range === option}
               data-testid={`button-fasting-trends-${option}d`}
             >
@@ -445,14 +445,14 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
       </div>
 
       {activeDays.length === 0 ? (
-        <p className="text-sm text-gray-700 bg-white/60 rounded-lg p-3" data-testid="text-fasting-trends-empty">
-          Complete a few fasting sessions to see duration trends and patterns here.
+        <p className="text-sm text-soft bg-page rounded-lg p-3" data-testid="text-fasting-trends-empty">
+          Finish a few fasts to see your patterns here.
         </p>
       ) : (
         <>
           <div className="flex items-center justify-between gap-2 mb-1">
-            <p className="text-sm font-semibold text-gray-900">Hours fasted per day</p>
-            <div className="flex items-center gap-3 text-[11px] text-gray-700" aria-hidden>
+            <p className="text-sm font-semibold text-ink">Hours fasted per day</p>
+            <div className="flex items-center gap-3 text-xs text-soft" aria-hidden>
               <span className="inline-flex items-center gap-1">
                 <span className="h-2.5 w-2.5 rounded-sm" style={{ background: COMPLETED_COLOR }} />
                 Completed
@@ -466,10 +466,10 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
           <div className="h-40 -ml-2" data-testid="chart-fasting-trend">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={days} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-                <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#374151' }} tickLine={false} axisLine={false} interval={range === 7 ? 0 : 4} />
-                <YAxis tick={{ fontSize: 10, fill: '#374151' }} tickLine={false} axisLine={false} width={32} />
+                <XAxis dataKey="label" tick={{ fontSize: 12, fill: 'rgb(91 97 105)' }} tickLine={false} axisLine={false} interval={range === 7 ? 0 : 4} />
+                <YAxis tick={{ fontSize: 12, fill: 'rgb(91 97 105)' }} tickLine={false} axisLine={false} width={32} />
                 <Tooltip
-                  cursor={{ fill: 'rgba(251, 191, 36, 0.2)' }}
+                  cursor={{ fill: 'rgb(24 26 29 / 0.06)' }}
                   formatter={(value: number, name: string) => [`${value}h`, name]}
                   labelFormatter={(label: string) => label}
                 />
@@ -481,21 +481,21 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
 
           <div className="grid grid-cols-3 gap-2 mt-3" data-testid="fasting-outcome-counts">
             {[
-              { label: 'Completed', hint: 'Reached the goal', value: outcomeCounts.completed, className: 'bg-green-100 text-green-900' },
+              { label: 'Completed', hint: 'Reached the goal', value: outcomeCounts.completed, className: 'bg-good/10 text-ink' },
               { label: 'Ended early', hint: 'Stopped before goal', value: outcomeCounts.endedEarly, className: 'bg-secondary text-ink' },
-              { label: 'Not ended', hint: 'No end recorded', value: outcomeCounts.notEnded, className: 'bg-gray-100 text-gray-800' },
+              { label: 'Not ended', hint: 'No end recorded', value: outcomeCounts.notEnded, className: 'bg-gray-100 text-soft' },
             ].map(item => (
               <div key={item.label} className={`rounded-lg p-2 text-center ${item.className}`}>
                 <div className="text-base font-bold tabular-nums">{item.value}</div>
-                <div className="text-[11px] font-semibold leading-tight">{item.label}</div>
-                <div className="text-[10px] leading-tight opacity-80">{item.hint}</div>
+                <div className="text-xs font-semibold leading-tight">{item.label}</div>
+                <div className="text-xs leading-tight opacity-80">{item.hint}</div>
               </div>
             ))}
           </div>
 
           <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <p className="text-sm font-semibold text-gray-900">When you fasted</p>
-            <div className="flex items-center gap-3 text-[11px] text-gray-700" aria-hidden>
+            <p className="text-sm font-semibold text-ink">When you fasted</p>
+            <div className="flex items-center gap-3 text-xs text-soft" aria-hidden>
               <span className="inline-flex items-center gap-1">
                 <span className="h-2.5 w-4 rounded-full" style={{ background: COMPLETED_COLOR }} />
                 Completed
@@ -510,7 +510,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
               </span>
             </div>
           </div>
-          <div className="rounded-lg bg-white/70 p-2" data-testid="chart-fasting-times">
+          <div className="rounded-lg bg-page p-2" data-testid="chart-fasting-times">
             {(() => {
               const [lo, hi] = timeAxis.domain;
               const pct = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
@@ -524,20 +524,20 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
                     {timeAxis.labels.map((t) => (
                       <span
                         key={t}
-                        className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-[10px] font-medium text-gray-700"
+                        className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-medium text-soft"
                         style={{ left: pct(t) }}
                       >
                         {formatHourTick(t)}
                       </span>
                     ))}
                   </div>
-                  <div className={`${TIME_COLUMNS} text-right text-[11px] font-semibold text-gray-800`}>
+                  <div className={`${TIME_COLUMNS} text-right text-xs font-semibold text-soft`}>
                     <span>Start</span>
                     <span>End</span>
                   </div>
                   {rows.map((p) => (
                     <div key={p.key} className="contents" data-testid="fasting-time-row">
-                      <span className="text-[11px] font-semibold text-gray-800">{p.label}</span>
+                      <span className="text-xs font-semibold text-soft">{p.label}</span>
                       <div className="relative h-6">
                         {timeAxis.grid.map((t) => (
                           <span
@@ -560,7 +560,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
                       </div>
                       {p.from != null ? (
                         <div className="leading-snug">
-                          <div className={`${TIME_COLUMNS} text-right text-xs font-semibold tabular-nums text-gray-900 whitespace-nowrap`}>
+                          <div className={`${TIME_COLUMNS} text-right text-xs font-semibold tabular-nums text-ink whitespace-nowrap`}>
                             <ClockTime hours={p.startClock} />
                             {p.outcome === 'not-ended' ? (
                               <span className="text-ink">No end</span>
@@ -569,11 +569,11 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
                             )}
                           </div>
                           {p.outcome !== 'not-ended' && (
-                            <div className="text-right text-[11px] font-medium text-gray-700">{formatHours(p.hours)} fast</div>
+                            <div className="text-right text-xs font-medium text-soft">{formatHours(p.hours)} fast</div>
                           )}
                         </div>
                       ) : (
-                        <span className="text-right text-xs text-gray-700">No fast</span>
+                        <span className="text-right text-xs text-soft">No fast</span>
                       )}
                     </div>
                   ))}
@@ -582,13 +582,13 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
             })()}
           </div>
           <div className="grid grid-cols-2 gap-2 mt-2" data-testid="fasting-average-times">
-            <div className="rounded-lg bg-violet-100 p-2 text-center text-violet-900">
+            <div className="rounded-lg bg-page p-2 text-center text-ink">
               <div className="text-base font-bold tabular-nums">{formatClock(avgStart)}</div>
-              <div className="text-[11px] font-semibold leading-tight">Usual start</div>
+              <div className="text-xs font-semibold leading-tight">Usual start</div>
             </div>
-            <div className="rounded-lg bg-teal-100 p-2 text-center text-teal-900">
+            <div className="rounded-lg bg-page p-2 text-center text-ink">
               <div className="text-base font-bold tabular-nums">{formatClock(avgEnd)}</div>
-              <div className="text-[11px] font-semibold leading-tight">Usual end</div>
+              <div className="text-xs font-semibold leading-tight">Usual end</div>
             </div>
           </div>
 
@@ -600,13 +600,13 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
               { label: 'Current streak', value: streak ? `${streak}d` : '—' },
             ].map(stat => (
               <div key={stat.label} className="text-center p-2 bg-secondary rounded-lg">
-                <div className="text-sm font-bold text-gray-900">{stat.value}</div>
-                <div className="text-[11px] leading-tight text-gray-800">{stat.label}</div>
+                <div className="text-sm font-bold text-ink">{stat.value}</div>
+                <div className="text-xs leading-tight text-soft">{stat.label}</div>
               </div>
             ))}
           </div>
 
-          <div className="flex items-center gap-4 mb-3 text-sm text-gray-800">
+          <div className="flex items-center gap-4 mb-3 text-sm text-soft">
             <span className="inline-flex items-center gap-1">
               Hours trend <TrendArrow change={hoursChange} />
             </span>
@@ -614,20 +614,20 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
               Completion <TrendArrow change={completionChange} />
             </span>
             {longestFast > 0 && (
-              <span className="text-xs text-gray-700">Longest: {formatHours(longestFast)}</span>
+              <span className="text-xs text-soft">Longest: {formatHours(longestFast)}</span>
             )}
           </div>
 
           {observations.length > 0 && (
             <ul className="space-y-2" data-testid="list-fasting-observations">
               {observations.map((note, index) => (
-                <li key={index} className="text-sm text-gray-800 bg-white/60 rounded-lg px-3 py-2">
+                <li key={index} className="text-sm text-soft bg-page rounded-lg px-3 py-2">
                   {note}
                 </li>
               ))}
             </ul>
           )}
-          <p className="text-xs text-gray-600 mt-2">
+          <p className="text-xs text-soft mt-2">
             Bars show hours fasted on the day each fast started; the time lines show that day’s longest fast. A fast is completed when it reaches the plan’s goal. Arrows compare the second half of the period with the first.
           </p>
         </>

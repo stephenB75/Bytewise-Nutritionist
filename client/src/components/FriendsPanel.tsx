@@ -3,7 +3,8 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { apiRequest, queryClient } from '@/lib/queryClient';
-import { toast } from '@/hooks/use-toast';
+import { useSnack } from '@/app/snack';
+import { errorText } from '@/screens/profile/fields';
 import { Check, CheckCircle2, ChevronDown, Clock, Droplets, HeartPulse, Loader2, Share2, Timer, Trash2, UserPlus, Users, Utensils, X, BarChart3 } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -12,9 +13,9 @@ import { healthKitService, type AppleFitnessSummary } from '@/services/healthKit
 
 const FEED_LIMIT = 4;
 const SHARE_LIMIT_HINT =
-  `Activity share keeps your ${FEED_LIMIT} most recent posts. For more detail, go to Data and export a PDF report.`;
+  `Activity share keeps your ${FEED_LIMIT} most recent posts. For more detail, go to Your data and download a report.`;
 const PDF_DATA_HINT =
-  'For any additional activity info, go to Data and export a PDF report.';
+  'For any additional activity info, go to Your data and download a report.';
 type Activity = {
   id: number;
   type: 'summary' | 'meal' | 'fast' | 'water';
@@ -32,17 +33,6 @@ const FRIENDS_KEY = FRIENDS_QUERY_KEY;
 const FEED_KEY = ['/api/activity-feed'];
 
 const TYPE_ICONS = { summary: BarChart3, meal: Utensils, fast: Timer, water: Droplets } as const;
-
-// apiRequest throws "404: {json}"; show the server's message rather than the raw text.
-function errorText(error: unknown): string {
-  const raw = error instanceof Error ? error.message : String(error);
-  const json = raw.slice(raw.indexOf('{'));
-  try {
-    return JSON.parse(json).message || raw;
-  } catch {
-    return raw;
-  }
-}
 
 function localDateKey(date = new Date()): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -106,6 +96,7 @@ function refreshAll() {
 }
 
 export function FriendsPanel() {
+  const snack = useSnack();
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
   const [inviteResult, setInviteResult] = useState<{ status: 'pending' | 'accepted'; message: string } | null>(null);
@@ -153,17 +144,16 @@ export function FriendsPanel() {
         ? data.message
         : `Request sent to ${sentTo}. It shows below as "Waiting" until they accept.`;
       setInviteResult({ status: data.status, message });
-      toast({ title: data.status === 'accepted' ? 'Connected' : 'Request sent', description: message });
       refreshAll();
     },
-    onError: (error) => toast({ title: 'Request not sent', description: errorText(error), variant: 'destructive' }),
+    onError: (error) => snack(errorText(error, "The invite couldn't be sent. Try again."), { tone: 'error' }),
   });
 
   const respond = useMutation({
     mutationFn: async ({ id, accept }: { id: number; accept: boolean }) =>
       apiRequest(accept ? 'POST' : 'DELETE', accept ? `/api/friends/${id}/accept` : `/api/friends/${id}`),
     onSuccess: refreshAll,
-    onError: (error) => toast({ title: 'Something went wrong', description: errorText(error), variant: 'destructive' }),
+    onError: (error) => snack(errorText(error, "That didn't work. Try again."), { tone: 'error' }),
   });
 
   const myShareCount = feedQuery.data?.myShareCount
@@ -198,10 +188,10 @@ export function FriendsPanel() {
     },
     onSuccess: () => {
       setNote('');
-      toast({ title: 'Shared', description: friends.length ? 'Your friends and family can see it now.' : 'Posted. Invite someone so they can see it.' });
+      snack(friends.length ? 'Shared with your friends and family.' : 'Posted. Invite someone so they can see it.');
       queryClient.invalidateQueries({ queryKey: FEED_KEY });
     },
-    onError: (error) => toast({ title: 'Not shared', description: errorText(error), variant: 'destructive' }),
+    onError: (error) => snack(errorText(error, "That couldn't be shared. Try again."), { tone: 'error' }),
   });
 
   const removeActivity = useMutation({
@@ -216,10 +206,10 @@ export function FriendsPanel() {
   const shareDisabled = share.isPending || atShareLimit;
 
   return (
-    <div className="space-y-6" data-testid="friends-panel" style={{ fontFamily: "'Work Sans', sans-serif" }}>
+    <div className="space-y-6" data-testid="friends-panel">
       {/* Invite */}
       <section className="space-y-2">
-        <p className="text-sm font-medium text-gray-900">Invite a friend or family member</p>
+        <p className="font-display text-lg font-semibold">Invite a friend or family member</p>
         <form
           className="flex gap-2"
           onSubmit={(event) => {
@@ -234,42 +224,42 @@ export function FriendsPanel() {
             placeholder="Their Bytewise account email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            className="bg-white border-line text-gray-900"
+            className="bg-surface border-line text-ink"
             data-testid="input-friend-email"
           />
-          <Button type="submit" disabled={!email.trim() || invite.isPending} className="on-color shrink-0 bg-ink hover:bg-ink/90 disabled:opacity-75">
+          <Button type="submit" disabled={!email.trim() || invite.isPending} className="shrink-0 bg-ink hover:bg-ink/90 disabled:opacity-75">
             {invite.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
             <span className="ml-1.5">Invite</span>
           </Button>
         </form>
         {inviteResult && (
           <p
-            className="flex items-start gap-2 rounded-lg border border-green-300 bg-green-50 p-2.5 text-sm text-green-900"
+            className="flex items-start gap-2 rounded-xl border border-line bg-surface p-2.5 text-sm text-good"
             role="status"
             data-testid="text-invite-result"
           >
-            <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-green-700" />
+            <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-good" />
             {inviteResult.message}
           </p>
         )}
-        <p className="text-xs text-gray-600">They need a Bytewise account. You only see what each other chooses to share.</p>
+        <p className="text-sm text-soft">They need a Bytewise account. You only see what each other chooses to share.</p>
       </section>
 
       {incoming.length > 0 && (
         <section className="space-y-2">
-          <p className="text-sm font-medium text-gray-900">Invites for you</p>
+          <p className="font-display text-lg font-semibold">Invites for you</p>
           {incoming.map(person => (
-            <div key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/80 border border-line p-3">
+            <div key={person.connectionId} className="flex items-center justify-between gap-2 rounded-xl bg-surface border border-line p-3">
               <div className="min-w-0">
-                <p className="font-medium text-gray-950 truncate">{person.name}</p>
-                <p className="text-xs text-gray-600 truncate">{person.email}</p>
-                <p className="text-xs text-ink mt-0.5">Wants to connect · {shortDate(person.since)}</p>
+                <p className="font-medium text-ink truncate">{person.name}</p>
+                <p className="text-sm text-soft truncate">{person.email}</p>
+                <p className="text-sm text-ink mt-0.5">Wants to connect · {shortDate(person.since)}</p>
               </div>
               <div className="flex gap-2 shrink-0">
-                <Button size="sm" className="on-color bg-green-700 hover:bg-green-800" onClick={() => respond.mutate({ id: person.connectionId, accept: true })}>
+                <Button  onClick={() => respond.mutate({ id: person.connectionId, accept: true })}>
                   <Check className="h-4 w-4 mr-1" /> Accept
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => respond.mutate({ id: person.connectionId, accept: false })} aria-label={`Decline ${person.name}`}>
+                <Button variant="outline" onClick={() => respond.mutate({ id: person.connectionId, accept: false })} aria-label={`Decline ${person.name}`}>
                   <X className="h-4 w-4" />
                 </Button>
               </div>
@@ -281,30 +271,30 @@ export function FriendsPanel() {
       {/* Connections */}
       <section className="space-y-3">
         {friendsQuery.isLoading ? (
-          <p className="text-sm text-gray-600">Loading…</p>
+          <p className="text-sm text-soft">Loading…</p>
         ) : friendsQuery.isError && !friendsQuery.data ? (
-          <p className="text-sm text-red-700">Couldn't load your connections. {errorText(friendsQuery.error)}</p>
+          <p className="text-sm text-danger">Couldn't load your connections. {errorText(friendsQuery.error, 'Pull down to try again.')}</p>
         ) : friends.length === 0 && outgoing.length === 0 ? (
-          <p className="text-sm text-gray-700 bg-white/60 rounded-lg p-3">No one yet. Invite someone above to start sharing.</p>
+          <p className="text-sm text-soft bg-surface rounded-xl p-3">No one yet. Invite someone above to start sharing.</p>
         ) : (
           <>
             {outgoing.length > 0 && (
               <div className="space-y-2">
-                <p className="flex items-center gap-2 text-sm font-medium text-gray-900">
+                <p className="flex items-center gap-2 text-sm font-medium text-ink">
                   <Clock className="h-4 w-4 text-ink" /> Pending invites ({outgoing.length})
                 </p>
                 <ul className="space-y-2">
                   {outgoing.map(person => (
-                    <li key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/60 border border-dashed border-line p-3" data-testid={`friend-pending-${person.connectionId}`}>
+                    <li key={person.connectionId} className="flex items-center justify-between gap-2 rounded-xl bg-surface border border-dashed border-line p-3" data-testid={`friend-pending-${person.connectionId}`}>
                       <div className="min-w-0">
-                        <p className="font-medium text-gray-900 truncate">{person.name}</p>
-                        <p className="text-xs text-gray-600 truncate">{person.email}</p>
-                        <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-ink">
+                        <p className="font-medium text-ink truncate">{person.name}</p>
+                        <p className="text-sm text-soft truncate">{person.email}</p>
+                        <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-secondary px-2 py-0.5 text-sm font-medium text-ink">
                           <Clock className="h-3 w-3" />
                           Request sent {shortDate(person.since)} · Waiting for them to accept
                         </p>
                       </div>
-                      <Button size="sm" variant="ghost" className="text-gray-700 shrink-0" onClick={() => respond.mutate({ id: person.connectionId, accept: false })}>
+                      <Button variant="ghost" className="text-soft shrink-0" onClick={() => respond.mutate({ id: person.connectionId, accept: false })}>
                         Cancel
                       </Button>
                     </li>
@@ -316,32 +306,31 @@ export function FriendsPanel() {
             {friends.length > 0 && (
               <Collapsible open={friendsOpen} onOpenChange={setFriendsOpen} className="space-y-2">
                 <CollapsibleTrigger
-                  className="flex w-full items-center justify-between gap-2 rounded-lg bg-white/80 border border-line px-3 py-2.5 text-left"
+                  className="flex w-full items-center justify-between gap-2 rounded-xl bg-surface border border-line px-3 py-2.5 text-left"
                   data-testid="button-toggle-friends-list"
                 >
-                  <span className="flex items-center gap-2 text-sm font-medium text-gray-900">
+                  <span className="flex items-center gap-2 text-sm font-medium text-ink">
                     <Users className="h-4 w-4 text-ink" />
                     Your circle ({friends.length})
                   </span>
-                  <ChevronDown className={`h-4 w-4 shrink-0 text-gray-700 transition-transform ${friendsOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-soft transition-transform ${friendsOpen ? 'rotate-180' : ''}`} />
                 </CollapsibleTrigger>
                 <CollapsibleContent>
                   <ul className="space-y-2 pt-1">
                     {friends.map(person => (
-                      <li key={person.connectionId} className="flex items-center justify-between gap-2 rounded-lg bg-white/80 border border-line p-3" data-testid={`friend-accepted-${person.connectionId}`}>
+                      <li key={person.connectionId} className="flex items-center justify-between gap-2 rounded-xl bg-surface border border-line p-3" data-testid={`friend-accepted-${person.connectionId}`}>
                         <div className="min-w-0">
-                          <p className="font-medium text-gray-950 truncate">{person.name}</p>
-                          <p className="text-xs text-gray-600 truncate">{person.email}</p>
-                          <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-green-100 px-2 py-0.5 text-xs font-medium text-green-800">
+                          <p className="font-medium text-ink truncate">{person.name}</p>
+                          <p className="text-sm text-soft truncate">{person.email}</p>
+                          <p className="mt-1 inline-flex items-center gap-1 rounded-md bg-good/10 px-2 py-0.5 text-sm font-medium text-good">
                             <CheckCircle2 className="h-3 w-3" />
                             {person.sentByMe ? 'Accepted your request' : 'Connected'}
                             {person.acceptedAt ? ` · ${shortDate(person.acceptedAt)}` : ''}
                           </p>
                         </div>
                         <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-gray-700 shrink-0"
+                                      variant="ghost"
+                          className="text-soft shrink-0"
                           onClick={() => {
                             if (confirm(`Stop sharing with ${person.name}?`)) respond.mutate({ id: person.connectionId, accept: false });
                           }}
@@ -359,29 +348,29 @@ export function FriendsPanel() {
       </section>
 
       {/* Share */}
-      <section className="space-y-3 rounded-xl bg-white/70 border border-line p-4">
-        <p className="flex items-center gap-2 text-sm font-medium text-gray-900">
+      <section className="space-y-3 rounded-xl bg-surface border border-line p-4">
+        <p className="flex items-center gap-2 text-sm font-medium text-ink">
           <Share2 className="h-4 w-4 text-ink" /> Share an activity
         </p>
-        <p className="text-xs text-gray-600">
+        <p className="text-sm text-soft">
           Shows the {shareLimit} most recent shared posts. {PDF_DATA_HINT}
         </p>
         {atShareLimit && (
-          <div className="rounded-lg border border-line bg-secondary p-3 space-y-2" data-testid="share-limit-notice">
+          <div className="rounded-xl border border-line bg-secondary p-3 space-y-2" data-testid="share-limit-notice">
             <p className="text-sm text-ink">{SHARE_LIMIT_HINT}</p>
-            <p className="text-xs text-ink">Delete one of your posts below to share something new.</p>
+            <p className="text-sm text-ink">Delete one of your posts below to share something new.</p>
             {myShares.length > 0 && (
               <ul className="space-y-1.5 pt-1">
                 {myShares.map(activity => (
-                  <li key={activity.id} className="flex items-center justify-between gap-2 rounded-md bg-white border border-line px-2.5 py-1.5">
+                  <li key={activity.id} className="flex items-center justify-between gap-2 rounded-md bg-surface border border-line px-2.5 py-1.5">
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-gray-900 truncate">{activity.title}</p>
-                      <p className="text-[11px] text-gray-600">{activityDate(activity.createdAt)}</p>
+                      <p className="text-sm font-medium text-ink truncate">{activity.title}</p>
+                      <p className="text-sm text-soft">{activityDate(activity.createdAt)}</p>
                     </div>
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-7 w-7 shrink-0 text-gray-500"
+                      className="shrink-0 text-soft"
                       onClick={() => removeActivity.mutate(activity.id)}
                       aria-label="Delete shared activity"
                     >
@@ -399,32 +388,31 @@ export function FriendsPanel() {
           value={note}
           onChange={(event) => setNote(event.target.value)}
           disabled={atShareLimit}
-          className="bg-white border-line text-gray-900"
+          className="bg-surface border-line text-ink"
         />
         <Button
           onClick={() => share.mutate({ kind: 'summary' })}
           disabled={shareDisabled}
-          className="on-color w-full bg-ink hover:bg-ink/90 disabled:opacity-75"
+          className="w-full bg-ink hover:bg-ink/90 disabled:opacity-75"
           data-testid="button-share-summary"
         >
           <BarChart3 className="h-4 w-4 mr-2" /> Share today's summary
         </Button>
         {healthPayload && !atShareLimit && (
-          <p className="-mt-1 text-xs text-gray-600">Includes your Apple Health steps, exercise minutes, and move calories.</p>
+          <p className="-mt-1 text-sm text-soft">Includes your Apple Health steps, exercise minutes, and move calories.</p>
         )}
 
         {healthPayload ? (
-          <div className="flex items-center justify-between gap-2 rounded-lg bg-white border border-rose-100 px-3 py-2" data-testid="share-apple-health">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-surface border border-line px-3 py-2" data-testid="share-apple-health">
             <div className="min-w-0">
-              <p className="flex items-center gap-1.5 text-sm text-gray-900">
-                <HeartPulse className="h-4 w-4 text-rose-600" /> Apple Health today
+              <p className="flex items-center gap-1.5 text-sm text-ink">
+                <HeartPulse className="h-4 w-4 text-ink" /> Apple Health today
               </p>
-              <p className="text-xs text-gray-600">
+              <p className="text-sm text-soft">
                 {fitnessParts({ ...healthPayload }).filter(Boolean).join(' · ') || 'No activity recorded yet'}
               </p>
             </div>
             <Button
-              size="sm"
               variant="outline"
               disabled={shareDisabled}
               data-testid="button-share-apple-health"
@@ -439,23 +427,22 @@ export function FriendsPanel() {
             </Button>
           </div>
         ) : onIphone && !healthQuery.isLoading ? (
-          <p className="text-xs text-gray-600">Connect Apple Health in Profile to share your steps and exercise minutes.</p>
+          <p className="text-sm text-soft">Connect Apple Health in Profile to share your steps and exercise minutes.</p>
         ) : !onIphone ? (
-          <p className="text-xs text-gray-600">Open the Bytewise iPhone app to share your Apple Health activity.</p>
+          <p className="text-sm text-soft">Open the Bytewise iPhone app to share your Apple Health activity.</p>
         ) : null}
 
         {todaysMeals.length > 0 && !atShareLimit && (
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-gray-700">Or share a meal from today</p>
+            <p className="text-sm font-medium text-soft">Or share a meal from today</p>
             {todaysMeals.map(meal => (
-              <div key={meal.id} className="flex items-center justify-between gap-2 rounded-lg bg-white border border-line px-3 py-2">
+              <div key={meal.id} className="flex items-center justify-between gap-2 rounded-xl bg-surface border border-line px-3 py-2">
                 <div className="min-w-0">
-                  <p className="text-sm text-gray-900 truncate">{meal.name || meal.mealType}</p>
-                  <p className="text-xs text-gray-600">{Math.round(Number(meal.totalCalories) || 0)} cal</p>
+                  <p className="text-sm text-ink truncate">{meal.name || meal.mealType}</p>
+                  <p className="text-sm text-soft">{Math.round(Number(meal.totalCalories) || 0)} cal</p>
                 </div>
                 <Button
-                  size="sm"
-                  variant="outline"
+                      variant="outline"
                   disabled={shareDisabled}
                   onClick={() => share.mutate({
                     kind: 'item',
@@ -490,38 +477,35 @@ export function FriendsPanel() {
 
       {/* Feed */}
       <section className="space-y-2">
-        <p className="text-sm font-medium text-gray-900">Recent activity</p>
-        <p className="text-xs text-gray-600">
-          Showing the {FEED_LIMIT} most recent shared posts. {PDF_DATA_HINT}
-        </p>
+        <p className="font-display text-lg font-semibold">Recent activity</p>
         {feedQuery.isLoading ? (
-          <p className="text-sm text-gray-600">Loading…</p>
+          <p className="text-sm text-soft">Loading…</p>
         ) : activities.length === 0 ? (
-          <p className="text-sm text-gray-700 bg-white/60 rounded-lg p-3">Nothing shared yet.</p>
+          <p className="text-sm text-soft bg-surface rounded-xl p-3">Nothing shared yet.</p>
         ) : (
           <ul className="space-y-2" data-testid="activity-feed">
             {activities.map(activity => {
               const Icon = activity.details?.kind === 'fitness' ? HeartPulse : TYPE_ICONS[activity.type] || Share2;
               return (
-                <li key={activity.id} className="flex gap-3 rounded-lg bg-white/80 border border-line p-3">
+                <li key={activity.id} className="flex gap-3 rounded-xl bg-surface border border-line p-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary">
                     <Icon className="h-4 w-4 text-ink" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm text-gray-950">
+                    <p className="text-sm text-ink">
                       <span className="font-semibold">{activity.isMine ? 'You' : activity.author}</span>
                       {' · '}
                       {activity.title}
                     </p>
-                    {describe(activity) && <p className="text-xs text-gray-700 mt-0.5">{describe(activity)}</p>}
-                    {activity.note && <p className="text-sm text-gray-800 mt-1">“{activity.note}”</p>}
-                    <p className="text-xs text-gray-500 mt-1">{activityDate(activity.createdAt)}</p>
+                    {describe(activity) && <p className="text-sm text-soft mt-0.5">{describe(activity)}</p>}
+                    {activity.note && <p className="text-sm text-ink mt-1">“{activity.note}”</p>}
+                    <p className="text-sm text-soft mt-1">{activityDate(activity.createdAt)}</p>
                   </div>
                   {activity.isMine && (
                     <Button
                       size="icon"
                       variant="ghost"
-                      className="h-8 w-8 shrink-0 text-gray-500"
+                      className="shrink-0 text-soft"
                       onClick={() => removeActivity.mutate(activity.id)}
                       aria-label="Delete shared activity"
                     >
