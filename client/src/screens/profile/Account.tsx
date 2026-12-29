@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { Columns } from '@/app/Columns';
 import { useSnack } from '@/app/snack';
 import { FullSheet, Panel } from '@/app/ui';
 import { AI_PERMISSION_KEY } from '@/components/AiPermission';
@@ -27,7 +28,7 @@ export function AccountSection() {
   };
 
   return (
-    <div className="space-y-6">
+    <Columns>
       <Panel className="p-4">
         <p className="text-sm font-medium text-soft">Email</p>
         <p className="break-all text-base">{user?.email}</p>
@@ -46,7 +47,7 @@ export function AccountSection() {
       <FullSheet open={deleting} onClose={() => setDeleting(false)} title="Delete account" testId="delete-account-sheet">
         <DeleteAccount />
       </FullSheet>
-    </div>
+    </Columns>
   );
 }
 

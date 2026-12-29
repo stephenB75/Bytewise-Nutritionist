@@ -6,7 +6,8 @@ import { JournalHealthSuggestions } from '@/components/JournalHealthSuggestions'
 import { NutritionTrendsCard } from '@/components/NutritionTrendsCard';
 import { Input } from '@/components/ui/input';
 import { sumMeals, type Goals } from '@/app/data';
-import { Columns, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
+import { Columns } from '@/app/Columns';
+import { Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import { dayName, MealRow, shiftDate } from '@/screens/Today';
 import { MindfulWeekCard } from '@/screens/MindfulWeekCard';
 import { WeekCard } from '@/screens/WeekCard';
@@ -108,51 +109,45 @@ export function JournalScreen({ today, meals, goals, waterGlasses, signedIn, onO
               <p className="text-[15px] text-soft">Days you log will be listed here.</p>
             )}
             <Columns>
+              {byDay.length > 0 && <WeekCard title={weekTitle} meals={weekMeals} goals={goals} finished={weeksBack > 0} />}
+              {byDay.length > 0 && <MindfulWeekCard meals={weekMeals} previous={previousWeekMeals} />}
+              {byDay.length > 0 && <FoodTypeTrendsCard meals={weekMeals} daysElapsed={week.filter((date) => date <= today).length} />}
               {byDay.length > 0 && (
-                <>
-                  <WeekCard title={weekTitle} meals={weekMeals} goals={goals} finished={weeksBack > 0} />
-                  <MindfulWeekCard meals={weekMeals} previous={previousWeekMeals} />
-                  <FoodTypeTrendsCard meals={weekMeals} daysElapsed={week.filter((date) => date <= today).length} />
-                </>
-              )}
-              <>
-                {byDay.length > 0 && (
-                  <Panel>
-                    <ul className="divide-y divide-line">
-                      {byDay.slice(0, daysShown).map(([date, dayMeals]) => (
-                        <li key={date}>
-                          <button
-                            type="button"
-                            onClick={() => onOpenDay(date)}
-                            className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2 text-left active:bg-ink/5"
-                            data-testid={`journal-day-${date}`}
-                          >
-                            <span className="min-w-0 flex-1">
-                              <span className="block text-base font-medium">{label(date)}</span>
-                              <span className="block truncate text-sm text-soft">
-                                {dayMeals.length} {dayMeals.length === 1 ? 'food' : 'foods'}, {whole(sumMeals(dayMeals).protein)} g protein
-                              </span>
+                <Panel>
+                  <ul className="divide-y divide-line">
+                    {byDay.slice(0, daysShown).map(([date, dayMeals]) => (
+                      <li key={date}>
+                        <button
+                          type="button"
+                          onClick={() => onOpenDay(date)}
+                          className="flex min-h-[60px] w-full items-center gap-3 px-4 py-2 text-left active:bg-ink/5"
+                          data-testid={`journal-day-${date}`}
+                        >
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-base font-medium">{label(date)}</span>
+                            <span className="block truncate text-sm text-soft">
+                              {dayMeals.length} {dayMeals.length === 1 ? 'food' : 'foods'}, {whole(sumMeals(dayMeals).protein)} g protein
                             </span>
-                            <span className="tabular-nums">{whole(sumMeals(dayMeals).calories)} cal</span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                    {byDay.length > daysShown && (
-                      <button
-                        type="button"
-                        onClick={() => setDaysShown((count) => count + 30)}
-                        className="min-h-[52px] w-full border-t border-line text-[15px] font-medium underline underline-offset-4"
-                      >
-                        Show earlier days
-                      </button>
-                    )}
-                  </Panel>
-                )}
-                <JournalHealthSuggestions meals={recentMeals} waterGlasses={waterGlasses} calorieGoal={goals.calories} proteinGoal={goals.protein} />
-                <NutritionTrendsCard meals={recentMeals} calorieGoal={goals.calories} />
-                <AINutritionAnalyzer isSignedIn={signedIn} onCreateAccount={onCreateAccount} />
-              </>
+                          </span>
+                          <span className="tabular-nums">{whole(sumMeals(dayMeals).calories)} cal</span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  {byDay.length > daysShown && (
+                    <button
+                      type="button"
+                      onClick={() => setDaysShown((count) => count + 30)}
+                      className="min-h-[52px] w-full border-t border-line text-[15px] font-medium underline underline-offset-4"
+                    >
+                      Show earlier days
+                    </button>
+                  )}
+                </Panel>
+              )}
+              <JournalHealthSuggestions meals={recentMeals} waterGlasses={waterGlasses} calorieGoal={goals.calories} proteinGoal={goals.protein} />
+              <NutritionTrendsCard meals={recentMeals} calorieGoal={goals.calories} />
+              <AINutritionAnalyzer isSignedIn={signedIn} onCreateAccount={onCreateAccount} />
             </Columns>
           </>
         )}
@@ -180,7 +175,7 @@ function WeekBars({
   const top = Math.max(goal * 1.15, ...week.map((date) => totals.get(date) ?? 0));
 
   return (
-    <div className="pt-2" data-testid="weekly-progress">
+    <div className="pt-2 wide:grid wide:grid-cols-2 wide:items-center wide:gap-10" data-testid="weekly-progress">
       <div className="flex items-center gap-1">
         <p className="min-w-0 flex-1 text-[15px]">
           <span className="block font-medium" data-testid="text-week">{title}</span>
@@ -195,6 +190,7 @@ function WeekBars({
           <ChevronRight className="h-6 w-6" />
         </button>
       </div>
+      <div>
       <div className="relative mt-6 flex h-28 items-end gap-2">
         <div className="absolute inset-x-0 border-t border-dashed border-ink/60" style={{ bottom: `${(goal / top) * 100}%` }}>
           <span className="absolute -top-5 right-0 text-xs">Goal {whole(goal)}</span>
@@ -224,6 +220,7 @@ function WeekBars({
             {parseDateKey(date).toLocaleDateString('en-US', { weekday: 'narrow' })}
           </span>
         ))}
+      </div>
       </div>
     </div>
   );

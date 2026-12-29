@@ -5,7 +5,8 @@ import { ExerciseMinutesCard } from '@/components/ExerciseMinutesCard';
 import { FoodMarkers } from '@/components/FoodQualityTags';
 import { WaterCard } from '@/components/WaterCard';
 import { useDay, type Goals, type RunningFast } from '@/app/data';
-import { Columns, FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
+import { Columns, useWideScreen } from '@/app/Columns';
+import { FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import { SLOT_LABEL, SLOTS, slotOf, splitMealName, formatQuantity, type Slot } from '@/features/food/food';
 import type { LoggedMeal } from '@/lib/mealsApi';
 import { FIBER_DAILY_GOAL_G, SUGAR_DAILY_LIMIT_G, qualityFromName } from '@/utils/foodWatch';
@@ -50,6 +51,8 @@ export function TodayScreen(props: Props) {
   const isToday = date === today;
   const left = goals.calories - totals.calories;
   const over = left < 0;
+  const splitMeals = useWideScreen() && !isToday;
+  const mealCards = splitMeals ? [SLOTS.slice(0, 2), SLOTS.slice(2)] : [SLOTS];
 
   return (
     <div data-page="dashboard">
@@ -86,7 +89,8 @@ export function TodayScreen(props: Props) {
           </div>
         }
       >
-        <div data-testid="daily-progress" className="pt-6">
+        <div data-testid="daily-progress" className="pt-6 wide:grid wide:grid-cols-2 wide:items-end wide:gap-10 wide:pt-4">
+          <div>
           <p className="flex items-baseline gap-2.5">
             <span className="font-display text-[5.25rem] font-bold leading-[0.8] tracking-[-0.03em]" data-testid="text-calories-left">
               {whole(Math.abs(left))}
@@ -109,7 +113,8 @@ export function TodayScreen(props: Props) {
           <p className="mt-2 text-sm" data-testid="text-calories-eaten">
             {whole(totals.calories)} eaten of {whole(goals.calories)}
           </p>
-          <dl className="mt-4 grid grid-cols-3 gap-4">
+          </div>
+          <dl className="mt-4 grid wide:mt-0 grid-cols-3 gap-4">
             <Macro label="Protein" value={totals.protein} goal={goals.protein} />
             <Macro label="Carbs" value={totals.carbs} goal={goals.carbs} />
             <Macro label="Fat" value={totals.fat} goal={goals.fat} />
@@ -129,35 +134,25 @@ export function TodayScreen(props: Props) {
         )}
 
         <Columns>
-          <Panel className="divide-y divide-line" data-testid="meal-history" aria-busy={props.mealsLoading}>
-            {SLOTS.map((slot) => (
-              <MealSlot
-                key={slot}
-                slot={slot}
-                meals={meals.filter((meal) => slotOf(meal.mealType) === slot)}
-                onAdd={() => props.onAdd(slot)}
-                onEdit={props.onEdit}
-              />
-            ))}
-          </Panel>
-
-          <>
-            {isToday && (
-              <>
-                <WaterPanel {...props.water} />
-                <FastRow fast={props.fast} onOpen={props.onOpenFasting} />
-              </>
-            )}
-
-            <Micronutrients totals={totals} />
-
-            {isToday && (
-              <div className="grid gap-4 md:grid-cols-2 min-[880px]:grid-cols-1">
-                <AppleFitnessCard onConnect={props.onConnectHealth} />
-                <ExerciseMinutesCard onConnect={props.onConnectHealth} />
-              </div>
-            )}
-          </>
+          {/* A past day has little else to show, so its meals fill both sides of a wide screen. */}
+          {mealCards.map((slots, index) => (
+            <Panel key={slots.join()} className="divide-y divide-line" data-testid={index === 0 ? 'meal-history' : undefined} aria-busy={props.mealsLoading}>
+              {slots.map((slot) => (
+                <MealSlot
+                  key={slot}
+                  slot={slot}
+                  meals={meals.filter((meal) => slotOf(meal.mealType) === slot)}
+                  onAdd={() => props.onAdd(slot)}
+                  onEdit={props.onEdit}
+                />
+              ))}
+            </Panel>
+          ))}
+          {isToday && <WaterPanel {...props.water} />}
+          {isToday && <FastRow fast={props.fast} onOpen={props.onOpenFasting} />}
+          <Micronutrients totals={totals} />
+          {isToday && <AppleFitnessCard onConnect={props.onConnectHealth} />}
+          {isToday && <ExerciseMinutesCard onConnect={props.onConnectHealth} />}
         </Columns>
       </ScreenBody>
     </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Download, Loader2 } from 'lucide-react';
 import { useMeals } from '@/app/data';
+import { Columns } from '@/app/Columns';
 import { useSnack } from '@/app/snack';
 import { Panel } from '@/app/ui';
 import { hasAiPermission, withdrawAiPermission } from '@/components/AiPermission';
@@ -53,7 +54,7 @@ export function YourDataSection() {
   };
 
   return (
-    <div className="space-y-6" data-testid="data-management-panel">
+    <Columns>
       <Panel className="p-4">
         <h2 className="font-display text-lg font-semibold">30-day report</h2>
         <p className="mt-1 text-[15px] text-soft">
@@ -95,6 +96,6 @@ export function YourDataSection() {
           </Button>
         )}
       </Panel>
-    </div>
+    </Columns>
   );
 }

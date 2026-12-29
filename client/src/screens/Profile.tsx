@@ -50,6 +50,7 @@ export function ProfileScreen({
     return (
       <div data-page="profile">
         <ScreenHeader
+          wide
           title={
             <div className="-ml-3 flex items-center">
               <button type="button" onClick={() => onSection(null)} className="flex h-11 w-11 items-center justify-center" aria-label="Back to Profile" data-testid="button-back-to-profile">
@@ -59,7 +60,7 @@ export function ProfileScreen({
             </div>
           }
         />
-        <ScreenBody>
+        <ScreenBody wide>
           <div data-testid={`profile-section-${open.id}`}>
             {open.content()}
           </div>
@@ -70,7 +71,7 @@ export function ProfileScreen({
 
   return (
     <div data-page="profile">
-      <ScreenHeader title={user ? 'Profile' : 'Your account'}>
+      <ScreenHeader title={user ? 'Profile' : 'Your account'} wide={!!user}>
         {user ? (
           <div className="flex items-center gap-4 pt-2">
             <ProfileIcon iconNumber={(user as any).profileIcon || 1} imageUrl={photoUrl} size="md" />
@@ -85,11 +86,11 @@ export function ProfileScreen({
           <p className="max-w-md pt-1 text-[15px]">With an account your meals are saved and follow you to any phone.</p>
         )}
       </ScreenHeader>
-      <ScreenBody>
+      <ScreenBody wide={!!user}>
         {isLoading ? spinner : user ? (
           <>
             <Panel data-testid="profile-content">
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-line wide:grid wide:grid-flow-col wide:grid-cols-2 wide:grid-rows-5 wide:[&>li:nth-child(6)]:!border-t-0 wide:[&>li:nth-child(-n+5)]:border-r">
                 {SECTIONS.map(({ id, title, icon }) => (
                   <li key={id}>
                     <Row icon={icon} title={title} detail={id === 'friends' ? friendsStatus : id === 'achievements' ? awards : undefined} onClick={() => onSection(id)} testId={`profile-row-${id}`} />

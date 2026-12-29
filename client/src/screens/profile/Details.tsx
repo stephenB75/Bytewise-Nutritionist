@@ -1,6 +1,7 @@
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Camera, Loader2, Trash2 } from 'lucide-react';
+import { Columns } from '@/app/Columns';
 import { useSnack } from '@/app/snack';
 import { Panel } from '@/app/ui';
 import { ProfileIcon } from '@/components/ProfileIcon';
@@ -14,15 +15,7 @@ const LB_PER_KG = 2.20462;
 type Photo = { id: number; uploadedAt: string; kind: 'profile' | 'analyzer'; isAvatar: boolean; url: string | null };
 
 export function DetailsSection() {
-  return (
-    <div className="space-y-6">
-      <PhotoPanel />
-      <DetailsForm />
-    </div>
-  );
-}
 
-function DetailsForm() {
   const { user, supabase } = useAuth();
   const snack = useSnack();
   const u = user as any;
@@ -84,19 +77,24 @@ function DetailsForm() {
         if (values.name.trim() && changed && !saving) void save();
       }}
     >
-      <Panel className="space-y-4 p-4">
-        <Field label="Name" autoComplete="name" {...field('name')} />
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Height" placeholder={`5'8"`} {...field('height')} />
-          <Field label="Weight" unit="lb" inputMode="decimal" {...field('weight')} />
-        </div>
-        <Field label="Birth date" type="date" {...field('birthDate')} />
-        <Field label="Location" autoComplete="address-level2" {...field('location')} />
-        <Field label="Phone" type="tel" autoComplete="tel" {...field('phone')} />
-        <Button type="submit" disabled={!values.name.trim() || !changed || saving} className="h-12 w-full text-base font-semibold" data-testid="button-save-details">
-          {saving && <Loader2 className="animate-spin" />} Save details
-        </Button>
-      </Panel>
+      <Columns>
+        <PhotoPanel />
+        <Panel className="space-y-4 p-4">
+          <Field label="Name" autoComplete="name" {...field('name')} />
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Height" placeholder={`5'8"`} {...field('height')} />
+            <Field label="Weight" unit="lb" inputMode="decimal" {...field('weight')} />
+          </div>
+        </Panel>
+        <Panel className="space-y-4 p-4">
+          <Field label="Birth date" type="date" {...field('birthDate')} />
+          <Field label="Location" autoComplete="address-level2" {...field('location')} />
+          <Field label="Phone" type="tel" autoComplete="tel" {...field('phone')} />
+          <Button type="submit" disabled={!values.name.trim() || !changed || saving} className="h-12 w-full text-base font-semibold" data-testid="button-save-details">
+            {saving && <Loader2 className="animate-spin" />} Save details
+          </Button>
+        </Panel>
+      </Columns>
     </form>
   );
 }
@@ -124,7 +122,7 @@ function PhotoPanel() {
       <div className="flex items-center gap-4 p-4">
         <ProfileIcon iconNumber={(user as any)?.profileIcon || 1} imageUrl={photoUrl} size="lg" />
         <div className="flex flex-col items-start">
-          <Button onClick={() => input.current?.click()} disabled={upload.isPending} data-testid="button-upload-profile-photo">
+          <Button type="button" onClick={() => input.current?.click()} disabled={upload.isPending} data-testid="button-upload-profile-photo">
             {upload.isPending ? <Loader2 className="animate-spin" /> : <Camera />} {photoUrl ? 'Change photo' : 'Add photo'}
           </Button>
           {photoUrl && (
@@ -164,7 +162,7 @@ function PhotoPanel() {
                       <span className="block text-sm text-soft">{new Date(photo.uploadedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                     </span>
                     {photo.isAvatar ? <span className="px-2 text-sm font-medium text-good">In use</span> : photo.kind === 'profile' && (
-                      <Button variant="ghost" onClick={() => choose.mutate(photo.id, { onError: failed })}>Use</Button>
+                      <Button type="button" variant="ghost" onClick={() => choose.mutate(photo.id, { onError: failed })}>Use</Button>
                     )}
                     <button type="button" onClick={() => deletePhoto.mutate(photo.id)} disabled={deletePhoto.isPending}
                       className="flex h-11 w-11 items-center justify-center text-danger" aria-label="Delete photo" data-testid={`button-delete-${photo.id}`}>

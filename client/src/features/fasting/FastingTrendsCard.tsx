@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { ArrowDown, ArrowRight, ArrowUp, TrendingUp } from 'lucide-react';
 import { Card } from '@/components/ui/card';
@@ -287,10 +287,10 @@ function formatHours(hours: number): string {
   return `${h}h ${m}m`;
 }
 
-export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[] }) {
-  const [range, setRange] = useState<7 | 30>(7);
+export type FastingTrendRange = 7 | 30;
 
-  const { days, activeDays, avgHours, completionRate, streak, longestFast, hoursChange, completionChange, observations, outcomeCounts, avgStart, avgEnd, timePoints, timeAxis } = useMemo(() => {
+function useFastingTrends(sessions: FastingTrendSession[], range: FastingTrendRange) {
+  return useMemo(() => {
     const days = buildDays(sessions, range);
     const starts = days.flatMap((d) => (d.startClock == null ? [] : [d.startClock]));
     const ends = days.flatMap((d) => (d.endClock == null ? [] : [d.endClock]));
@@ -420,6 +420,14 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
       timeAxis,
     };
   }, [sessions, range]);
+}
+
+export function FastingTrendsCard({
+  sessions, range, onRange,
+}: { sessions: FastingTrendSession[]; range: FastingTrendRange; onRange: (range: FastingTrendRange) => void }) {
+  const {
+    days, activeDays, avgHours, completionRate, streak, longestFast, hoursChange, completionChange, observations, outcomeCounts,
+  } = useFastingTrends(sessions, range);
 
   return (
     <Card className="rounded-2xl border-line bg-surface p-4 shadow-none" data-testid="fasting-trends-card">
@@ -433,7 +441,7 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
             <button
               key={option}
               type="button"
-              onClick={() => setRange(option)}
+              onClick={() => onRange(option)}
               className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1 text-xs font-semibold ${range === option ? 'bg-ink on-color' : 'bg-secondary text-soft'}`}
               aria-pressed={range === option}
               data-testid={`button-fasting-trends-${option}d`}
@@ -493,105 +501,6 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
             ))}
           </div>
 
-          <div className="mt-4 mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <p className="text-sm font-semibold text-ink">When you fasted</p>
-            <div className="flex items-center gap-3 text-xs text-soft" aria-hidden>
-              <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-4 rounded-full" style={{ background: COMPLETED_COLOR }} />
-                Completed
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-4 rounded-full" style={{ background: EARLY_COLOR }} />
-                Ended early
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span className="h-2.5 w-4 rounded-full border border-dashed border-gray-500 bg-gray-100" />
-                No end
-              </span>
-            </div>
-          </div>
-          <div className="rounded-lg bg-page p-2" data-testid="chart-fasting-times">
-            {(() => {
-              const [lo, hi] = timeAxis.domain;
-              const pct = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
-              const rows = range === 7 ? timePoints : timePoints.filter((p) => p.from != null);
-              const barColor = (outcome: FastingOutcome | null) =>
-                outcome === 'completed' ? COMPLETED_COLOR : outcome === 'ended-early' ? EARLY_COLOR : undefined;
-              return (
-                <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2">
-                  <span />
-                  <div className="relative h-4" aria-hidden>
-                    {timeAxis.labels.map((t) => (
-                      <span
-                        key={t}
-                        className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-medium text-soft"
-                        style={{ left: pct(t) }}
-                      >
-                        {formatHourTick(t)}
-                      </span>
-                    ))}
-                  </div>
-                  <div className={`${TIME_COLUMNS} text-right text-xs font-semibold text-soft`}>
-                    <span>Start</span>
-                    <span>End</span>
-                  </div>
-                  {rows.map((p) => (
-                    <div key={p.key} className="contents" data-testid="fasting-time-row">
-                      <span className="text-xs font-semibold text-soft">{p.label}</span>
-                      <div className="relative h-6">
-                        {timeAxis.grid.map((t) => (
-                          <span
-                            key={t}
-                            className={`absolute inset-y-0 w-px ${((t % 24) + 24) % 24 === 0 ? 'bg-gray-400' : 'bg-gray-200'}`}
-                            style={{ left: pct(t) }}
-                          />
-                        ))}
-                        {p.from != null && p.to != null && (
-                          <span
-                            className={`absolute top-1 bottom-1 rounded-full ${p.outcome === 'not-ended' ? 'border border-dashed border-gray-500 bg-gray-100' : ''}`}
-                            style={{
-                              left: pct(p.from),
-                              width: `max(6px, ${((p.to - p.from) / (hi - lo)) * 100}%)`,
-                              background: barColor(p.outcome),
-                            }}
-                            title={`${p.label}: ${formatClock(p.startClock)} – ${p.outcome === 'not-ended' ? 'no end recorded' : formatClock(p.endClock)}`}
-                          />
-                        )}
-                      </div>
-                      {p.from != null ? (
-                        <div className="leading-snug">
-                          <div className={`${TIME_COLUMNS} text-right text-xs font-semibold tabular-nums text-ink whitespace-nowrap`}>
-                            <ClockTime hours={p.startClock} />
-                            {p.outcome === 'not-ended' ? (
-                              <span className="text-ink">No end</span>
-                            ) : (
-                              <ClockTime hours={p.endClock} />
-                            )}
-                          </div>
-                          {p.outcome !== 'not-ended' && (
-                            <div className="text-right text-xs font-medium text-soft">{formatHours(p.hours)} fast</div>
-                          )}
-                        </div>
-                      ) : (
-                        <span className="text-right text-xs text-soft">No fast</span>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              );
-            })()}
-          </div>
-          <div className="grid grid-cols-2 gap-2 mt-2" data-testid="fasting-average-times">
-            <div className="rounded-lg bg-page p-2 text-center text-ink">
-              <div className="text-base font-bold tabular-nums">{formatClock(avgStart)}</div>
-              <div className="text-xs font-semibold leading-tight">Usual start</div>
-            </div>
-            <div className="rounded-lg bg-page p-2 text-center text-ink">
-              <div className="text-base font-bold tabular-nums">{formatClock(avgEnd)}</div>
-              <div className="text-xs font-semibold leading-tight">Usual end</div>
-            </div>
-          </div>
-
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 mb-4 mt-2">
             {[
               { label: 'Avg / fasting day', value: formatHours(avgHours) },
@@ -628,10 +537,120 @@ export function FastingTrendsCard({ sessions }: { sessions: FastingTrendSession[
             </ul>
           )}
           <p className="text-xs text-soft mt-2">
-            Bars show hours fasted on the day each fast started; the time lines show that day’s longest fast. A fast is completed when it reaches the plan’s goal. Arrows compare the second half of the period with the first.
+            Bars show hours fasted on the day each fast started. A fast is completed when it reaches the plan’s goal. Arrows compare the second half of the period with the first.
           </p>
         </>
       )}
+    </Card>
+  );
+}
+
+/** The time of day of each fast, over the range chosen in FastingTrendsCard. */
+export function FastingTimesCard({ sessions, range }: { sessions: FastingTrendSession[]; range: FastingTrendRange }) {
+  const { activeDays, avgStart, avgEnd, timePoints, timeAxis } = useFastingTrends(sessions, range);
+  if (activeDays.length === 0) return null;
+
+  return (
+    <Card className="rounded-2xl border-line bg-surface p-4 shadow-none" data-testid="fasting-times-card">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <h3 className="font-display text-lg font-semibold text-ink">When you fasted</h3>
+        <div className="flex items-center gap-3 text-xs text-soft" aria-hidden>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-4 rounded-full" style={{ background: COMPLETED_COLOR }} />
+            Completed
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-4 rounded-full" style={{ background: EARLY_COLOR }} />
+            Ended early
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-4 rounded-full border border-dashed border-gray-500 bg-gray-100" />
+            No end
+          </span>
+        </div>
+      </div>
+      <div className="rounded-lg bg-page p-2" data-testid="chart-fasting-times">
+        {(() => {
+          const [lo, hi] = timeAxis.domain;
+          const pct = (v: number) => `${((v - lo) / (hi - lo)) * 100}%`;
+          const rows = range === 7 ? timePoints : timePoints.filter((p) => p.from != null);
+          const barColor = (outcome: FastingOutcome | null) =>
+            outcome === 'completed' ? COMPLETED_COLOR : outcome === 'ended-early' ? EARLY_COLOR : undefined;
+          return (
+            <div className="grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2">
+              <span />
+              <div className="relative h-4" aria-hidden>
+                {timeAxis.labels.map((t) => (
+                  <span
+                    key={t}
+                    className="absolute top-0 -translate-x-1/2 whitespace-nowrap text-xs font-medium text-soft"
+                    style={{ left: pct(t) }}
+                  >
+                    {formatHourTick(t)}
+                  </span>
+                ))}
+              </div>
+              <div className={`${TIME_COLUMNS} text-right text-xs font-semibold text-soft`}>
+                <span>Start</span>
+                <span>End</span>
+              </div>
+              {rows.map((p) => (
+                <div key={p.key} className="contents" data-testid="fasting-time-row">
+                  <span className="text-xs font-semibold text-soft">{p.label}</span>
+                  <div className="relative h-6">
+                    {timeAxis.grid.map((t) => (
+                      <span
+                        key={t}
+                        className={`absolute inset-y-0 w-px ${((t % 24) + 24) % 24 === 0 ? 'bg-gray-400' : 'bg-gray-200'}`}
+                        style={{ left: pct(t) }}
+                      />
+                    ))}
+                    {p.from != null && p.to != null && (
+                      <span
+                        className={`absolute top-1 bottom-1 rounded-full ${p.outcome === 'not-ended' ? 'border border-dashed border-gray-500 bg-gray-100' : ''}`}
+                        style={{
+                          left: pct(p.from),
+                          width: `max(6px, ${((p.to - p.from) / (hi - lo)) * 100}%)`,
+                          background: barColor(p.outcome),
+                        }}
+                        title={`${p.label}: ${formatClock(p.startClock)} – ${p.outcome === 'not-ended' ? 'no end recorded' : formatClock(p.endClock)}`}
+                      />
+                    )}
+                  </div>
+                  {p.from != null ? (
+                    <div className="leading-snug">
+                      <div className={`${TIME_COLUMNS} text-right text-xs font-semibold tabular-nums text-ink whitespace-nowrap`}>
+                        <ClockTime hours={p.startClock} />
+                        {p.outcome === 'not-ended' ? (
+                          <span className="text-ink">No end</span>
+                        ) : (
+                          <ClockTime hours={p.endClock} />
+                        )}
+                      </div>
+                      {p.outcome !== 'not-ended' && (
+                        <div className="text-right text-xs font-medium text-soft">{formatHours(p.hours)} fast</div>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-right text-xs text-soft">No fast</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          );
+        })()}
+      </div>
+      <div className="grid grid-cols-2 gap-2 mt-2" data-testid="fasting-average-times">
+        <div className="rounded-lg bg-page p-2 text-center text-ink">
+          <div className="text-base font-bold tabular-nums">{formatClock(avgStart)}</div>
+          <div className="text-xs font-semibold leading-tight">Usual start</div>
+        </div>
+        <div className="rounded-lg bg-page p-2 text-center text-ink">
+          <div className="text-base font-bold tabular-nums">{formatClock(avgEnd)}</div>
+          <div className="text-xs font-semibold leading-tight">Usual end</div>
+        </div>
+      </div>
+      <p className="mt-2 text-xs text-soft">The last {range} days. Each line is that day’s longest fast.</p>
     </Card>
   );
 }

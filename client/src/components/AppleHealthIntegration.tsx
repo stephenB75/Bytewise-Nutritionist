@@ -1,3 +1,4 @@
+import { Columns } from '@/app/Columns';
 import { useState, useEffect } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Button } from '@/components/ui/button';
@@ -88,8 +89,8 @@ export function AppleHealthIntegration() {
   );
 
   return (
-    <div className="space-y-6" data-testid="apple-health-section">
-      <Panel className="space-y-4 p-4">
+    <Columns>
+      <Panel data-testid="apple-health-section" className="space-y-4 p-4">
         <div>
           <h2 className="font-display text-lg font-semibold">{isConnected ? 'Connected' : 'Not connected'}</h2>
           <p className="text-[15px] text-soft">
@@ -132,6 +133,6 @@ export function AppleHealthIntegration() {
         </Panel>
         <p className="px-1 pt-2 text-sm text-soft">It stays on your iPhone unless you share it with friends or in a day's summary.</p>
       </section>
-    </div>
+    </Columns>
   );
 }

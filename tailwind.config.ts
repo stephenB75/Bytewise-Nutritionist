@@ -1,4 +1,6 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+import { WIDE_SCREEN } from "./client/src/app/wideScreen";
 
 const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
@@ -62,5 +64,5 @@ export default {
       },
     },
   },
-  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography")],
+  plugins: [require("tailwindcss-animate"), require("@tailwindcss/typography"), plugin(({ addVariant }) => addVariant("wide", `@media ${WIDE_SCREEN}`))],
 } satisfies Config;

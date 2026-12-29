@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import * as Dialog from '@radix-ui/react-dialog';
 
-/** `wide` screens use the whole width of an unfolded phone or tablet; the others stay a comfortable reading width. */
-const screenWidth = (wide?: boolean) => (wide ? 'max-w-3xl min-[880px]:max-w-5xl' : 'max-w-3xl');
+/** `wide` screens use the whole width of a tablet or a phone turned sideways; the others stay a comfortable reading width. */
+const screenWidth = (wide?: boolean) => (wide ? 'max-w-3xl wide:max-w-6xl' : 'max-w-3xl');
 
 /** The yellow band at the top of every screen. */
 export function ScreenHeader({ title, children, action, wide }: { title: ReactNode; children?: ReactNode; action?: ReactNode; wide?: boolean }) {
@@ -24,15 +24,6 @@ export function ScreenBody({ children, wide }: { children: ReactNode; wide?: boo
   return (
     <div className="safe-x">
       <div className={`mx-auto w-full space-y-6 px-4 pb-10 pt-5 ${screenWidth(wide)}`}>{children}</div>
-    </div>
-  );
-}
-
-/** One column on a phone; side by side, with the gap over the fold, once a foldable is opened. */
-export function Columns({ children }: { children: [ReactNode, ReactNode] }) {
-  return (
-    <div className="fold-columns">
-      {children.map((column, index) => <div key={index} className="min-w-0 space-y-6 empty:hidden">{column}</div>)}
     </div>
   );
 }
