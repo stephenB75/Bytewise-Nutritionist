@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
+import { Columns } from '@/app/Columns';
 import { Panel } from '@/app/ui';
 import { useAuth } from '@/hooks/useAuth';
 import { apiRequest, queryClient } from '@/lib/queryClient';
@@ -120,7 +121,7 @@ export function AwardsSection() {
   const streak = streakFrom(progress?.meals ?? []);
 
   return (
-    <div className="space-y-6">
+    <Columns>
       <Panel className="p-4">
         <div className="flex items-baseline justify-between gap-3">
           <p className="font-display pt-1 text-3xl font-bold leading-none">Level {levelFor(points)}</p>
@@ -176,7 +177,7 @@ export function AwardsSection() {
           </Panel>
         </section>
       )}
-    </div>
+    </Columns>
   );
 }
 

@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { ChevronRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Columns, FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
+import { Columns } from '@/app/Columns';
+import { FullSheet, Panel, ScreenBody, ScreenHeader } from '@/app/ui';
 import {
-  FASTING_OUTCOME_LABEL, FastingTrendsCard, fastingHoursFasted, fastingOutcome, fastingTargetHours,
+  FASTING_OUTCOME_LABEL, FastingTimesCard, FastingTrendsCard, fastingHoursFasted, fastingOutcome, fastingTargetHours,
 } from '@/features/fasting/FastingTrendsCard';
 import { FASTING_PLANS, useFasting, type FastingPlan } from '@/features/fasting/useFasting';
 
@@ -35,6 +36,7 @@ export function FastingScreen() {
   const { plan, choosePlan, session, remaining, starting, start, stop, history, pastSessions, syncing } = useFasting();
   const [ending, setEnding] = useState(false);
   const [tipsOpen, setTipsOpen] = useState(false);
+  const [range, setRange] = useState<7 | 30>(7);
   const target = session?.targetDuration ?? plan.fastingHours * HOUR;
   const startedAt = session ? new Date(session.startTime) : null;
   const elapsed = session ? target - remaining : 0;
@@ -42,7 +44,8 @@ export function FastingScreen() {
   return (
     <div data-page="fasting">
       <ScreenHeader title="Fasting" wide>
-        <div className="pt-4" data-testid="fasting-tracker">
+        <div className="pt-4 wide:grid wide:grid-cols-2 wide:items-end wide:gap-10" data-testid="fasting-tracker">
+          <div>
           <p className="flex flex-wrap items-baseline gap-x-2.5">
             <span className="font-display text-[4.5rem] font-bold leading-[0.85] tracking-[-0.03em] tabular-nums" data-testid="text-fast-remaining">
               {session ? clock(remaining) : plan.fastingHours}
@@ -72,7 +75,8 @@ export function FastingScreen() {
               Start now and you'll finish {dayAndTime(new Date(Date.now() + target))}.
             </p>
           )}
-          <div className="mt-4" data-testid="fasting-controls">
+          </div>
+          <div className="mt-4 wide:mt-0" data-testid="fasting-controls">
             {!session ? (
               <Button onClick={start} disabled={starting} className="h-[52px] w-full text-base font-semibold" data-testid="button-start-fasting">
                 {starting && <Loader2 className="animate-spin" />} Start fasting
@@ -115,23 +119,22 @@ export function FastingScreen() {
             </button>
           </Panel>
 
-          <>
-            <Panel data-testid="fasting-history">
-              <h2 className="font-display flex items-center justify-between px-4 pb-1 pt-4 text-lg font-semibold">
-                Recent fasts
-                {syncing && <Loader2 className="h-4 w-4 animate-spin text-soft" aria-label="Loading" />}
-              </h2>
-              {pastSessions.length === 0 ? (
-                <p className="px-4 pb-4 text-[15px] text-soft">Fasts you finish will be listed here.</p>
-              ) : (
-                <ul className="divide-y divide-line">
-                  {pastSessions.map((past: any, index: number) => <PastFast key={past.id || index} fast={past} />)}
-                </ul>
-              )}
-            </Panel>
+          <Panel data-testid="fasting-history">
+            <h2 className="font-display flex items-center justify-between px-4 pb-1 pt-4 text-lg font-semibold">
+              Recent fasts
+              {syncing && <Loader2 className="h-4 w-4 animate-spin text-soft" aria-label="Loading" />}
+            </h2>
+            {pastSessions.length === 0 ? (
+              <p className="px-4 pb-4 text-[15px] text-soft">Fasts you finish will be listed here.</p>
+            ) : (
+              <ul className="divide-y divide-line">
+                {pastSessions.map((past: any, index: number) => <PastFast key={past.id || index} fast={past} />)}
+              </ul>
+            )}
+          </Panel>
 
-            <FastingTrendsCard sessions={history} />
-          </>
+          <FastingTrendsCard sessions={history} range={range} onRange={setRange} />
+          <FastingTimesCard sessions={history} range={range} />
         </Columns>
       </ScreenBody>
 

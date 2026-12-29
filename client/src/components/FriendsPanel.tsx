@@ -3,6 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { apiRequest, queryClient } from '@/lib/queryClient';
+import { Columns } from '@/app/Columns';
 import { useSnack } from '@/app/snack';
 import { errorText } from '@/screens/profile/fields';
 import { Check, CheckCircle2, ChevronDown, Clock, Droplets, HeartPulse, Loader2, Share2, Timer, Trash2, UserPlus, Users, Utensils, X, BarChart3 } from 'lucide-react';
@@ -206,9 +207,9 @@ export function FriendsPanel() {
   const shareDisabled = share.isPending || atShareLimit;
 
   return (
-    <div className="space-y-6" data-testid="friends-panel">
+    <Columns>
       {/* Invite */}
-      <section className="space-y-2">
+      <section className="space-y-2" data-testid="friends-panel">
         <p className="font-display text-lg font-semibold">Invite a friend or family member</p>
         <form
           className="flex gap-2"
@@ -275,7 +276,7 @@ export function FriendsPanel() {
         ) : friendsQuery.isError && !friendsQuery.data ? (
           <p className="text-sm text-danger">Couldn't load your connections. {errorText(friendsQuery.error, 'Pull down to try again.')}</p>
         ) : friends.length === 0 && outgoing.length === 0 ? (
-          <p className="text-sm text-soft bg-surface rounded-xl p-3">No one yet. Invite someone above to start sharing.</p>
+          <p className="text-sm text-soft bg-surface rounded-xl p-3">No one yet. Invite someone to start sharing.</p>
         ) : (
           <>
             {outgoing.length > 0 && (
@@ -432,32 +433,6 @@ export function FriendsPanel() {
           <p className="text-sm text-soft">Open the Bytewise iPhone app to share your Apple Health activity.</p>
         ) : null}
 
-        {todaysMeals.length > 0 && !atShareLimit && (
-          <div className="space-y-1.5">
-            <p className="text-sm font-medium text-soft">Or share a meal from today</p>
-            {todaysMeals.map(meal => (
-              <div key={meal.id} className="flex items-center justify-between gap-2 rounded-xl bg-surface border border-line px-3 py-2">
-                <div className="min-w-0">
-                  <p className="text-sm text-ink truncate">{meal.name || meal.mealType}</p>
-                  <p className="text-sm text-soft">{Math.round(Number(meal.totalCalories) || 0)} cal</p>
-                </div>
-                <Button
-                      variant="outline"
-                  disabled={shareDisabled}
-                  onClick={() => share.mutate({
-                    kind: 'item',
-                    type: 'meal',
-                    title: meal.name || meal.mealType,
-                    details: { mealType: meal.mealType, calories: Math.round(Number(meal.totalCalories) || 0) },
-                  })}
-                >
-                  Share
-                </Button>
-              </div>
-            ))}
-          </div>
-        )}
-
         {lastFast && (
           <Button
             variant="outline"
@@ -474,6 +449,35 @@ export function FriendsPanel() {
           </Button>
         )}
       </section>
+
+      {todaysMeals.length > 0 && !atShareLimit && (
+        <section className="space-y-2 rounded-xl bg-surface border border-line p-4">
+          <p className="flex items-center gap-2 text-sm font-medium text-ink">
+            <Utensils className="h-4 w-4 text-ink" /> Share a meal from today
+          </p>
+          {note.trim() && <p className="text-sm text-soft">Your note will be added.</p>}
+          {todaysMeals.map(meal => (
+            <div key={meal.id} className="flex items-center justify-between gap-2 rounded-xl bg-surface border border-line px-3 py-2">
+              <div className="min-w-0">
+                <p className="text-sm text-ink truncate">{meal.name || meal.mealType}</p>
+                <p className="text-sm text-soft">{Math.round(Number(meal.totalCalories) || 0)} cal</p>
+              </div>
+              <Button
+                    variant="outline"
+                disabled={shareDisabled}
+                onClick={() => share.mutate({
+                  kind: 'item',
+                  type: 'meal',
+                  title: meal.name || meal.mealType,
+                  details: { mealType: meal.mealType, calories: Math.round(Number(meal.totalCalories) || 0) },
+                })}
+              >
+                Share
+              </Button>
+            </div>
+          ))}
+        </section>
+      )}
 
       {/* Feed */}
       <section className="space-y-2">
@@ -518,6 +522,6 @@ export function FriendsPanel() {
           </ul>
         )}
       </section>
-    </div>
+    </Columns>
   );
 }

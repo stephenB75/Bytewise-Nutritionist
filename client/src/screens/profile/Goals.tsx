@@ -49,7 +49,7 @@ export function GoalsSection() {
     >
       <Panel className="space-y-4 p-4" data-testid="profile-goals">
         <p className="text-[15px] text-soft">Goals for one day. Your weekly view uses seven times these.</p>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 wide:grid-cols-4">
           {FIELDS.map(({ key, label, unit }) => (
             <Field
               key={key}
